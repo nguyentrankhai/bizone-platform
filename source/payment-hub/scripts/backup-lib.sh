@@ -143,7 +143,7 @@ record_run() { # db kind status name started_epoch size details_json error
     VALUES ($(sql_str "$kind"), $(sql_str "$status"), $(sql_str "$name"), FROM_UNIXTIME($started),
       FROM_UNIXTIME($now), $dur, ${size:-NULL}, $(sql_str "$(hostname)"),
       $(sql_str "$details"), $([ -n "$error" ] && sql_str "${error:0:1000}" || echo NULL))" 2>/dev/null ||
-    log "warning: could not write backup_runs in $db (migration 14_backup_runs applied?)"
+    log "warning: could not write backup_runs in $db (migration 0014_backup_runs applied?)"
 }
 
 # Latest backup set in BACKUP_DIR

@@ -3219,3 +3219,29 @@ Ngoài plan, theo yêu cầu người dùng.
 - **Triển khai:** `npm run db:migrate` (migration 15) rồi khởi động lại app **và** worker. Compose: chuyển `BACKUP_UPLOAD_CMD`, `BACKUP_ENCRYPTION_KEY_FILE`, `HEALTH_TOKEN`, `PAGERDUTY_*`, `MONITOR_ALERT_EMAILS` vào `.env.local`. Plugin khai `merchantCode.secret: true` phải sửa manifest (kiểm lại mỗi lần nạp).
 - **Dọn dẹp:** dừng mọi tiến trình thử, xoá container `qa6-*` + image thử, khôi phục `.claude/launch.json`, xoá tệp env tạm. DB dev `paymentdb` chỉ áp migration 15. Lúc làm có hai phiên khác sửa cùng thư mục (theme Keycloak, tài liệu bàn giao) — commit này không gồm file của các phiên đó.
 - **Mới:** #202.
+
+### H-01 — Sửa thứ tự migration Prisma khi cài mới (2026-11-30)
+
+- **Hoàn thành:** 2026-11-30 · **Commit:** `PENDING` · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `documents/{Installation-Guide,Known-Issues,Developer-Guide}.md`
+- **Bối cảnh:** Prisma áp migration theo thứ tự chữ cái → DB trống lỗi ở `10_perf_indexes` (BizOne) / `15_refund_idempotency_outbox` (Payment Hub), service compose `migrate` cũng lỗi. Tìm thấy khi viết tài liệu bàn giao.
+- **Đã làm:**
+  - Đổi tên 27 thư mục sang 4 chữ số (`0000_init` … `0010_perf_indexes` / `0015_refund_idempotency_outbox`), **không sửa nội dung** (git R100, checksum Prisma giữ nguyên). Mục lịch sử cũ trong file này giữ tên cũ.
+  - `prisma/rename-migrations.sql` (2 app giống hệt): đổi `migration_name` cũ trong `_prisma_migrations`; DB trống / đã đổi → không làm gì; lỡ chạy `migrate deploy` trước → đóng (`rolled_back_at`) lần thử dở ở `0000` / `0001`; trùng cả 2 tên ở migration khác → dừng với lỗi rõ, không đổi gì. `npm run db:migrate` = bước này + `prisma migrate deploy`; compose `migrate` gọi `npm run db:migrate`.
+  - `tests/migrations.test.ts` (chạy trong CI): tên `NNNN_…`, số liên tục, có `migration.sql`, `db:migrate` gọi bước đổi tên, 2 bản SQL giống nhau.
+- **Kiểm thử** (MariaDB 10.11 tạm trong container, không đụng `mariadbtest`):
+
+  | Tiêu chí | Kết quả |
+  |----------|---------|
+  | `db:migrate` trên DB trống | ✅ BizOne 85 bảng / 11 migration; Payment Hub 29 bảng / 16 migration / 8 trigger; chạy lại: không còn gì để áp. User chỉ có quyền trên DB của mình cũng chạy được |
+  | DB mang tên cũ (dựng tăng dần từng migration tên cũ) | ✅ trước: mọi migration bị coi là chưa áp; sau `db:migrate`: `No pending migrations`, `migrate status` up to date, chạy lại không đổi |
+  | Schema DB cài mới so với DB nâng cấp dần | ✅ `mariadb-dump --no-data` giống hệt ở cả 2 app |
+  | Chạy `npx prisma migrate deploy` trước khi đổi tên | ✅ dừng ở `0000_init` / `0001_…`, schema không đổi; `db:migrate` sau đó khôi phục được |
+  | Trùng cả tên cũ và mới | ✅ dừng với lỗi, không dòng nào bị đổi |
+  | Compose Payment Hub service `migrate` | ✅ DB trống: 29 bảng / 16 migration; DB tên cũ: không còn gì để áp |
+  | Test chặn tên sai (thêm `11_bad`) | ✅ test đỏ |
+  | SQL quay lui (trả tên cũ) | ✅ chạy trên cả 2 app |
+  | format / lint / typecheck / test | ✅ BizOne 276, Payment Hub 265. ⏭ không chạy lại `build` ở máy (không đổi code chạy; image compose build target `builder` của Payment Hub đạt) |
+
+- **Triển khai:** DB đang chạy (kể cả `bizonedb`, `paymentdb` dev và từng tenant): chạy `npm run db:migrate` — **không** `npx prisma migrate deploy` / `migrate dev` trước bước này. Nhánh đang mở có migration mới phải đặt tên `0011_…` (BizOne) / `0016_…` (Payment Hub).
+- **Vấn đề / lưu ý:** `prisma migrate diff` giữa DB Payment Hub và `schema.prisma` báo khác khoá ngoại (tên / hành động) — có từ trước, như nhau ở DB cài mới và DB nâng cấp dần; chưa xử lý.
+- **Dọn dẹp:** xoá container `migfix-db`, stack compose `migfix` (kèm volume); image `bizone-payhub-migrate` đã build lại còn trên máy.

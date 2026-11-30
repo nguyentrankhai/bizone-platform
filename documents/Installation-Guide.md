@@ -247,40 +247,33 @@ cd /srv/bizone/source/payment-hub && npm ci
 cd /srv/bizone/source/storefront && npm ci
 ```
 
-### 5.2 Vì sao không chạy thẳng `npm run db:migrate` trên DB trống
+### 5.2 Migration hoạt động thế nào
 
-> ⚠️ **Lỗi đã xác nhận ngày 30/11/2026.** Trên database **trống**, `npm run db:migrate` thất bại ở cả hai ứng dụng. Prisma áp migration theo thứ tự chữ cái nên `10_…`, `15_…` chạy **trước** `2_…`, `5_…`:
->
-> - BizOne dừng ở `10_perf_indexes`: `Cannot drop index 'idx_cpm_channel'`.
-> - Payment Hub dừng ở `15_refund_idempotency_outbox`: `Unknown column 'channel' in 'refunds'`.
->
-> Database đã có sẵn dữ liệu và nâng cấp dần thì không gặp lỗi. Xem [Known-Issues.md](Known-Issues.md) mục H-01.
+`npm run db:migrate` gồm 2 bước, chạy lại bao nhiêu lần cũng được:
+
+1. `prisma/rename-migrations.sql` — đổi tên migration cũ ghi trong `_prisma_migrations` (`2_x` → `0002_x`). Database trống hoặc đã đổi tên thì không làm gì. Không đụng bảng nghiệp vụ.
+2. `prisma migrate deploy` — áp migration còn thiếu.
+
+> **Luôn dùng `npm run db:migrate`, không gọi thẳng `npx prisma migrate deploy`.** Trước 30/11/2026 thư mục migration không đệm số 0 nên Prisma áp `10_…` trước `2_…` và cài mới bị lỗi ([Known-Issues.md](Known-Issues.md) H-01, đã sửa). Database triển khai từ trước còn giữ tên cũ: bỏ qua bước 1 thì Prisma coi mọi migration là chưa áp. Lỡ chạy thẳng thì lệnh dừng ở `0000_init` (BizOne) hoặc `0001_…` (Payment Hub) mà không đổi dữ liệu; chạy `npm run db:migrate` là xong.
 
 ### 5.3 Tạo schema trên DB trống
 
-Chạy đoạn sau **một lần cho mỗi database trống**. Đoạn này áp migration theo đúng thứ tự số rồi ghi nhận vào bảng `_prisma_migrations`, nên các lần nâng cấp sau dùng `npm run db:migrate` bình thường.
+Chạy **một lần cho mỗi database**, trong `source/bizone` (`bizonedb`) hoặc `source/payment-hub` (`paymentdb`):
 
 ```bash
-# Trong source/bizone hoặc source/payment-hub
-export DATABASE_URL='mysql://bizone_migrate:<mật khẩu>@<db-host>:3306/<bizonedb|paymentdb>'
-for m in $(ls -d prisma/migrations/*/ | xargs -n1 basename | sort -V); do
-  echo ">> $m"
-  npx prisma db execute --file "prisma/migrations/$m/migration.sql" &&
-    npx prisma migrate resolve --applied "$m" || { echo "DỪNG ở $m"; break; }
-done
-npx prisma migrate deploy   # phải in: No pending migrations to apply.
+DATABASE_URL='mysql://bizone_migrate:<mật khẩu>@<db-host>:3306/<bizonedb|paymentdb>' npm run db:migrate
 ```
 
-Không nạp tệp `migration.sql` bằng lệnh `mariadb < …`: trigger nhiều câu lệnh trong `10_audit_log` sẽ lỗi cú pháp. Không dùng `prisma db push` cho production vì nó bỏ qua trigger và partition.
+Không nạp tệp `migration.sql` bằng lệnh `mariadb < …`: trigger nhiều câu lệnh trong `0010_audit_log` sẽ lỗi cú pháp. Không dùng `prisma db push` cho production vì nó bỏ qua trigger và partition.
 
-Kết quả đúng:
+Kết quả đúng (`npx prisma migrate status` in `Database schema is up to date!`):
 
 | Database | Số migration | Số bảng (gồm `_prisma_migrations`) | Trigger |
 |---|---|---|---|
 | `bizonedb` | 11 | 85 | 0 |
 | `paymentdb` | 16 | 29 | 8 |
 
-Nếu đã lỡ chạy `db:migrate` và bị lỗi: xoá database, tạo lại, rồi làm theo đoạn trên. **Chỉ làm vậy khi database chưa có dữ liệu.**
+Database cài dở bằng bản mã cũ (dừng ở `10_perf_indexes` hoặc `15_refund_idempotency_outbox`): xoá database, tạo lại rồi chạy lệnh trên. **Chỉ làm vậy khi database chưa có dữ liệu.**
 
 ### 5.4 Tệp `database/*.sql`
 
@@ -621,19 +614,13 @@ Dùng cho dev / thử nghiệm. Mật khẩu lấy từ tệp env, không có gi
 
 ### 13.1 Payment Hub (`source/payment-hub`)
 
-Service `migrate` chạy `prisma migrate deploy` nên **lỗi trên DB trống** (§5.2), kéo theo app không khởi động. Cài lần đầu theo thứ tự:
-
-```bash
-docker compose --env-file ../../.env.development up -d db cache
-```
-
-Chạy đoạn §5.3 từ máy chủ với `DATABASE_URL='mysql://root:<DB_PASSWORD>@127.0.0.1:3308/paymentdb'`, rồi:
+Service `migrate` chạy `npm run db:migrate` (§5.2) trước app, dùng được cho cả DB trống lẫn DB cũ:
 
 ```bash
 docker compose --env-file ../../.env.development up -d --build
 ```
 
-Seed từ máy chủ với cùng `DATABASE_URL`: `npm run db:seed`. Luôn kèm `--build` khi nâng cấp: image `migrate` cũ sẽ thiếu migration mới.
+Seed từ máy chủ: `DATABASE_URL='mysql://root:<DB_PASSWORD>@127.0.0.1:3308/paymentdb' npm run db:seed`. Luôn kèm `--build` khi nâng cấp: image `migrate` cũ sẽ thiếu migration mới.
 
 ### 13.2 BizOne (`source/bizone`)
 
@@ -679,21 +666,28 @@ Giới hạn: mọi tenant dùng **chung một merchant** Payment Hub (PROGRESS 
 1. Đọc ghi chú thay đổi, danh sách migration mới, biến env mới.
 2. Backup cả `bizonedb` và `paymentdb`; xác nhận restore test đạt.
 3. `git pull`, `npm ci` trong từng app.
-4. `DATABASE_URL=<user migrate> npm run db:migrate` — trên DB **đã có dữ liệu**, lệnh này chạy đúng.
+4. `DATABASE_URL=<user migrate> npm run db:migrate` cho từng database, kể cả từng tenant BizOne (không gọi thẳng `npx prisma migrate deploy`, §5.2).
 5. `npm run build && npm run build:jobs`, chép `public` và `static` (§6.3).
 6. Khởi động lại lần lượt: worker → realtime → web. Nhiều instance thì rút từng instance khỏi cân bằng tải.
 7. Làm lại các mục chính của §12.
 
-Nâng lên migration `15_refund_idempotency_outbox` của Payment Hub: migration đặt lại cờ outbox của dòng webhook cũ hơn 2 ngày. Dừng worker Payment Hub trong lúc chạy.
+Nâng lên migration `0015_refund_idempotency_outbox` của Payment Hub: migration đặt lại cờ outbox của dòng webhook cũ hơn 2 ngày. Dừng worker Payment Hub trong lúc chạy.
 
-**Quay lui:** quay về commit cũ và build lại. Prisma không có migration lùi; nếu migration mới không tương thích phải khôi phục từ backup bước 2.
+**Quay lui:** quay về commit cũ và build lại. Prisma không có migration lùi; nếu migration mới không tương thích phải khôi phục từ backup bước 2. Quay về commit dùng tên migration cũ (không đệm số 0) thì trả lại tên trước khi chạy migration của bản đó (kể cả service compose `migrate`):
+
+```sql
+UPDATE _prisma_migrations SET migration_name = REGEXP_REPLACE(migration_name, '^0{1,3}(?=[0-9])', '')
+WHERE migration_name REGEXP '^0[0-9]{3}_';
+```
 
 ## 17. Lỗi thường gặp khi cài
 
 | Hiện tượng | Nguyên nhân | Xử lý |
 |---|---|---|
-| `Cannot drop index 'idx_cpm_channel'` hoặc `Unknown column 'channel' in 'refunds'` | Chạy `db:migrate` trên DB trống | §5.3 |
-| `syntax … near '' at line 3` khi nạp `10_audit_log` | Nạp SQL bằng `mariadb` CLI | Dùng `prisma db execute` |
+| `Cannot drop index 'idx_cpm_channel'` hoặc `Unknown column 'channel' in 'refunds'` | Cài DB trống bằng mã cũ (migration không đệm số 0) | Cập nhật mã, tạo lại DB trống, §5.3 |
+| `P3018` ở `0000_init` (`Table 'attendance' already exists`) hoặc `0001_…` (`Duplicate column name 'changed_by'`); `P3009` ở các lần sau | Chạy thẳng `prisma migrate deploy` trên DB còn tên migration cũ | `npm run db:migrate` (§5.2) |
+| `_prisma_migrations holds both the old and the zero-padded name` | Một migration được ghi dưới cả 2 tên | Kiểm tay `_prisma_migrations`, giữ dòng đúng rồi chạy lại |
+| `syntax … near '' at line 3` khi nạp `0010_audit_log` | Nạp SQL bằng `mariadb` CLI | Dùng `prisma db execute` |
 | Trình duyệt chuyển tới `localhost:8080` để đăng nhập | Build thiếu `NEXT_PUBLIC_KEYCLOAK_URL` | Đặt biến rồi build lại |
 | Keycloak báo `Invalid parameter: redirect_uri` | Chưa khai tên miền ở client | Thêm vào Valid redirect URIs và Web origins |
 | Đăng nhập xong mọi API trả 403 | `tenant_id` thiếu hoặc không có trong `TENANT_DATABASES` | §4.3, §7.1 |

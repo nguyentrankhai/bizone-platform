@@ -15,7 +15,8 @@
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
-    "db:migrate": "prisma migrate deploy",
+    "db:migrate": "npm run db:rename-migrations && prisma migrate deploy",
+    "db:rename-migrations": "prisma db execute --file prisma/rename-migrations.sql",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "test": "vitest run"

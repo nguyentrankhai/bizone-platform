@@ -8,7 +8,7 @@ Bộ dữ liệu lớn + script đo thời gian phản hồi API. Chạy trên *
 cd source/bizone
 docker exec mariadbtest mariadb -uroot -p***REMOVED*** -e "CREATE DATABASE bizone_perf CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 export DATABASE_URL="mysql://root:***REMOVED***@localhost:3306/bizone_perf" TENANT_DATABASES="tenant_demo=bizonedb,tenant_perf=bizone_perf"
-npx prisma migrate deploy
+npm run db:migrate
 SEED_TENANT_ID=tenant_perf npm run db:seed
 docker exec -i mariadbtest mariadb -uroot -p***REMOVED*** bizone_perf < scripts/perf/seed-perf.sql
 ```

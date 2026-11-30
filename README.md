@@ -317,7 +317,7 @@ bizone/
 │   ├── bizone/                         # BizOne Core — NextJS 16 (P1.1)
 │   │   ├── app/                        # App Router (pages, layouts, /api/*)
 │   │   ├── components/ui/              # shadcn/ui components
-│   │   ├── prisma/                     # Prisma schema, migrations (0_init … 10_perf_indexes), seed
+│   │   ├── prisma/                     # Prisma schema, migrations (0000_init … 0010_perf_indexes), seed
 │   │   ├── hooks/  lib/  server/  types/
 │   │   ├── server/ws/pos.ts            # POS 2-screen + notifications WebSocket (:3002/ws/pos/{sessionId}, /ws/notifications)
 │   │   ├── server/worker.ts            # BullMQ worker (inventory, commissions, report exports, notifications)

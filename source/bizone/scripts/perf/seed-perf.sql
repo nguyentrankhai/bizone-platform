@@ -5,7 +5,7 @@
 --   200 000 hoá đơn (~500 000 dòng), 30 000 đơn hàng, 100 000 dòng audit log.
 --
 -- Cách dùng (xem scripts/perf/README.md):
---   CREATE DATABASE bizone_perf …; prisma migrate deploy; SEED_TENANT_ID=tenant_perf npm run db:seed
+--   CREATE DATABASE bizone_perf …; npm run db:migrate; SEED_TENANT_ID=tenant_perf npm run db:seed
 --   docker exec -i mariadbtest mariadb -uroot -p… bizone_perf < scripts/perf/seed-perf.sql
 --
 -- Dữ liệu sinh bằng engine SEQUENCE (seq_1_to_N) + số học modulo → chạy lại trên DB trống cho

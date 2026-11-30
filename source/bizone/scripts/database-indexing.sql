@@ -1,6 +1,6 @@
 -- P6.5 — Rà soát index & truy vấn BizOne (MariaDB 10.11)
 --
--- Thay đổi index nằm ở migration prisma/migrations/10_perf_indexes (đã đồng bộ schema.prisma
+-- Thay đổi index nằm ở migration prisma/migrations/0010_perf_indexes (đã đồng bộ schema.prisma
 -- và database/schema.sql). File này giữ phương pháp rà soát + các câu EXPLAIN để kiểm lại khi dữ
 -- liệu lớn lên hoặc khi thêm truy vấn mới. Chạy trên DB tenant (vd. bộ dữ liệu đo
 -- scripts/perf/seed-perf.sql):

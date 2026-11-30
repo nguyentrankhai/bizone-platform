@@ -13,7 +13,7 @@ Cột *Kiểm*: **Chạy** = đã tái hiện · **Code** = xác nhận bằng �
 
 | Mã | Mức | Vấn đề | Cách tạm / hướng xử lý | Kiểm |
 |---|---|---|---|---|
-| H-01 | Cao | `prisma migrate deploy` **lỗi trên DB trống** ở cả 2 app vì thứ tự tên `10_` < `2_` (BizOne dừng ở `10_perf_indexes`, Payment Hub ở `15_…`). Service `migrate` của compose Payment Hub cũng lỗi theo | Quy trình Installation-Guide §5.3. Sửa gốc: đổi tên thư mục migration có số 0 đệm, kèm bước cập nhật `_prisma_migrations` ở DB đang chạy | Chạy |
+| ~~H-01~~ | — | ✅ **Đã sửa 30/11/2026**: `prisma migrate deploy` lỗi trên DB trống ở cả 2 app vì thứ tự tên `10_` < `2_` (kéo theo service `migrate` của compose Payment Hub). Thư mục migration đã đệm số 0 (`0000_…`) | `npm run db:migrate` tự đổi tên dòng cũ trong `_prisma_migrations` trước khi áp. DB đang chạy chỉ cần chạy lệnh này, không gọi thẳng `npx prisma migrate deploy` (Installation-Guide §5.2) | Chạy |
 | H-02 | Cao | Image Docker nhúng `NEXT_PUBLIC_*` mặc định (`localhost`) vì `.dockerignore` loại `.env*` và Dockerfile không có `ARG` | Build ngoài Docker, hoặc thêm `ARG`/`ENV` | Code |
 | H-03 | Cao | Compose / image BizOne không có worker và realtime (#12); storefront không có Dockerfile (#129) | systemd | Code |
 | H-04 | Cao | Keycloak chưa có bản production; realm có user dev; không SMTP nên "Quên mật khẩu" không gửi được email (#150) | Installation-Guide §4.2 | Code |
@@ -110,7 +110,7 @@ Danh sách đầy đủ kèm lý do: `PROGRESS.md`.
 ## 7. Thứ tự xử lý đề xuất
 
 1. Gắn tag phiên bản bàn giao.
-2. H-01, H-02, H-03, H-04 — để cài được môi trường mới và Docker chạy thật.
+2. H-02, H-03, H-04 (H-01 đã sửa) — để cài được môi trường mới và Docker chạy thật.
 3. K-01, K-02, K-12 — sai tiền hoặc mất dữ liệu người dùng nhập.
 4. Credential thật và nghiệm thu từng đối tác (§3).
 5. K-13 → K-21.

@@ -14,7 +14,7 @@ import { MAX_DATA_BYTES, sanitize } from "@/lib/sanitize";
  * then notifies listeners of `auditEvents` ("recorded") — tests and future consumers (P7.3
  * notifications) subscribe there instead of being called by every module.
  *
- * Append-only is enforced by the database (migration 10_audit_log: triggers refuse UPDATE, and
+ * Append-only is enforced by the database (migration 0010_audit_log: triggers refuse UPDATE, and
  * DELETE of rows younger than 90 days); the worker purges rows older than AUDIT_RETENTION_DAYS.
  * Transaction lifecycle events stay in transaction_logs / transaction_raw_data (same rule).
  *

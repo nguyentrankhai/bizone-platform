@@ -4,7 +4,7 @@
 --   mysql -h127.0.0.1 -uroot -p paymentdb < scripts/partition-transactions.sql
 --
 -- Safe to re-run: only reads metadata, creates what is missing and (re)defines one procedure.
--- The archive table itself is created by Prisma migration 12_transaction_archive; the worker
+-- The archive table itself is created by Prisma migration 0012_transaction_archive; the worker
 -- (maintenance task "archive", server/services/archive.service.ts) fills it every night and adds
 -- month partitions on demand. This script is the DBA side: checks, manual partition maintenance.
 -- =============================================================================================

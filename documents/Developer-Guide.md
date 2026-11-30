@@ -50,7 +50,7 @@ Ba bản `lib/security/http.ts` và hai bản `lib/auth-client.ts` phải **gi�
 ## 4. Thay đổi database
 
 1. Sửa `prisma/schema.prisma`.
-2. Tạo `prisma/migrations/<số tiếp theo>_<tên>/migration.sql`. Vì H-01, kiểm cài mới bằng đoạn lệnh Installation-Guide §5.3 trên DB trống.
+2. Tạo `prisma/migrations/NNNN_<tên>/migration.sql` — số kế tiếp, đệm đủ 4 chữ số (`0016_…`); `tests/migrations.test.ts` chặn tên sai. Kiểm cài mới bằng `npm run db:migrate` trên DB trống.
 3. Tương thích ngược một phiên bản (thêm cột trước, xoá sau).
 4. `prisma generate`, khởi động lại mọi process.
 5. Không `db push` trên DB dùng chung; không UPDATE/DELETE bảng chỉ-thêm.

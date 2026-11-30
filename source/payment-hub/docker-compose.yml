@@ -21,7 +21,8 @@ services:
       target: builder
     image: bizone-payhub-migrate
     container_name: payhub-migrate
-    command: ["npx", "prisma", "migrate", "deploy"]
+    # db:migrate = rename old (unpadded) migration names, then `prisma migrate deploy`
+    command: ["npm", "run", "db:migrate"]
     environment:
       DATABASE_URL: mysql://root:${DB_PASSWORD:?set DB_PASSWORD — docker compose --env-file ../../.env.development}@db:3306/paymentdb
     depends_on:
