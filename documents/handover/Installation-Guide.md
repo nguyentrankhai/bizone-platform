@@ -637,7 +637,7 @@ Compose chỉ có `app`, `db`, `cache`. Tạo schema từ máy chủ (cổng 330
 
 ## 14. Cài môi trường phát triển
 
-Yêu cầu MariaDB, Redis, Keycloak chạy ở máy (cổng 3306, 6379, 8080). Các thông số dev nằm trong `documents/env.txt`.
+Yêu cầu MariaDB, Redis, Keycloak chạy ở máy (cổng 3306, 6379, 8080). Các thông số dev nằm trong `documents/technical/env.txt`.
 
 | Ứng dụng | Lệnh (mỗi lệnh một cửa sổ) |
 |---|---|

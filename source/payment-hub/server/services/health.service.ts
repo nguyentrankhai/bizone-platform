@@ -15,7 +15,7 @@ import { getWebhookQueue } from "@/services/webhook/queue";
  * (Docker healthcheck). Each component is `ok`, `degraded` or `down`; only a **critical**
  * component makes the whole service `down` (HTTP 503 — take the instance out of rotation).
  *
- * Graceful degradation (documents/DR-Runbook-PaymentHub.md §5): only the database is critical —
+ * Graceful degradation (documents/handover/DR-Runbook-PaymentHub.md §5): only the database is critical —
  * without it nothing can be read or written. Everything else degrades a part of the service
  * while payments keep working, so it reports `degraded` (HTTP 200) instead of pulling every
  * instance out of the load balancer at once:

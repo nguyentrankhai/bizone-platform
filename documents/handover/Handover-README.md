@@ -24,7 +24,7 @@
 | [Connector-Plugin-Guide.md](Connector-Plugin-Guide.md) — Viết connector thanh toán | Nhà phát hành connector |
 | [Developer-Guide.md](Developer-Guide.md) — Phát triển, bảo trì | Đội phát triển |
 
-Tài liệu yêu cầu và thiết kế có từ trước: BRD, SRS, URD, API-Design, OpenAPI, OAuth2-Keycloak-Spec. Khi khác nhau, bộ tài liệu bàn giao này mô tả phần **đã xây**.
+Tài liệu yêu cầu và thiết kế có từ trước (BRD, SRS, URD, API-Design, OpenAPI, OAuth2-Keycloak-Spec) nằm ở [`../technical/`](../technical/), mục lục chung: [`../README.md`](../README.md). Khi khác nhau, bộ tài liệu bàn giao này mô tả phần **đã xây**.
 
 ## 2. Hạng mục bàn giao
 

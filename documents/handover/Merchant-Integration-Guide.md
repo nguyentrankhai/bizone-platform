@@ -4,7 +4,7 @@
 |---|---|
 | **Phiên bản** | 1.0 — 30/11/2026 |
 | **Đối tượng** | Lập trình viên của merchant tích hợp thanh toán qua Payment Hub |
-| **Chi tiết đầy đủ** | [OpenAPI-PaymentHub.yaml](OpenAPI-PaymentHub.yaml) · [API-Design-PaymentHub.md](API-Design-PaymentHub.md) |
+| **Chi tiết đầy đủ** | [OpenAPI-PaymentHub.yaml](../technical/OpenAPI-PaymentHub.yaml) · [API-Design-PaymentHub.md](../technical/API-Design-PaymentHub.md) |
 
 Mã mẫu §3 đã chạy thật với Payment Hub bản production ngày 30/11/2026 (tạo, gửi lại, trùng mã, tra cứu, lấy QR).
 

@@ -9,7 +9,7 @@
 #   --files       also upload the stored files back to the storage of the environment (S3_* /
 #                 STORAGE_LOCAL_DIR) — same keys, existing objects overwritten.
 #
-# Steps of a real recovery: documents/DR-Runbook-PaymentHub.md §4 (stop app + workers first,
+# Steps of a real recovery: documents/handover/DR-Runbook-PaymentHub.md §4 (stop app + workers first,
 # restore, `npm run db:migrate` if the code is newer, start, check /api/v1/health).
 
 source "$(dirname "${BASH_SOURCE[0]}")/backup-lib.sh"

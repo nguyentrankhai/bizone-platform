@@ -1,7 +1,7 @@
 import { captureException } from "@/lib/sentry";
 
 /**
- * Graceful degradation of the merchant API (P7.5, documents/DR-Runbook-PaymentHub.md §5).
+ * Graceful degradation of the merchant API (P7.5, documents/handover/DR-Runbook-PaymentHub.md §5).
  *
  * An infrastructure failure (database unreachable / pool exhausted, Redis down / timing out) is
  * not a bug of the request: the merchant gets `503 SERVICE_UNAVAILABLE` + `Retry-After` (the

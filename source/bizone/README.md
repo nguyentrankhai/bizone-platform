@@ -5,7 +5,7 @@ NextJS 16 (App Router) + TypeScript + Tailwind v4 + shadcn/ui. Scaffolded per `P
 ## Setup
 
 ```bash
-cp .env.example .env.local   # fill values from ../../documents/env.txt
+cp .env.example .env.local   # fill values from ../../documents/technical/env.txt
 npm install
 npm run dev                  # http://localhost:3000 (use `npx next dev -p 3010` if 3000 is taken)
 ```

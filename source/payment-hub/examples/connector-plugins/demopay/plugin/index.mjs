@@ -1,5 +1,5 @@
 // DemoPay connector plugin — reference implementation of the Payment Hub plugin contract
-// (documents/Connector-Plugin-Guide.md). Self-contained ES module: only node:crypto is imported,
+// (documents/handover/Connector-Plugin-Guide.md). Self-contained ES module: only node:crypto is imported,
 // network calls use the global fetch (limited by the sandbox to manifest.network.allowedHosts +
 // the partner config endpoints).
 //

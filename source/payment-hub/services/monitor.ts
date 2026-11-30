@@ -152,7 +152,7 @@ async function sendEmail(a: Alert): Promise<string> {
       a.detail ? `\n${a.detail}` : "",
       `\nThời điểm: ${new Date(a.at).toISOString()}`,
       `Mục tiêu: ${TARGETS.find((t) => t.name === a.target)?.url ?? a.target}`,
-      `\nRunbook: documents/DR-Runbook-PaymentHub.md`,
+      `\nRunbook: documents/handover/DR-Runbook-PaymentHub.md`,
     ].join("\n"),
   });
   return `email: ${r.provider}`;

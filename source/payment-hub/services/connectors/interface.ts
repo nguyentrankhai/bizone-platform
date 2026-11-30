@@ -7,7 +7,7 @@
  * asynchronously, so the core always `await`s — `processResult` / `verifySignature` may return a
  * plain value (built-ins) or a promise (plugins).
  *
- * Plugin authors: see documents/Connector-Plugin-Guide.md. A plugin module exports
+ * Plugin authors: see documents/handover/Connector-Plugin-Guide.md. A plugin module exports
  * `createConnector(config: ConnectorConfig): IConnector` (+ optional `callbackKeys`, see below).
  */
 

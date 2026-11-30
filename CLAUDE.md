@@ -24,7 +24,7 @@ Mỗi phiên làm việc thực hiện **một task** trong `PLAN.md` theo đún
 ### B2. Đọc `PLAN.md` — xác định phạm vi task
 
 - Đọc đúng dòng của task: **Công việc cần thực hiện**, **Prompt cho AI Agent**, **Kiểm thử / Kết quả**. Cột *Kiểm thử / Kết quả* là tiêu chí nghiệm thu.
-- Đọc tài liệu liên quan: `documents/SRS-*.md`, `documents/API-Design-*.md`, `documents/OpenAPI-*.yaml`, `database/schema*.sql`, `mockups-*/` (với task UI).
+- Đọc tài liệu liên quan: `documents/technical/SRS-*.md`, `documents/technical/API-Design-*.md`, `documents/technical/OpenAPI-*.yaml`, `database/schema*.sql`, `mockups-*/` (với task UI).
 - Nếu `PLAN.md` mâu thuẫn với quyết định đã ghi trong `PROGRESS.md`/`CLAUDE.md` → theo quyết định đã ghi, và nêu rõ khác biệt trong kết quả.
 - Code NextJS 16: đọc `source/<app>/node_modules/next/dist/docs/` cho API liên quan trước khi viết.
 
@@ -121,7 +121,9 @@ bizone/                              # repo root (git: nguyentrankhai/bizone-pla
 ├── keycloak/realms/                 # realm import: bizone / payment-hub / partners
 ├── keycloak/themes/                  # login theme: bizone/ (kế thừa keycloak.v2, chỉ CSS + messages + footer.ftl, không copy template), payment-hub/ (kế thừa bizone) — hướng dẫn: keycloak/themes/README.md
 ├── database/                        # SQL schema gốc (schema.sql, schema_paymenthub.sql, migrations)
-├── documents/                       # BRD, SRS, URD, API design, OpenAPI YAML, OAuth2/Keycloak spec, env.txt
+├── documents/                       # mục lục: documents/README.md
+│   ├── technical/                   # tài liệu kỹ thuật: BRD, SRS, URD, API design, OpenAPI YAML, OAuth2/Keycloak spec, env.txt
+│   └── handover/                    # hồ sơ bàn giao: Handover-README, cài đặt, cấu hình, sử dụng, quản trị, vận hành, DR runbook, bảo mật, UAT, Known-Issues…
 ├── mockups-bizone/                  # 8 màn hình HTML BizOne
 ├── mockups-paymenthub/              # mockup HTML Payment Hub Admin
 ├── graphify-out/                    # knowledge graph (graph.html, graph.json, GRAPH_REPORT.md)
@@ -374,7 +376,7 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 
 **Lưu ý ZaloPay (P5.2)**: `zalopay_qr` → `ZalopayConnector` (OpenAPI v2). Cấu hình đối tác: `merchant_code` = App ID (số), `api_key` = **Key1** (ký mọi yêu cầu đi: create / query / refund / query_refund), `secret_key` = **Key2** (chỉ kiểm callback `mac = HMAC(key2, data)` và checksum redirect); chuỗi ký `|` của từng API ở `zalopay.util.ts`. `app_trans_id = yymmdd(giờ VN)_<txn_code bỏ "-">`, tạo lại link → `_2`… Callback `POST /api/ipn/zalopay` (chỉ gửi khi đã trả tiền) luôn HTTP 200 `{return_code}`: 1 đã nhận, 2 dữ liệu / chữ ký sai, 0 lỗi Hub (ZaloPay gửi lại). `webhook_url` = `callback_url` gửi kèm mỗi đơn (mặc định `{APP_URL}/api/ipn/zalopay`, phải public). Query: `return_code` 1 đã trả, 3 chưa trả, 2 + mã thanh toán (`-54`…) = thất bại; mã lỗi API / `-101` không làm GD `Failed`. GD `zalopay_qr` cần `expiry_minutes` ≥ 5 (`minExpiryMinutes` trong `routeMap.ts`). Hoàn tiền bất đồng bộ: `refund()` → `query_refund` một lần, còn xử lý trả `pending` + `partnerRefundRef` (`m_refund_id`). Seed tạo "ZaloPay Sandbox" `Inactive` từ `ZALOPAY_*`. Sandbox thật chờ credential (#104).
 
-**Lưu ý connector plugin (P7.1)**: mọi connector implement `IConnector` (`services/connectors/interface.ts`); `processResult` / `verifySignature` có thể trả Promise → **luôn `await`**. Lookup registry là **async** (`definitionForConnectorType`, `connectorFromPartnerConfig`, `refundCapability`… — gộp built-in + plugin); phương thức thanh toán phía server lấy từ `getRoute` / `getRouteTable` (`services/routing/routes.ts`), `ROUTE_MAP` chỉ còn built-in (dùng được ở client). Plugin = zip ký Ed25519 (`manifest.json` + module `.mjs` tự chứa + `SIGNATURE.json`), chỉ cài được khi khoá ký có trong `CONNECTOR_TRUSTED_KEYS` (kiểm lại mỗi lần nạp); gói lưu `connector_packages` (DB), mỗi thay đổi `INCR payhub:connectors:ver` → app / worker nạp lại ≤ 1 s (`ensureCatalog`). Plugin chạy trong **tiến trình Node riêng** (`--permission`, chỉ đọc thư mục gói, `fetch` và mọi kết nối TCP chỉ tới `network.allowedHosts` + host endpoint của cấu hình đối tác, chặn `process.kill` / `getBuiltinModule`…, env không có secret của Hub; timeout → process không nhận lệnh mới, dừng khi các lệnh khác xong — QA-6; lỗi `busy` / `unavailable` = chưa gửi, hoàn tiền được nhả); dữ liệu trả về được kiểm lại bằng Zod (`plugin-connector.ts`) — lỗi có `code` nghiệp vụ không fallback. IPN / return chung `/api/ipn/plugin/{code}`, `/pay/plugin/{code}/return` (`callbackKeys` → cấu hình đối tác của GD → `verifySignature` → `processResult` → `applyPaymentResult`; câu trả lời HTTP từ `manifest.callback.responses`). Tắt connector chỉ chặn định tuyến mới, callback GD đã tạo vẫn xử lý; gỡ khi đã tắt + không còn đối tác Active + không còn GD Pending; nâng cấp phải tăng semver + cùng khoá. Health Monitor trong worker (`CONNECTOR_HEALTH_INTERVAL_S`, khoá Redis) kiểm **từng cấu hình đối tác Active** (QA-6: ngắt / mở circuit và cảnh báo theo từng cấu hình) → `connectors.health_*` (tổng hợp) + `connector_health_logs`. Sửa `sandbox-host.mjs` → chạy `node scripts/connector-plugin.mjs embed-host` (test so khớp). Dev: khoá ký `payhub-dev` ở `.secrets/payhub-dev.private.pem` (không commit). Hướng dẫn bên thứ ba: `documents/Connector-Plugin-Guide.md`.
+**Lưu ý connector plugin (P7.1)**: mọi connector implement `IConnector` (`services/connectors/interface.ts`); `processResult` / `verifySignature` có thể trả Promise → **luôn `await`**. Lookup registry là **async** (`definitionForConnectorType`, `connectorFromPartnerConfig`, `refundCapability`… — gộp built-in + plugin); phương thức thanh toán phía server lấy từ `getRoute` / `getRouteTable` (`services/routing/routes.ts`), `ROUTE_MAP` chỉ còn built-in (dùng được ở client). Plugin = zip ký Ed25519 (`manifest.json` + module `.mjs` tự chứa + `SIGNATURE.json`), chỉ cài được khi khoá ký có trong `CONNECTOR_TRUSTED_KEYS` (kiểm lại mỗi lần nạp); gói lưu `connector_packages` (DB), mỗi thay đổi `INCR payhub:connectors:ver` → app / worker nạp lại ≤ 1 s (`ensureCatalog`). Plugin chạy trong **tiến trình Node riêng** (`--permission`, chỉ đọc thư mục gói, `fetch` và mọi kết nối TCP chỉ tới `network.allowedHosts` + host endpoint của cấu hình đối tác, chặn `process.kill` / `getBuiltinModule`…, env không có secret của Hub; timeout → process không nhận lệnh mới, dừng khi các lệnh khác xong — QA-6; lỗi `busy` / `unavailable` = chưa gửi, hoàn tiền được nhả); dữ liệu trả về được kiểm lại bằng Zod (`plugin-connector.ts`) — lỗi có `code` nghiệp vụ không fallback. IPN / return chung `/api/ipn/plugin/{code}`, `/pay/plugin/{code}/return` (`callbackKeys` → cấu hình đối tác của GD → `verifySignature` → `processResult` → `applyPaymentResult`; câu trả lời HTTP từ `manifest.callback.responses`). Tắt connector chỉ chặn định tuyến mới, callback GD đã tạo vẫn xử lý; gỡ khi đã tắt + không còn đối tác Active + không còn GD Pending; nâng cấp phải tăng semver + cùng khoá. Health Monitor trong worker (`CONNECTOR_HEALTH_INTERVAL_S`, khoá Redis) kiểm **từng cấu hình đối tác Active** (QA-6: ngắt / mở circuit và cảnh báo theo từng cấu hình) → `connectors.health_*` (tổng hợp) + `connector_health_logs`. Sửa `sandbox-host.mjs` → chạy `node scripts/connector-plugin.mjs embed-host` (test so khớp). Dev: khoá ký `payhub-dev` ở `.secrets/payhub-dev.private.pem` (không commit). Hướng dẫn bên thứ ba: `documents/handover/Connector-Plugin-Guide.md`.
 
 **Lưu ý audit (P7.2)**: route admin ghi mới (`app/api/internal/**` POST/PUT/PATCH/DELETE) phải bọc `withAudit(req, { action, entityType, entityId | entityIdFrom, before? }, () => handle…)` (`services/audit/logger.ts`) — ghi người thực hiện, IP, method + path, dữ liệu cũ (`before`, thêm loader vào `services/audit/snapshots.ts`) / mới, kết quả success / denied / failure; thao tác ngoài API admin (CLI, job, đăng nhập) gọi `recordAudit()`. Tên hành động `module.verb` + nhãn ở `ACTION_LABELS` (`components/ph/audit-api.ts`). Không bao giờ tự ghi secret: logger che theo tên khoá (`secret|password|token|api_key|signature|authorization…`) — trường bí mật mới phải đặt tên khớp. `audit_logs`, `transaction_logs`, `transaction_raw_data`, `partner_config_logs` là **append-only bằng trigger DB** (UPDATE luôn lỗi, DELETE lỗi khi < 90 ngày) — code không được sửa / xoá dòng của các bảng này (xoá cả GD thì cascade FK không kích trigger); dữ liệu test ghi vào đây không dọn được. Dọn `audit_logs` > `AUDIT_RETENTION_DAYS` (≥ 90) ở worker. Đọc audit: chỉ `payhub-admin`, việc xuất cũng được ghi.
 
@@ -382,7 +384,7 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 
 **Lưu ý scale (P7.4)**: app không giữ trạng thái — chạy nhiều instance sau load balancer (rate limit, idempotency, cache danh sách, circuit breaker, phiên bản catalog connector đều ở Redis chung). Redis: `getRedis()` trả `Redis | Cluster` (`REDIS_CLUSTER_NODES` = cluster); lệnh nhiều khoá (MULTI, MGET, DEL a b, Lua) chỉ hợp lệ khi các khoá **cùng hash tag** (`{…}`: `bf:{subject}:fail|lock`, `payhub:route:{cb}:*`, `payhub:{txnlist}:ver:*`) — khoá khác slot thì gọi lệnh riêng (`Promise.all`), quét khoá dùng `scanKeys` / `unlinkKeys` (đi mọi master), khoá chạy độc quyền `withLock`. Queue / Worker mới tạo bằng `...queueOptions()` (`services/queue/connection.ts` — cluster cần prefix `{payhub}`). Worker: mỗi instance nhận các queue trong `WORKER_QUEUES`, việc định kỳ mới thêm vào `services/queue/maintenance.ts` (job scheduler + khoá thuê 60 s tự gia hạn, 1 lần / nhịp cho cả hệ thống; worker kiểm mỗi phút và đăng ký lại lịch bị mất — QA-6) — **không** `setInterval` trong worker. Bộ quét outbox webhook xả tồn đọng theo lô 500, 20 song song, ≤ 25 s / nhịp. `transactions` **không partition** (MariaDB: khoá partition phải nằm trong mọi unique key + InnoDB partition không có FK — `txn_code`, `(merchant_id, merchant_txn_id)` và 7 FK); GD cuối > `TXN_ARCHIVE_MONTHS` (24) không còn hoàn tiền / tra soát / outbox dở được worker chuyển hằng đêm sang `transactions_archive` (partition `RANGE COLUMNS(created_at)` theo tháng, tạo partition khi cần, `history` JSON gom log / raw / refund / dispute / QR / webhook log), xoá dòng nóng (con cascade); đọc theo id / `txn_code` / `merchant_txn_id` tự fallback archive (`archived: true`, chỉ đọc), trùng `merchant_txn_id` với GD đã archive vẫn 409. Báo cáo / đối soát chỉ đọc bảng nóng (archive sau 24 tháng > cửa sổ báo cáo). `txn_code` 6 số ngẫu nhiên / ngày (định dạng dùng ở đối soát / VietQR / ZaloPay) → `createTransaction` thử lại khi trùng (`isTxnCodeCollision`). Danh sách GD cache Redis (`cachedTxnList`, TTL 5 s) — sự kiện `transaction.* / refund.* / dispute.*` qua `publishEvent` tự xoá; luồng ghi mới đổi dữ liệu hiển thị ở danh sách phải phát sự kiện. API key merchant cache trong process 10 s (`API_KEY_CACHE_TTL_MS`), `last_used_at` ghi ≤ 1 lần / phút. Pool DB `DB_POOL_SIZE` / process. Đo lại: `scripts/load-test.ts` (README Payment Hub).
 
-**Lưu ý DR & giám sát (P7.5)**: runbook `documents/DR-Runbook-PaymentHub.md` (RPO 24 h, RTO ≤ 1 h, SLA 99,9 %). Health: `checkHealth` (`health.service.ts`) — chỉ **database** là critical (`down` → 503); Redis, worker (heartbeat ZSET `payhub:{hb}:worker`), realtime, hàng đợi webhook, storage (`StorageDriver.probe()`), connector, backup (`backup_runs`, khi `BACKUP_MONITOR=true`), job định kỳ kẹt (`payhub:{hb}:maintenance` — maintenance processor ghi lần chạy xong) → `degraded` (200, load balancer không rút instance). Thành phần mới cần theo dõi → thêm probe vào `checkHealth` (non-critical trừ khi không có nó thì không phục vụ được gì). Bản công khai chỉ trạng thái; chi tiết cần `X-Health-Token` (`HEALTH_TOKEN`) hoặc token admin; cache 5 s / instance. **Redis**: `getRedis()` (đường request) lỗi nhanh — offline queue tắt sau lần kết nối đầu, `REDIS_MAX_RETRIES` 1, `REDIS_COMMAND_TIMEOUT_MS` 2000 (trước: lệnh chờ vô hạn, tạo GD 20,9 s khi Redis sập); subscriber / BullMQ dùng `createRedis()` (blocking). Code mới gọi Redis trên đường request phải **fail open hoặc trả lỗi rõ** (rate limit / brute force mở, `publishEvent` không ném lỗi, idempotency tạo GD tắt → header `Idempotency-Status: unavailable`, hoàn tiền 503). Route `/api/v1/*` bọc `guarded(req, route, …)` (`server/middleware/degrade.ts`): lỗi hạ tầng (`isInfraError`) → 503 `SERVICE_UNAVAILABLE` + `Retry-After: 30` + Sentry; route merchant mới phải bọc. Sentry: `lib/sentry.ts` (không SDK, `SENTRY_DSN` trống = tắt) — `captureException(err, { tags, extra, request })` (extra qua `sanitize` của `lib/sanitize.ts`, dùng chung audit), tiến trình riêng gọi `installProcessHandlers(name)` (uncaught → báo + thoát 1); job worker lỗi lần cuối tự báo (trừ webhook). Connector: Health Monitor lỗi `CONNECTOR_HEALTH_TRIP_AFTER` (3) lần → `holdCircuitsOpen` (circuit giá trị `health:…`), lần khoẻ đầu → `releaseHealthCircuits` (không đụng circuit do lỗi tạo thanh toán). Backup: bộ `backups/payhub-YYYYmmdd-HHMMSS/` (dump `--single-transaction` có trigger, `files.tar.gz` = mọi object của storage qua `StorageDriver.list()`, manifest, `SHA256SUMS`), restore bỏ `DEFINER` + dòng sandbox của dump MariaDB ≥ 11.4; mỗi lần chạy 1 dòng `backup_runs` (migration `0014_backup_runs`, không append-only). Script tương thích bash 3.2 (macOS) — không dùng mảng kết hợp / `${x,,}`. Script backup / restore dùng `--defaults-file` (không đọc `~/.my.cnf`), `restore.sh` kiểm trọn bộ (`preflight_set`) trước khi DROP; compose đọc `BACKUP_UPLOAD_CMD` / `BACKUP_ENCRYPTION_KEY_FILE` / `HEALTH_TOKEN` / `PAGERDUTY_*` chỉ từ `.env.local` (không khai `${VAR:-}` trong `environment` — ghi đè rỗng), khoá mount qua `BACKUP_KEY_HOST_FILE` (QA-6). Cảnh báo chưa gửi được nằm trong state của monitor và gửi lại mỗi vòng. Uptime monitor (`services/monitor.ts`) phải chạy **ngoài** hệ thống được giám sát; compose `--profile monitoring` chỉ cho 1 máy / dev. Compose: build mọi image (`up -d --build`) — chỉ build `app` để image `migrate` cũ (thiếu migration mới). Volume mới cho tiến trình user `nextjs` → thư mục phải được tạo + chown trong image (như `/app/monitor`, `/backups`).
+**Lưu ý DR & giám sát (P7.5)**: runbook `documents/handover/DR-Runbook-PaymentHub.md` (RPO 24 h, RTO ≤ 1 h, SLA 99,9 %). Health: `checkHealth` (`health.service.ts`) — chỉ **database** là critical (`down` → 503); Redis, worker (heartbeat ZSET `payhub:{hb}:worker`), realtime, hàng đợi webhook, storage (`StorageDriver.probe()`), connector, backup (`backup_runs`, khi `BACKUP_MONITOR=true`), job định kỳ kẹt (`payhub:{hb}:maintenance` — maintenance processor ghi lần chạy xong) → `degraded` (200, load balancer không rút instance). Thành phần mới cần theo dõi → thêm probe vào `checkHealth` (non-critical trừ khi không có nó thì không phục vụ được gì). Bản công khai chỉ trạng thái; chi tiết cần `X-Health-Token` (`HEALTH_TOKEN`) hoặc token admin; cache 5 s / instance. **Redis**: `getRedis()` (đường request) lỗi nhanh — offline queue tắt sau lần kết nối đầu, `REDIS_MAX_RETRIES` 1, `REDIS_COMMAND_TIMEOUT_MS` 2000 (trước: lệnh chờ vô hạn, tạo GD 20,9 s khi Redis sập); subscriber / BullMQ dùng `createRedis()` (blocking). Code mới gọi Redis trên đường request phải **fail open hoặc trả lỗi rõ** (rate limit / brute force mở, `publishEvent` không ném lỗi, idempotency tạo GD tắt → header `Idempotency-Status: unavailable`, hoàn tiền 503). Route `/api/v1/*` bọc `guarded(req, route, …)` (`server/middleware/degrade.ts`): lỗi hạ tầng (`isInfraError`) → 503 `SERVICE_UNAVAILABLE` + `Retry-After: 30` + Sentry; route merchant mới phải bọc. Sentry: `lib/sentry.ts` (không SDK, `SENTRY_DSN` trống = tắt) — `captureException(err, { tags, extra, request })` (extra qua `sanitize` của `lib/sanitize.ts`, dùng chung audit), tiến trình riêng gọi `installProcessHandlers(name)` (uncaught → báo + thoát 1); job worker lỗi lần cuối tự báo (trừ webhook). Connector: Health Monitor lỗi `CONNECTOR_HEALTH_TRIP_AFTER` (3) lần → `holdCircuitsOpen` (circuit giá trị `health:…`), lần khoẻ đầu → `releaseHealthCircuits` (không đụng circuit do lỗi tạo thanh toán). Backup: bộ `backups/payhub-YYYYmmdd-HHMMSS/` (dump `--single-transaction` có trigger, `files.tar.gz` = mọi object của storage qua `StorageDriver.list()`, manifest, `SHA256SUMS`), restore bỏ `DEFINER` + dòng sandbox của dump MariaDB ≥ 11.4; mỗi lần chạy 1 dòng `backup_runs` (migration `0014_backup_runs`, không append-only). Script tương thích bash 3.2 (macOS) — không dùng mảng kết hợp / `${x,,}`. Script backup / restore dùng `--defaults-file` (không đọc `~/.my.cnf`), `restore.sh` kiểm trọn bộ (`preflight_set`) trước khi DROP; compose đọc `BACKUP_UPLOAD_CMD` / `BACKUP_ENCRYPTION_KEY_FILE` / `HEALTH_TOKEN` / `PAGERDUTY_*` chỉ từ `.env.local` (không khai `${VAR:-}` trong `environment` — ghi đè rỗng), khoá mount qua `BACKUP_KEY_HOST_FILE` (QA-6). Cảnh báo chưa gửi được nằm trong state của monitor và gửi lại mỗi vòng. Uptime monitor (`services/monitor.ts`) phải chạy **ngoài** hệ thống được giám sát; compose `--profile monitoring` chỉ cho 1 máy / dev. Compose: build mọi image (`up -d --build`) — chỉ build `app` để image `migrate` cũ (thiếu migration mới). Volume mới cho tiến trình user `nextjs` → thư mục phải được tạo + chown trong image (như `/app/monitor`, `/backups`).
 
 **Lưu ý hoàn tiền (P5.3)**: mọi hoàn tiền đi qua `requestRefund` (`refund.service`): kiểm `lib/refund.ts` (GD `Success`/`PartiallyRefunded`, đối tác có `refund` trong `registry.ts` — VietQR không, có `partner_txn_id`, trong `REFUND_WINDOW_DAYS` ngày, số tiền ≤ gốc − đã hoàn − đang chờ) → tạo `refunds` `Processing` dưới khoá `SELECT … FOR UPDATE` dòng GD (giữ chỗ số tiền) → gọi connector ngoài transaction → `applyRefundOutcome` (chỉ đổi refund còn `Processing`). `Completed` mới cộng `transactions.refunded_amount` + đổi trạng thái + đặt outbox `refunds.notify_webhook` (`dispatchRefundWebhook`, worker quét cùng outbox GD) → webhook `refund.completed`. **QA-6**: key lưu cả trong DB (`refunds.idempotency_hash` + `idempotency_fp`, kiểm dưới khoá dòng GD) — mất claim Redis thì gửi lại vẫn trả khoản hoàn cũ; cập nhật idempotency **sau** nghiệp vụ luôn bọc `settleIdempotency()` (lỗi Redis không đổi câu trả lời). **QA-4**: API merchant **bắt buộc `Idempotency-Key`** (thiếu → 400); key chỉ nhả khi chưa giữ chỗ / đối tác từ chối — lỗi sau khi đã giữ chỗ (`RefundReservedError`) trả 202 và giữ key; form admin gửi 1 key mỗi lần mở (scope `refund-admin`). Câu trả lời mơ hồ của đối tác (connector trả `pending`: đang xử lý, HTTP 5xx, chữ ký / echo không khớp; hoặc timeout) **không bao giờ** thành `Failed` — giữ `Processing`: đối tác có `queryRefund` (ZaloPay, `async: true`) được worker `syncPendingRefunds` hỏi lại (back-off 1→60 phút, 7 ngày), còn lại vận hành xác nhận ở chi tiết GD (`POST /api/internal/refunds/{id}/resolve`). API merchant: 200 `Completed` / 202 `Processing` / 502 `PARTNER_ERROR` (nhả `Idempotency-Key`). Hoàn tiền dùng `partner_config_id` của GD kể cả khi cấu hình `Inactive`. Connector mới có hoàn tiền: khai báo `refund: { partial, windowDays, async? }` trong `registry.ts` và đặt `pending: true` cho kết quả chưa chắc chắn.
 
@@ -413,7 +415,7 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 **Phiên bản MariaDB & Keycloak** (cập nhật 2026-11-03):
 - **MariaDB 10.11 LTS ở mọi nơi**: dev local (container `mariadbtest`, cổng 3306, volume `mariadbtest-10.11-data`, restart policy `unless-stopped`), Docker compose của 2 app, production. Server mặc định `utf8mb4` / `utf8mb4_unicode_ci`. Được dùng tính năng 10.11 (`INSERT … RETURNING`, `SKIP LOCKED`, `JSON_TABLE`, kiểu `UUID`…).
 - `mariadbtest` dùng chung với dự án khác (`jasperserver`, `openapidb`): không xoá/reset DB của dự án khác.
-- **Keycloak 26.8.1** (`docker-compose.keycloak.yml`): admin bootstrap qua `KC_BOOTSTRAP_ADMIN_USERNAME/PASSWORD`; health/metrics ở management port **9000** trong container (không publish ra host vì MinIO dùng 9000). Token Exchange v1 (`KC_FEATURES=token-exchange`) đã deprecated — P1.5 không xây trên nó (xem `documents/OAuth2-Keycloak-Spec.md` §5.2).
+- **Keycloak 26.8.1** (`docker-compose.keycloak.yml`): admin bootstrap qua `KC_BOOTSTRAP_ADMIN_USERNAME/PASSWORD`; health/metrics ở management port **9000** trong container (không publish ra host vì MinIO dùng 9000). Token Exchange v1 (`KC_FEATURES=token-exchange`) đã deprecated — P1.5 không xây trên nó (xem `documents/technical/OAuth2-Keycloak-Spec.md` §5.2).
 - Rollback (giữ tạm, xoá khi chắc chắn không cần): container `mariadbtest-10.3` (đã dừng) + volume gốc `0da92de461be…` còn nguyên dữ liệu 10.3. Khôi phục: dừng `mariadbtest`, `docker rename mariadbtest-10.3 mariadbtest`, start, và đổi Keycloak về 23.0.7.
 - Cột `updated_at`: dùng `@updatedAt` của Prisma (không có `ON UPDATE CURRENT_TIMESTAMP` ở DB) — SQL thuần phải tự set `updated_at`.
 
@@ -430,7 +432,7 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 | ORM | Prisma |
 | DB | MariaDB 10.11 LTS (dev local, Docker compose, production) |
 | Cache/Queue | Redis + BullMQ |
-| Auth | Keycloak 26.8.1 (OIDC) — realms `bizone`, `payment-hub`, `partners`; access token 15 phút + refresh 7 ngày. Xem `documents/OAuth2-Keycloak-Spec.md` |
+| Auth | Keycloak 26.8.1 (OIDC) — realms `bizone`, `payment-hub`, `partners`; access token 15 phút + refresh 7 ngày. Xem `documents/technical/OAuth2-Keycloak-Spec.md` |
 | Storage | MinIO/S3 |
 | Real-time | WebSocket + BroadcastChannel API |
 | Validation | Zod |
@@ -446,7 +448,7 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 | MariaDB PayHub | localhost | 3306 | root/***REMOVED*** → paymentdb |
 | Redis | localhost | 6379 | password: ***REMOVED*** |
 | MinIO | localhost | 9000/9001 | admin/***REMOVED*** → bucket: bizone |
-| Keycloak | localhost | 8080 | admin console: xem `documents/env.txt` / `.env.development` |
+| Keycloak | localhost | 8080 | admin console: xem `documents/technical/env.txt` / `.env.development` |
 
 ---
 
@@ -497,52 +499,55 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 
 | File | Mô tả |
 |------|-------|
-| `documents/BRD-BizOne.md` | Business Requirements Document — BizOne |
-| `documents/SRS-BizOne.md` | Software Requirements Specification — BizOne (12 modules) |
-| `documents/URD-BizOne.md` | User Requirements Document — personas & use cases |
-| `documents/API-Design-BizOne.md` | Chi tiết API endpoints BizOne |
-| `documents/BRD-PaymentHub.md` | BRD — Payment Hub |
-| `documents/SRS-PaymentHub.md` | SRS — Payment Hub (8 modules) |
-| `documents/URD-PaymentHub.md` | URD — Payment Hub personas |
-| `documents/API-Design-PaymentHub.md` | Chi tiết API endpoints Payment Hub |
+| `documents/technical/BRD-BizOne.md` | Business Requirements Document — BizOne |
+| `documents/technical/SRS-BizOne.md` | Software Requirements Specification — BizOne (12 modules) |
+| `documents/technical/URD-BizOne.md` | User Requirements Document — personas & use cases |
+| `documents/technical/API-Design-BizOne.md` | Chi tiết API endpoints BizOne |
+| `documents/technical/BRD-PaymentHub.md` | BRD — Payment Hub |
+| `documents/technical/SRS-PaymentHub.md` | SRS — Payment Hub (8 modules) |
+| `documents/technical/URD-PaymentHub.md` | URD — Payment Hub personas |
+| `documents/technical/API-Design-PaymentHub.md` | Chi tiết API endpoints Payment Hub |
 | `database/schema.sql` | Schema MariaDB cho BizOne |
 | `database/schema_paymenthub.sql` | Schema MariaDB cho Payment Hub |
 | `database/migration_001_connector_plugin.sql` | Migration connector plugin |
 | `PLAN.md` | Kế hoạch xây dựng chi tiết 6 giai đoạn với prompts AI agent |
 | `mockups-bizone/` | UI mockups 8 màn hình BizOne (HTML) |
 | `mockups-paymenthub/` | UI mockup Payment Hub Admin (HTML) |
-| `documents/env.txt` | Biến môi trường và cấu hình |
-| `documents/Connector-Plugin-Guide.md` | P7.1 — hướng dẫn bên thứ ba viết / ký / tải connector plugin Payment Hub |
-| `documents/DR-Runbook-PaymentHub.md` | P7.5 — backup / restore, giám sát, cảnh báo, suy giảm có kiểm soát, kế hoạch kiểm thử khôi phục, checklist production |
+| `documents/technical/env.txt` | Biến môi trường và cấu hình |
+| `documents/handover/Connector-Plugin-Guide.md` | P7.1 — hướng dẫn bên thứ ba viết / ký / tải connector plugin Payment Hub |
+| `documents/handover/DR-Runbook-PaymentHub.md` | P7.5 — backup / restore, giám sát, cảnh báo, suy giảm có kiểm soát, kế hoạch kiểm thử khôi phục, checklist production |
 
 ---
 
 ## Knowledge Graph (graphify)
 
-Graph đã được build tại `graphify-out/`:
-- **135 nodes · 154 edges · 27 communities**
-- `graphify-out/graph.html` — interactive visualization
+Graph đã được build tại `graphify-out/` (2026-11-30, gồm cả mã nguồn + tài liệu):
+- **8400 nodes · 25824 edges · 215 communities**
+- `graphify-out/graph.html` — interactive visualization (> 5000 node → gộp theo community)
 - `graphify-out/GRAPH_REPORT.md` — full analysis report
-- `graphify-out/graph.json` — raw data cho GraphRAG
+- `graphify-out/graph.json` — raw data cho GraphRAG (~11 MB, không đọc trực tiếp — dùng `graphify query "<câu hỏi>"`)
+
+Chưa có trong graph: bảng / cột của file `.sql` (cần cài `graphifyy[sql]`).
 
 ### God Nodes (điểm kết nối trung tâm)
-1. `BizOne and Payment Hub Build Plan` (PLAN.md) — 17 edges — **điểm tham chiếu chính**
-2. `BizOne Platform` — 14 edges
-3. `BizOne SRS Document` — 14 edges
-4. `Software Architecture Design Skill` — 12 edges
-5. `Payment Hub API Design Document` — 10 edges
+1. `getPrisma()` (BizOne) — 446 edges
+2. `apiContext()` — 270 edges
+3. `errorMessage()` — 251 edges
+4. `getPrisma()` (Payment Hub) — 205 edges
+5. `bizoneError()` — 198 edges
 
 ### Surprising Connections (phát hiện từ graph)
-- **Transaction State Machine ↔ Saga Pattern** — Payment Hub state machine có thể implement theo Saga pattern cho distributed transactions
-- **Transactional Outbox ↔ Webhook Delivery** — pattern outbox và webhook retry giải quyết cùng vấn đề at-least-once delivery
-- **Circuit Breaker ↔ Payment Hub Route Engine** — route engine cần tích hợp circuit breaker để graceful degradation khi đối tác lỗi
-- **POS WebSocket ↔ BizOne POS** — dual-screen sync đã được spec trong API Design
+- **Merchant HMAC-SHA256 request signature** — node cầu nối giữa tài liệu Payment Hub API Design, URD và code xác thực merchant API
+- **Create transaction endpoint** — nối API Design, URD và trang thanh toán / định tuyến
+- Vòng import 2 file: `cashSession.service.ts` ↔ `payhubPayment.service.ts` (BizOne)
 
 ### Cập nhật graph
+Trong Claude Code: `/graphify . --update` (không cần API key — Claude trích tài liệu). Chạy CLI trong terminal thì cần API key LLM khi có tài liệu / ảnh thay đổi; chỉ mã nguồn thay đổi thì không cần:
 ```bash
 cd /Users/steve/Data/working/bizone
-graphify . --update    # incremental update khi có file mới/thay đổi
+graphify update .    # chỉ cập nhật mã nguồn (AST)
 ```
+Tài liệu nguồn có mật khẩu dev (`documents/technical/env.txt`, `SRS-BizOne.md` §3.3): graph được commit nên không được chép giá trị bí mật vào node.
 
 ---
 

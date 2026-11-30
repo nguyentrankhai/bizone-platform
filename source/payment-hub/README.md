@@ -17,7 +17,7 @@ Next.js Route Handlers can't hold WebSocket connections, so realtime runs as its
 ## Setup
 
 ```bash
-cp .env.example .env.local   # fill values from ../../documents/env.txt
+cp .env.example .env.local   # fill values from ../../documents/technical/env.txt
 npm install
 npm run dev                  # app      → http://localhost:4000
 npm run dev:worker           # worker   (separate terminal)
@@ -62,7 +62,7 @@ docker compose --env-file ../../.env.development run --rm backup bash scripts/re
 
 ## Disaster recovery & monitoring (P7.5)
 
-See [`documents/DR-Runbook-PaymentHub.md`](../../documents/DR-Runbook-PaymentHub.md): RPO / RTO,
+See [`documents/handover/DR-Runbook-PaymentHub.md`](../../documents/handover/DR-Runbook-PaymentHub.md): RPO / RTO,
 backup set layout, encryption (`BACKUP_ENCRYPTION_KEY_FILE`), off-site copy (`BACKUP_UPLOAD_CMD`),
 restore procedures, graceful-degradation matrix, restore test plan, alerting (PagerDuty / e-mail /
 Sentry `SENTRY_DSN`) and the production checklist.

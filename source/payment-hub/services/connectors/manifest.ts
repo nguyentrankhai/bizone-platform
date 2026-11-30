@@ -5,7 +5,7 @@ import { CONNECTOR_API_VERSION } from "./interface";
  * manifest.json of a connector plugin (P7.1) — what the core needs to know about a plugin without
  * running it: identity / version, the partner_configs.connector_type it serves, its payment
  * methods (routing table), its config schema (partner form), capabilities, the HTTP answers of its
- * IPN endpoint, the hosts it may call and its changelog. See documents/Connector-Plugin-Guide.md.
+ * IPN endpoint, the hosts it may call and its changelog. See documents/handover/Connector-Plugin-Guide.md.
  */
 
 // ─── Semantic versioning ──────────────────────────────────────────────────────

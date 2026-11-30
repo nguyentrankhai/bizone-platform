@@ -62,7 +62,7 @@ BizOne is a SaaS platform that helps Vietnamese SMEs manage their sales operatio
 | Transactions | Centralized payment processing (hot-plug connector architecture) |
 | QR Payments | VietQR, MoMo, ZaloPay QR generation |
 | Refunds | Full/partial refund processing |
-| PSP Connectors | VNPay, MoMo, ZaloPay, VietQR adapters + signed, sandboxed third-party connector plugins (see `documents/Connector-Plugin-Guide.md`) |
+| PSP Connectors | VNPay, MoMo, ZaloPay, VietQR adapters + signed, sandboxed third-party connector plugins (see `documents/handover/Connector-Plugin-Guide.md`) |
 | Merchant API | HMAC-SHA256 authenticated API for BizOne |
 | Admin Console | Dashboard, transaction monitoring, PSP config |
 | Webhooks | Inbound PSP callbacks + outbound event notifications |
@@ -96,13 +96,15 @@ BizOne uses **Keycloak** as a centralized Identity Provider:
 
 ### API Documentation
 
+All documents: [documents/README.md](documents/README.md) — `technical/` (requirements, design, API) and `handover/` (installation, usage, operations).
+
 | Document | Description |
 |----------|-------------|
-| [OpenAPI-BizOne.yaml](documents/OpenAPI-BizOne.yaml) | BizOne API spec (OpenAPI 3.0) |
-| [OpenAPI-PaymentHub.yaml](documents/OpenAPI-PaymentHub.yaml) | Payment Hub API spec (OpenAPI 3.0) |
-| [OAuth2-Keycloak-Spec.md](documents/OAuth2-Keycloak-Spec.md) | OAuth 2.0 & Keycloak configuration |
-| [API-Design-BizOne.md](documents/API-Design-BizOne.md) | BizOne API design guidelines |
-| [API-Design-PaymentHub.md](documents/API-Design-PaymentHub.md) | Payment Hub API design guidelines |
+| [OpenAPI-BizOne.yaml](documents/technical/OpenAPI-BizOne.yaml) | BizOne API spec (OpenAPI 3.0) |
+| [OpenAPI-PaymentHub.yaml](documents/technical/OpenAPI-PaymentHub.yaml) | Payment Hub API spec (OpenAPI 3.0) |
+| [OAuth2-Keycloak-Spec.md](documents/technical/OAuth2-Keycloak-Spec.md) | OAuth 2.0 & Keycloak configuration |
+| [API-Design-BizOne.md](documents/technical/API-Design-BizOne.md) | BizOne API design guidelines |
+| [API-Design-PaymentHub.md](documents/technical/API-Design-PaymentHub.md) | Payment Hub API design guidelines |
 
 ### Getting Started
 
@@ -114,7 +116,7 @@ git clone https://github.com/your-org/bizone.git
 cd bizone
 
 # Copy environment config
-cp documents/env.txt .env.local
+cp documents/technical/env.txt .env.local
 # Edit .env.local with your values
 
 # Start infrastructure
@@ -142,7 +144,7 @@ npm run dev
 - Owner mobile app / PWA (P6.4): open http://localhost:3000/mobile on a phone (dashboard, orders, reports, notifications; works offline with the last data) and install it ("Install app" on Chrome / Android, Share → "Add to Home Screen" on iPhone). Offline caching is on in production builds only (`npm run build && npm start`); push needs `VAPID_PUBLIC_KEY/PRIVATE_KEY` (`npx web-push generate-vapid-keys`), `npm run dev:worker` and HTTPS (or `localhost`).
 - Performance check (P6.5): `source/bizone/scripts/perf/README.md` — load a 200 000-invoice test database into a separate tenant and measure API P50 / P95 with `node scripts/perf/bench.mjs`; index review in `scripts/database-indexing.sql`.
 - Payment Hub scale & load test (P7.4): `source/payment-hub/README.md` → *Scaling* — several app / worker instances, Redis Cluster (`REDIS_CLUSTER_NODES`), monthly-partitioned transaction archive (`scripts/partition-transactions.sql`), `scripts/load-test.ts` (500 concurrent API requests, 10 000 webhooks, reconciliation of 10 000 transactions).
-- Payment Hub disaster recovery & monitoring (P7.5): `documents/DR-Runbook-PaymentHub.md` — `GET /api/v1/health` (ok / degraded / down), daily encrypted backup + restore test (`scripts/backup.sh`, `backup-verify.sh`, `restore.sh`, compose service `backup`), uptime monitor with PagerDuty / e-mail alerts (`dist/monitor.mjs`, compose profile `monitoring`, port 4002), Sentry error reporting (`SENTRY_DSN`), graceful degradation when Redis / workers / a PSP fail.
+- Payment Hub disaster recovery & monitoring (P7.5): `documents/handover/DR-Runbook-PaymentHub.md` — `GET /api/v1/health` (ok / degraded / down), daily encrypted backup + restore test (`scripts/backup.sh`, `backup-verify.sh`, `restore.sh`, compose service `backup`), uptime monitor with PagerDuty / e-mail alerts (`dist/monitor.mjs`, compose profile `monitoring`, port 4002), Sentry error reporting (`SENTRY_DSN`), graceful degradation when Redis / workers / a PSP fail.
 - Keycloak: http://localhost:8080
 - MinIO Console: http://localhost:9001
 - Sign-in: both web apps redirect to Keycloak (Authorization Code + PKCE — BizOne client `bizone-frontend`, Payment Hub Admin client `payhub-admin-console`); dev users are in `keycloak/realms/*.json`. Scripts / tests get a token with `KC_PASSWORD=… node scripts/auth/login.mjs --user <username>` (in each app).
@@ -196,7 +198,7 @@ Xem sơ đồ bên trên (phần tiếng Anh).
 | Giao dịch | Xử lý thanh toán tập trung (kiến trúc connector hot-plug) |
 | QR Thanh toán | Tạo QR VietQR, MoMo, ZaloPay |
 | Hoàn tiền | Hoàn một phần / toàn phần |
-| PSP Connectors | Kết nối VNPay, MoMo, ZaloPay, VietQR + connector plugin bên thứ ba (ký số, chạy sandbox — `documents/Connector-Plugin-Guide.md`) |
+| PSP Connectors | Kết nối VNPay, MoMo, ZaloPay, VietQR + connector plugin bên thứ ba (ký số, chạy sandbox — `documents/handover/Connector-Plugin-Guide.md`) |
 | Merchant API | API xác thực HMAC-SHA256 cho BizOne |
 | Admin Console | Dashboard, theo dõi giao dịch, cấu hình PSP |
 | Webhooks | Nhận callback từ PSP + gửi sự kiện ra ngoài |
@@ -230,16 +232,18 @@ BizOne dùng **Keycloak** làm Identity Provider trung tâm:
 
 ### Tài liệu API
 
+Toàn bộ tài liệu: [documents/README.md](documents/README.md) — `technical/` (yêu cầu, thiết kế, API) và `handover/` (bàn giao: cài đặt, sử dụng, vận hành).
+
 | Tài liệu | Mô tả |
 |----------|-------|
-| [OpenAPI-BizOne.yaml](documents/OpenAPI-BizOne.yaml) | Đặc tả API BizOne (OpenAPI 3.0) |
-| [OpenAPI-PaymentHub.yaml](documents/OpenAPI-PaymentHub.yaml) | Đặc tả API Payment Hub (OpenAPI 3.0) |
-| [OAuth2-Keycloak-Spec.md](documents/OAuth2-Keycloak-Spec.md) | Cấu hình OAuth 2.0 & Keycloak |
-| [API-Design-BizOne.md](documents/API-Design-BizOne.md) | Nguyên tắc thiết kế API BizOne |
-| [API-Design-PaymentHub.md](documents/API-Design-PaymentHub.md) | Nguyên tắc thiết kế API Payment Hub |
-| [SRS-BizOne.md](documents/SRS-BizOne.md) | Đặc tả yêu cầu phần mềm BizOne |
-| [SRS-PaymentHub.md](documents/SRS-PaymentHub.md) | Đặc tả yêu cầu phần mềm Payment Hub |
-| [BRD-BizOne.md](documents/BRD-BizOne.md) | Yêu cầu kinh doanh |
+| [OpenAPI-BizOne.yaml](documents/technical/OpenAPI-BizOne.yaml) | Đặc tả API BizOne (OpenAPI 3.0) |
+| [OpenAPI-PaymentHub.yaml](documents/technical/OpenAPI-PaymentHub.yaml) | Đặc tả API Payment Hub (OpenAPI 3.0) |
+| [OAuth2-Keycloak-Spec.md](documents/technical/OAuth2-Keycloak-Spec.md) | Cấu hình OAuth 2.0 & Keycloak |
+| [API-Design-BizOne.md](documents/technical/API-Design-BizOne.md) | Nguyên tắc thiết kế API BizOne |
+| [API-Design-PaymentHub.md](documents/technical/API-Design-PaymentHub.md) | Nguyên tắc thiết kế API Payment Hub |
+| [SRS-BizOne.md](documents/technical/SRS-BizOne.md) | Đặc tả yêu cầu phần mềm BizOne |
+| [SRS-PaymentHub.md](documents/technical/SRS-PaymentHub.md) | Đặc tả yêu cầu phần mềm Payment Hub |
+| [BRD-BizOne.md](documents/technical/BRD-BizOne.md) | Yêu cầu kinh doanh |
 
 ### Cài đặt nhanh
 
@@ -251,7 +255,7 @@ git clone https://github.com/your-org/bizone.git
 cd bizone
 
 # Sao chép cấu hình môi trường
-cp documents/env.txt .env.local
+cp documents/technical/env.txt .env.local
 # Chỉnh sửa .env.local theo môi trường của bạn
 
 # Khởi động hạ tầng
@@ -279,7 +283,7 @@ npm run dev
 - App chủ cửa hàng / PWA (P6.4): mở http://localhost:3000/mobile trên điện thoại (tổng quan, đơn hàng, báo cáo, thông báo; mất mạng vẫn xem số liệu lần cuối) và cài lên màn hình chính ("Cài đặt ứng dụng" trên Chrome / Android, Chia sẻ → "Thêm vào MH chính" trên iPhone). Cache offline chỉ bật ở bản production (`npm run build && npm start`); thông báo đẩy cần `VAPID_PUBLIC_KEY/PRIVATE_KEY` (`npx web-push generate-vapid-keys`), `npm run dev:worker` và HTTPS (hoặc `localhost`).
 - Đo hiệu năng (P6.5): `source/bizone/scripts/perf/README.md` — nạp DB thử 200 000 hoá đơn vào tenant riêng và đo P50 / P95 API bằng `node scripts/perf/bench.mjs`; rà soát index ở `scripts/database-indexing.sql`.
 - Mở rộng & đo tải Payment Hub (P7.4): `source/payment-hub/README.md` → *Scaling* — nhiều instance app / worker, Redis Cluster (`REDIS_CLUSTER_NODES`), bảng archive giao dịch partition theo tháng (`scripts/partition-transactions.sql`), `scripts/load-test.ts` (500 request API đồng thời, 10 000 webhook, đối soát 10 000 GD).
-- Khôi phục thảm hoạ & giám sát Payment Hub (P7.5): `documents/DR-Runbook-PaymentHub.md` — `GET /api/v1/health` (ok / degraded / down), backup mã hoá hằng ngày + kiểm thử khôi phục (`scripts/backup.sh`, `backup-verify.sh`, `restore.sh`, service compose `backup`), uptime monitor cảnh báo PagerDuty / email (`dist/monitor.mjs`, profile `monitoring`, cổng 4002), báo lỗi Sentry (`SENTRY_DSN`), suy giảm có kiểm soát khi Redis / worker / đối tác lỗi.
+- Khôi phục thảm hoạ & giám sát Payment Hub (P7.5): `documents/handover/DR-Runbook-PaymentHub.md` — `GET /api/v1/health` (ok / degraded / down), backup mã hoá hằng ngày + kiểm thử khôi phục (`scripts/backup.sh`, `backup-verify.sh`, `restore.sh`, service compose `backup`), uptime monitor cảnh báo PagerDuty / email (`dist/monitor.mjs`, profile `monitoring`, cổng 4002), báo lỗi Sentry (`SENTRY_DSN`), suy giảm có kiểm soát khi Redis / worker / đối tác lỗi.
 - Keycloak: http://localhost:8080
 - MinIO Console: http://localhost:9001
 - Đăng nhập: cả 2 web app chuyển sang Keycloak (Authorization Code + PKCE — BizOne client `bizone-frontend`, Payment Hub Admin client `payhub-admin-console`); user dev nằm trong `keycloak/realms/*.json`. Script / kiểm thử lấy token bằng `KC_PASSWORD=… node scripts/auth/login.mjs --user <username>` (trong từng app).
@@ -331,16 +335,9 @@ bizone/
 │       ├── server/ws/server.ts         # WebSocket relay (:4001/ws)
 │       └── docker-compose.yml          # app + worker + realtime + MariaDB + Redis
 ├── documents/
-│   ├── BRD-BizOne.md                   # Business Requirements
-│   ├── SRS-BizOne.md                   # Software Requirements Spec
-│   ├── SRS-PaymentHub.md               # Payment Hub Requirements
-│   ├── URD-BizOne.md                   # User Requirements
-│   ├── API-Design-BizOne.md            # API Design Guidelines
-│   ├── API-Design-PaymentHub.md        # PayHub API Guidelines
-│   ├── OpenAPI-BizOne.yaml             # ✨ OpenAPI 3.0 Spec (BizOne)
-│   ├── OpenAPI-PaymentHub.yaml         # ✨ OpenAPI 3.0 Spec (PayHub)
-│   ├── OAuth2-Keycloak-Spec.md         # ✨ OAuth 2.0 & Keycloak Spec
-│   └── env.txt                         # Environment config template
+│   ├── README.md                       # Document index
+│   ├── technical/                      # Requirements, specs, API design, OpenAPI, Keycloak spec, env.txt
+│   └── handover/                       # Handover package: install, config, user/admin, operations, security, UAT
 └── graphify-out/
     ├── graph.html                       # Interactive knowledge graph
     ├── graph.json                       # GraphRAG-ready JSON

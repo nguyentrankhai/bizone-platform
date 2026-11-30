@@ -2,7 +2,7 @@
 # Payment Hub restore test (P7.5) — proves a backup set can be restored, without touching the
 # live database: restore into a scratch database on the same server, compare with the manifest,
 # drop it. Run after every backup in the scheduler (BACKUP_VERIFY=true) and monthly by hand
-# (documents/DR-Runbook-PaymentHub.md §6).
+# (documents/handover/DR-Runbook-PaymentHub.md §6).
 #
 # Usage: scripts/backup-verify.sh [--env-file FILE] [SET_DIR|latest] [--keep] [--dir BACKUP_DIR]
 #   scratch database: $BACKUP_VERIFY_DB (default <db>_restore_check) — dropped unless --keep
