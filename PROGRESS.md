@@ -3154,7 +3154,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-6 fix — Sửa lỗi rà soát GĐ 6 + 7 (2026-11-30)
 
-- **Hoàn thành:** 2026-11-30 · **Commit:** `__FIX__` · **Vị trí:** `source/payment-hub` (payment / refund / webhook / connector / audit / health services, IPN routes, `services/queue`, `services/connectors`, `services/monitor.ts`, `lib/redis.ts`, `lib/uptime.ts`, `scripts/*.sh`, `docker-compose.yml`, `Dockerfile`, migration `15_refund_idempotency_outbox`, `tests/qa6.test.ts`)
+- **Hoàn thành:** 2026-11-30 · **Commit:** `09dfbf4` · **Vị trí:** `source/payment-hub` (payment / refund / webhook / connector / audit / health services, IPN routes, `services/queue`, `services/connectors`, `services/monitor.ts`, `lib/redis.ts`, `lib/uptime.ts`, `scripts/*.sh`, `docker-compose.yml`, `Dockerfile`, migration `15_refund_idempotency_outbox`, `tests/qa6.test.ts`)
 - **Phạm vi:** người dùng chọn #182–#198 (cao + trung bình); #199–#201 chưa làm, trừ vài mục nằm đúng chỗ sửa (đã ghi ở bảng).
 - **Đã làm:**
   - **#182** `initiatePayment` cập nhật có điều kiện (`status IN (Created, Pending)`) sau khi gọi PSP; GD đã kết thúc → bỏ link (`payment_url_discarded`), trang `/pay` hiện kết quả thật.
