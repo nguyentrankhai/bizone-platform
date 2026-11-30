@@ -50,8 +50,8 @@ coverage/
 # ─── Docker ──────────────────────────────────────────────────
 docker-compose.override.yml
 
-# ─── Claude Code (per-user settings) ─────────────────────────
-.claude/settings.local.json
+# ─── Claude Code (per-user settings, launch config, worktrees) ─
+.claude/
 
 # ─── graphify (machine-local cache & temp files) ─────────────
 graphify-out/cache/
