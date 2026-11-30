@@ -3106,7 +3106,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-6 — Rà soát cuối Giai đoạn 6 + 7 (2026-11-30)
 
-- **Hoàn thành:** 2026-11-30 · **Commit:** `__COMMIT__` · **Vị trí:** `PROGRESS.md` (chỉ tài liệu — chưa sửa code)
+- **Hoàn thành:** 2026-11-30 · **Commit:** `be4c149` · **Vị trí:** `PROGRESS.md` (chỉ tài liệu — chưa sửa code)
 - **Bối cảnh:** bước B6 — GĐ 6 + 7 không còn task ⬜ (mốc chuyển cả cặp). Người dùng đồng ý chạy QA-6. GĐ 6 đã rà ở QA-5; từ `c286c19` tới nay `source/bizone` và `source/storefront` **không đổi dòng nào**, nên trọng tâm là Payment Hub P7.1–P7.5.
 - **Cách làm:** MariaDB 10.11 + Redis **tạm trong container** (`qa6-db` :3391, `qa6-redis` :6391), dữ liệu khôi phục từ `paymentdb` bằng `backup.sh` / `restore.sh` (không thêm dòng audit không xoá được vào DB dev); Payment Hub `next start` :4000 (+ :4012 khi đo tải), 2 worker, realtime, monitor; DemoPay giả, Sentry / PagerDuty / SMTP / webhook giả; token Keycloak thật admin + viewer; BizOne `next start` :3000 (Redis tạm). Hai subagent đọc code (P7.1–P7.3, P7.4–P7.5); các mục cao được tự kiểm lại / tái hiện.
 
