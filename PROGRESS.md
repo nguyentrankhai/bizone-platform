@@ -3222,7 +3222,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### H-01 — Sửa thứ tự migration Prisma khi cài mới (2026-11-30)
 
-- **Hoàn thành:** 2026-11-30 · **Commit:** `PENDING` · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `documents/{Installation-Guide,Known-Issues,Developer-Guide}.md`
+- **Hoàn thành:** 2026-11-30 · **Commit:** `2243ed9` · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `documents/{Installation-Guide,Known-Issues,Developer-Guide}.md`
 - **Bối cảnh:** Prisma áp migration theo thứ tự chữ cái → DB trống lỗi ở `10_perf_indexes` (BizOne) / `15_refund_idempotency_outbox` (Payment Hub), service compose `migrate` cũng lỗi. Tìm thấy khi viết tài liệu bàn giao.
 - **Đã làm:**
   - Đổi tên 27 thư mục sang 4 chữ số (`0000_init` … `0010_perf_indexes` / `0015_refund_idempotency_outbox`), **không sửa nội dung** (git R100, checksum Prisma giữ nguyên). Mục lịch sử cũ trong file này giữ tên cũ.
