@@ -5,7 +5,7 @@
 
 **Trạng thái:** ✅ Hoàn thành · 🟡 Đang làm · ⬜ Chưa bắt đầu · ⛔ Bị chặn
 
-**Cập nhật lần cuối:** 2026-11-30 (soạn **Giai đoạn 8 — Triển khai** trong `PLAN.md`: 15 task P8.1–P8.15, chưa bắt đầu task nào; gán các vấn đề triển khai còn mở vào cột *Xử lý ở*; thêm #203–#206; QĐ-1 module Merchant và QĐ-2 BizOne ↔ hoàn tiền chờ người dùng quyết định)
+**Cập nhật lần cuối:** 2026-11-30 (soạn **Giai đoạn 8 — Triển khai** trong `PLAN.md`: 15 task P8.1–P8.15; **P8.1 🟡** — cài mới trên DB trống chạy được ở cả 2 app, còn chờ CI xanh và diff Payment Hub; gán các vấn đề triển khai còn mở vào cột *Xử lý ở*; thêm #203–#206; QĐ-1 module Merchant và QĐ-2 BizOne ↔ hoàn tiền chờ người dùng quyết định)
 
 ---
 
@@ -20,8 +20,8 @@
 | 5 — Payment Hub Mở rộng | 6 | 4 | 2 | 0 |
 | 6 — BizOne Nâng cao | 7 | 5 | 2 | 0 |
 | 7 — Payment Hub Nâng cao | 5 | 5 | 0 | 0 |
-| 8 — Triển khai | 15 | 0 | 0 | 15 |
-| **Tổng** | **68** | **46** | **7** | **15** |
+| 8 — Triển khai | 15 | 0 | 1 | 14 |
+| **Tổng** | **68** | **46** | **8** | **14** |
 
 ---
 
@@ -232,7 +232,7 @@
 | 200 | **[Thấp]** Nhóm P7.4–P7.5: `isInfraError` sót lỗi Redis Cluster; ~~mật khẩu DB có `+` làm backup lỗi~~ ✅; Sentry sót secret dạng JSON / Basic auth; token viewer gắn merchant thấy health chi tiết; `backup-verify.sh` coi mọi lỗi UPDATE là "append-only đạt" và xoá DB `BACKUP_VERIFY_DB` không kiểm; archive bỏ qua tra soát vừa đóng; ~~đối soát không chạy nội tuyến khi Redis sập~~ ✅ (producer lỗi nhanh); `backup-cron.sh` không chạy bù | QA-6 (subagent — kiểm lại health, isInfraError chưa) | QA-6 fix (tuỳ chọn) |
 | 201 | **[Thấp]** Tài liệu / cấu hình: OpenAPI Payment Hub chưa có `/api/v1/health`; `.env.example` thiếu `MONITOR_SERVICE_NAME`, `BACKUP_RECORD`, `BACKUP_HEARTBEAT_FILE`, `BACKUP_FILES_CMD`, `CONNECTOR_SANDBOX_HOST`; lọc nhật ký `from` tương lai không kèm `to` → 400 thay vì rỗng; ~~cảnh báo Turbopack khi build~~ ✅ QA-6 fix | QA-6 | QA-6 fix (tuỳ chọn) |
 | 202 | Payment Hub, giới hạn còn lại sau QA-6 fix: hỏi trạng thái PSP định kỳ (`syncPendingPayments`) chỉ hỏi cấu hình hiện tại, không hỏi link cũ (IPN của link cũ thì được áp); `duplicate_payment` / `late_payment` chỉ ghi log GD, chưa có thông báo / dashboard; đối tác chỉ có 1 cấu hình mà health lỗi 3 lần thì phương thức đó vẫn bị ngắt (giữ quyết định P7.5); Redis treo (không đóng kết nối) vẫn chờ 2 s / lệnh; hoàn tiền plugin không có phản hồi vẫn phải xác nhận tay | QA-6 fix | Khi cần |
-| 203 | **[Cao — triển khai]** `prisma migrate deploy` lỗi trên **DB trống** ở cả 2 app: Prisma áp migration theo thứ tự chữ cái (`10_` trước `2_`) — BizOne dừng ở `10_perf_indexes`, Payment Hub ở `15_refund_idempotency_outbox` (cột `channel` do `5_refund_flow` thêm); service `migrate` của compose Payment Hub lỗi theo. DB dev nâng cấp dần nên không gặp. Cách tạm: `documents/Installation-Guide.md` §5.3 (`Known-Issues.md` H-01) | Phiên tài liệu bàn giao (tái hiện); soạn GĐ 8 (đối chiếu code) | **P8.1** |
+| 203 | **[Cao — triển khai]** `prisma migrate deploy` lỗi trên **DB trống** ở cả 2 app: Prisma áp migration theo thứ tự chữ cái (`10_` trước `2_`) — BizOne dừng ở `10_perf_indexes`, Payment Hub ở `15_refund_idempotency_outbox` (cột `channel` do `5_refund_flow` thêm); service `migrate` của compose Payment Hub lỗi theo. DB dev nâng cấp dần nên không gặp. Cách tạm: `documents/Installation-Guide.md` §5.3 (`Known-Issues.md` H-01) | Phiên tài liệu bàn giao (tái hiện); soạn GĐ 8 (đối chiếu code) | **P8.1** — đã sửa code, xem mục P8.1 |
 | 204 | **[Cao — triển khai]** Image Docker BizOne / Payment Hub nhúng giá trị mặc định `localhost` của `NEXT_PUBLIC_*` (`.dockerignore` loại `.env*`, Dockerfile không có `ARG`) → trình duyệt không đăng nhập được, WS dashboard trống (H-02) | Phiên tài liệu bàn giao; soạn GĐ 8 (đối chiếu code) | **P8.2** |
 | 205 | `bizonedb` (mọi tenant) và `keycloakdb` chưa có backup tự động — P7.5 chỉ làm Payment Hub (H-05) | Phiên tài liệu bàn giao | **P8.10** |
 | 206 | Worker BizOne không có health check / heartbeat; BizOne chưa tích hợp Sentry (H-06) | Phiên tài liệu bàn giao | **P8.3** (health worker); Sentry BizOne khi có DSN thật (như #180) |
@@ -376,7 +376,7 @@
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P8.1 | Migration trên DB trống | ⬜ | — | #203 — không phụ thuộc |
+| P8.1 | Migration trên DB trống | 🟡 | `25ac409` | #203 — code + kiểm trên DB tạm xong; còn: CI xanh sau khi push, `migrate diff` Payment Hub (`ON UPDATE CASCADE` của khoá ngoại), thử trên bản khôi phục DB dev |
 | P8.2 | Image theo môi trường — URL build-time | ⬜ | — | #37, #204 — không phụ thuộc |
 | P8.3 | BizOne Docker đủ process | ⬜ | — | #12, #206 — cần P8.1, P8.2 |
 | P8.4 | BizOne POS WebSocket nhiều instance | ⬜ | — | #13 — cần P8.3 |
@@ -3220,14 +3220,15 @@ Ngoài plan, theo yêu cầu người dùng.
 - **Dọn dẹp:** dừng mọi tiến trình thử, xoá container `qa6-*` + image thử, khôi phục `.claude/launch.json`, xoá tệp env tạm. DB dev `paymentdb` chỉ áp migration 15. Lúc làm có hai phiên khác sửa cùng thư mục (theme Keycloak, tài liệu bàn giao) — commit này không gồm file của các phiên đó.
 - **Mới:** #202.
 
-### H-01 — Sửa thứ tự migration Prisma khi cài mới (2026-11-30)
+### P8.1 — Migration trên DB trống (H-01, #203; 2026-11-30)
 
-- **Hoàn thành:** 2026-11-30 · **Commit:** `2243ed9` · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `documents/{Installation-Guide,Known-Issues,Developer-Guide}.md`
+- **Trạng thái:** 🟡 code xong 2026-11-30 · **Commit:** `25ac409` (+ commit CI sau đó) · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `.github/workflows/ci.yml`, `documents/{Installation-Guide,Known-Issues,Developer-Guide}.md`
 - **Bối cảnh:** Prisma áp migration theo thứ tự chữ cái → DB trống lỗi ở `10_perf_indexes` (BizOne) / `15_refund_idempotency_outbox` (Payment Hub), service compose `migrate` cũng lỗi. Tìm thấy khi viết tài liệu bàn giao.
 - **Đã làm:**
   - Đổi tên 27 thư mục sang 4 chữ số (`0000_init` … `0010_perf_indexes` / `0015_refund_idempotency_outbox`), **không sửa nội dung** (git R100, checksum Prisma giữ nguyên). Mục lịch sử cũ trong file này giữ tên cũ.
   - `prisma/rename-migrations.sql` (2 app giống hệt): đổi `migration_name` cũ trong `_prisma_migrations`; DB trống / đã đổi → không làm gì; lỡ chạy `migrate deploy` trước → đóng (`rolled_back_at`) lần thử dở ở `0000` / `0001`; trùng cả 2 tên ở migration khác → dừng với lỗi rõ, không đổi gì. `npm run db:migrate` = bước này + `prisma migrate deploy`; compose `migrate` gọi `npm run db:migrate`.
   - `tests/migrations.test.ts` (chạy trong CI): tên `NNNN_…`, số liên tục, có `migration.sql`, `db:migrate` gọi bước đổi tên, 2 bản SQL giống nhau.
+  - CI: job `migrations` (2 app, service MariaDB 10.11): DB trống → `db:migrate` 2 lần → `migrate status` → seed → mọi thư mục được ghi nhận đã áp.
 - **Kiểm thử** (MariaDB 10.11 tạm trong container, không đụng `mariadbtest`):
 
   | Tiêu chí | Kết quả |
@@ -3238,10 +3239,16 @@ Ngoài plan, theo yêu cầu người dùng.
   | Chạy `npx prisma migrate deploy` trước khi đổi tên | ✅ dừng ở `0000_init` / `0001_…`, schema không đổi; `db:migrate` sau đó khôi phục được |
   | Trùng cả tên cũ và mới | ✅ dừng với lỗi, không dòng nào bị đổi |
   | Compose Payment Hub service `migrate` | ✅ DB trống: 29 bảng / 16 migration; DB tên cũ: không còn gì để áp |
+  | `db:seed` trên DB vừa cài | ✅ cả 2 app |
+  | Compose Payment Hub, volume trống: app | ✅ `migrate` thoát 0, app healthy (`degraded` vì không bật worker / realtime khi thử) |
+  | `prisma migrate diff` rỗng | ✅ BizOne; ❌ Payment Hub: khoá ngoại trong `0000_init` không khai `ON UPDATE`, `schema.prisma` mặc định `ON UPDATE CASCADE` — có từ trước, DB cài mới = DB nâng cấp dần, không ảnh hưởng chạy; chưa sửa (ngoài phạm vi), nên CI chưa kiểm diff |
+  | Bản khôi phục DB dev | ⏭ chưa chạy (phiên này không được đụng `mariadbtest`); thay bằng DB tạm mang tên cũ |
+  | Job CI mới xanh | ⏭ chưa push; các lệnh của job đã chạy tay trên DB tạm, đạt |
   | Test chặn tên sai (thêm `11_bad`) | ✅ test đỏ |
   | SQL quay lui (trả tên cũ) | ✅ chạy trên cả 2 app |
   | format / lint / typecheck / test | ✅ BizOne 276, Payment Hub 265. ⏭ không chạy lại `build` ở máy (không đổi code chạy; image compose build target `builder` của Payment Hub đạt) |
 
 - **Triển khai:** DB đang chạy (kể cả `bizonedb`, `paymentdb` dev và từng tenant): chạy `npm run db:migrate` — **không** `npx prisma migrate deploy` / `migrate dev` trước bước này. Nhánh đang mở có migration mới phải đặt tên `0011_…` (BizOne) / `0016_…` (Payment Hub).
-- **Vấn đề / lưu ý:** `prisma migrate diff` giữa DB Payment Hub và `schema.prisma` báo khác khoá ngoại (tên / hành động) — có từ trước, như nhau ở DB cài mới và DB nâng cấp dần; chưa xử lý.
-- **Dọn dẹp:** xoá container `migfix-db`, stack compose `migfix` (kèm volume); image `bizone-payhub-migrate` đã build lại còn trên máy.
+- **Khác biệt so với plan:** 4 chữ số (`0000_`) thay vì 2; bước đổi tên là SQL `prisma/rename-migrations.sql` chạy bằng `prisma db execute` (cùng kết nối / cấu hình với `migrate deploy`, không cần driver) thay vì script. Không xoá dòng nào. Tên lạ không thuộc mẫu `số_tên` để nguyên — `prisma migrate status` báo.
+- **Còn lại để đóng P8.1:** sửa `onUpdate` trong `schema.prisma` của Payment Hub (hoặc migration) cho diff rỗng rồi thêm vào CI; CI xanh; chạy trên bản khôi phục DB dev.
+- **Dọn dẹp:** xoá container `migfix-db`, stack compose `migfix` (kèm volume, image); image `bizone-payhub-migrate` đã build lại còn trên máy.
