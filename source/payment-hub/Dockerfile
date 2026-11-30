@@ -44,7 +44,7 @@ CMD ["node", "server.js"]
 # "backup"). Build it explicitly (target ops); the app services use target runner.
 FROM runner AS ops
 USER root
-RUN apk add --no-cache bash mariadb-client openssl tar tzdata coreutils \
+RUN apk add --no-cache bash mariadb-client openssl tar tzdata coreutils rclone \
     && mkdir -p /backups && chown nextjs:nodejs /backups
 COPY --chown=nextjs:nodejs scripts/backup-lib.sh scripts/backup.sh scripts/restore.sh scripts/backup-verify.sh scripts/backup-cron.sh ./scripts/
 ENV BACKUP_DIR=/backups TZ=Asia/Ho_Chi_Minh

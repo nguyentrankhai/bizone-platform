@@ -1,6 +1,6 @@
 import { Queue } from "bullmq";
 import { describeError } from "@/lib/redis";
-import { queueOptions } from "@/services/queue/connection";
+import { addJob, producerOptions } from "@/services/queue/connection";
 
 /**
  * BullMQ queue for dispute notifications (P5.6): `notify` e-mails the result of a dispute to its
@@ -16,7 +16,7 @@ const globalForQueue = globalThis as unknown as { payhubDisputeQueue?: Queue<Dis
 export function getDisputeQueue(): Queue<DisputeJob> {
   if (!globalForQueue.payhubDisputeQueue) {
     const queue = new Queue<DisputeJob>(DISPUTE_QUEUE, {
-      ...queueOptions(),
+      ...producerOptions(),
       defaultJobOptions: {
         attempts: 4,
         backoff: { type: "exponential", delay: 30_000 },
@@ -32,7 +32,8 @@ export function getDisputeQueue(): Queue<DisputeJob> {
 
 /** One notification per final result (jobId dedupes a double click / retry of the request). */
 export async function enqueueDisputeNotify(disputeId: number, status: string): Promise<void> {
-  await getDisputeQueue().add(
+  await addJob(
+    getDisputeQueue(),
     "notify",
     { kind: "notify", disputeId },
     { jobId: `notify-${disputeId}-${status}` },

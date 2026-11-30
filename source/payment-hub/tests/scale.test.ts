@@ -231,6 +231,7 @@ describe("worker roles + periodic jobs (P7.4)", () => {
     const s = taskSchedules();
     expect(s.map((t) => t.task)).toEqual([
       "webhook-outbox",
+      "webhook-recover",
       "expiry",
       "connector-health",
       "retention",

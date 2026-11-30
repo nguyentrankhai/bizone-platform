@@ -12,6 +12,7 @@
 export type RefundErrorCode =
   | "NOT_FOUND"
   | "VALIDATION_ERROR"
+  | "CONFLICT"
   | "TRANSACTION_NOT_REFUNDABLE"
   | "REFUND_NOT_SUPPORTED"
   | "REFUND_WINDOW_EXPIRED"
@@ -23,6 +24,7 @@ export type RefundErrorCode =
 export const REFUND_ERROR_STATUS: Record<RefundErrorCode, number> = {
   NOT_FOUND: 404,
   VALIDATION_ERROR: 400,
+  CONFLICT: 409,
   TRANSACTION_NOT_REFUNDABLE: 409,
   REFUND_NOT_SUPPORTED: 400,
   REFUND_WINDOW_EXPIRED: 400,
@@ -222,6 +224,8 @@ export interface RefundView {
 }
 
 export interface RefundOutcomeView {
+  /** Answer of an earlier request with the same Idempotency-Key (not part of the API body) */
+  replayed?: boolean;
   refund: RefundView;
   transaction: {
     transaction_id: string;

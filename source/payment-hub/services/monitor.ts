@@ -5,11 +5,13 @@ import { sendMail } from "@/lib/mail";
 import { captureMessage, installProcessHandlers } from "@/lib/sentry";
 import {
   applyProbe,
+  drainAlerts,
   emptyState,
   formatDuration,
   interpretHealth,
   parseTargets,
   pruneDays,
+  queueAlerts,
   windowReport,
   type Alert,
   type ProbeResult,
@@ -25,7 +27,8 @@ import {
  * PagerDuty Events API v2 (`PAGERDUTY_ROUTING_KEY` — trigger / resolve with a stable dedup key)
  * and e-mail (`MONITOR_ALERT_EMAILS`, SMTP_* of lib/mail.ts). Uptime is accounted per day in
  * `MONITOR_STATE_FILE`; `node dist/monitor.mjs report` prints uptime / downtime against the
- * 99.9 % budget (8.76 h / year).
+ * 99.9 % budget (8.76 h / year). An alert a channel did not accept stays in the state file and is
+ * retried every round (QA-6 #197).
  *
  * It must run **outside** the stack it watches (another host / availability zone, or an
  * external uptime service polling /api/v1/health) — when the whole host is down nobody inside it
@@ -155,18 +158,41 @@ async function sendEmail(a: Alert): Promise<string> {
   return `email: ${r.provider}`;
 }
 
-async function dispatch(a: Alert): Promise<void> {
-  console.log(`[monitor] ALERT ${a.action} ${a.severity} ${a.dedupKey}: ${a.summary}`);
-  const results = await Promise.allSettled([sendPagerDuty(a), sendEmail(a)]);
-  for (const r of results) {
-    if (r.status === "fulfilled") console.log(`[monitor]   → ${r.value}`);
-    else {
-      console.error(`[monitor]   → failed: ${(r.reason as Error).message}`);
-      captureMessage(`Uptime alert not delivered: ${(r.reason as Error).message}`, {
-        tags: { target: a.target },
+const CHANNELS: Record<string, (a: Alert) => Promise<string>> = {
+  pagerduty: sendPagerDuty,
+  email: sendEmail,
+};
+
+async function sendOn(channel: string, a: Alert): Promise<void> {
+  const send = CHANNELS[channel];
+  if (!send) return; // channel removed since the alert was queued
+  try {
+    console.log(`[monitor]   ${a.dedupKey} ${a.action} → ${await send(a)}`);
+  } catch (e) {
+    console.error(
+      `[monitor]   ${a.dedupKey} ${a.action} → ${channel} failed: ${(e as Error).message}`,
+    );
+    throw e;
+  }
+}
+
+/** New alerts + those earlier rounds could not deliver. */
+async function deliver(state: UptimeState, alerts: Alert[]): Promise<void> {
+  for (const a of alerts) {
+    console.log(`[monitor] ALERT ${a.action} ${a.severity} ${a.dedupKey}: ${a.summary}`);
+  }
+  queueAlerts(state, alerts, Object.keys(CHANNELS));
+  const r = await drainAlerts(state, sendOn, Date.now());
+  for (const p of r.failed) {
+    // once per alert and channel, not every 30 s
+    if (p.attempts === 1) {
+      captureMessage(`Uptime alert not delivered on ${p.channel} — will retry`, {
+        tags: { target: p.alert.target },
       });
     }
   }
+  if (r.dropped)
+    console.error(`[monitor] ${r.dropped} undelivered alert(s) older than 24 h dropped`);
 }
 
 // ─── Report ───────────────────────────────────────────────────────────────────
@@ -207,7 +233,7 @@ async function round(state: UptimeState): Promise<void> {
   for (const [t, r] of results) alerts.push(...applyProbe(state, t.name, t.url, r, now, OPTS));
   pruneDays(state, now);
   // alerts first: a state file that cannot be written must never silence a page
-  for (const a of alerts) await dispatch(a);
+  await deliver(state, alerts);
   await saveState(state).catch((e: unknown) => {
     console.error(`[monitor] cannot write ${STATE_FILE}: ${(e as Error).message}`);
     captureMessage(`Uptime monitor cannot write its state file: ${(e as Error).message}`);

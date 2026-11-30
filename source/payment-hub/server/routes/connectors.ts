@@ -61,6 +61,10 @@ async function guard(fn: () => Promise<Response>): Promise<Response> {
     return await fn();
   } catch (e) {
     if (e instanceof ConnectorAdminError) return err(e.code, e.message, STATUS[e.code], e.details);
+    // Two uploads of the same version at the same time: the unique key let one through (#195)
+    if ((e as { code?: string }).code === "P2002") {
+      return err("CONFLICT", "Connector vừa được thay đổi bởi yêu cầu khác — tải lại trang", 409);
+    }
     throw e;
   }
 }

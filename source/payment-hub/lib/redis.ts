@@ -72,20 +72,23 @@ export function describeError(err: Error): string {
  *   fail fast instead. With `null` every command issued while Redis is down waited forever, so
  *   one Redis outage hung every API request (even those that degrade gracefully without Redis).
  *   Now a command fails at once while the connection is down (offline queue off after the first
- *   connect, see `createRedis`), after `REDIS_MAX_RETRIES` reconnect attempts (default 1) while
+ *   connect or the first failed attempt, see `createRedis`), after `REDIS_MAX_RETRIES` reconnect attempts (default 1) while
  *   still connecting, or after `REDIS_COMMAND_TIMEOUT_MS` (default 2 000) on a connected but
  *   unresponsive server.
  */
 export function redisRetryOptions(
   mode: "command" | "blocking",
   env: Record<string, string | undefined> = process.env,
-): { maxRetriesPerRequest: number | null; commandTimeout?: number } {
+): { maxRetriesPerRequest: number | null; commandTimeout?: number; connectTimeout?: number } {
   if (mode === "blocking") return { maxRetriesPerRequest: null };
   const retries = Number(env.REDIS_MAX_RETRIES);
   const timeout = Number(env.REDIS_COMMAND_TIMEOUT_MS);
+  const commandTimeout = Number.isFinite(timeout) && timeout > 0 ? timeout : 2000;
   return {
     maxRetriesPerRequest: Number.isInteger(retries) && retries >= 0 ? retries : 1,
-    commandTimeout: Number.isFinite(timeout) && timeout > 0 ? timeout : 2000,
+    commandTimeout,
+    // an unreachable host must count as "down" as soon as a command would time out (#189)
+    connectTimeout: commandTimeout,
   };
 }
 
@@ -104,13 +107,17 @@ export function createRedis(mode: "command" | "blocking" = "blocking"): RedisCli
   // Without a listener ioredis prints a full stack trace on every reconnect attempt.
   client.on("error", (err: Error) => console.error(`[redis] ${describeError(err)}`));
   if (mode === "command") {
-    // P7.5: commands sent before the first connection wait for it (startup); once connected, a
-    // lost connection rejects commands at once ("Stream isn't writeable") instead of each one
+    // P7.5: commands sent before the first connection wait for it (startup); after that a lost
+    // connection rejects commands at once ("Stream isn't writeable") instead of each one
     // waiting for a reconnect attempt — measured: a transaction create took 20.9 s with Redis
     // down (≈ 10 Redis calls × ~2 s) before this, see PROGRESS P7.5.
-    client.once("ready", () => {
+    // QA-6 #189: the first *failed* attempt ends the startup phase too — a process (re)started
+    // while Redis is down otherwise kept queueing (22.3 s per create).
+    const failFast = () => {
       client.options.enableOfflineQueue = false;
-    });
+    };
+    client.once("ready", failFast);
+    client.once("close", failFast);
   }
   return client;
 }
@@ -170,22 +177,47 @@ export async function unlinkKeys(keys: string[], redis: RedisClient = getRedis()
   return counts.reduce((a, b) => a + b, 0);
 }
 
+/** Lease of a lock: what a killed process can block the task for (renewed while it runs). */
+const LOCK_LEASE_MS = 60_000;
+
 /**
  * Run `fn` only if no other process holds `name` (SET NX PX). Periodic jobs use it so several
  * worker instances never run the same sweep at once. Returns `undefined` when the lock is taken.
+ *
+ * QA-6 #196: the lock is a short lease renewed while `fn` runs, up to `maxMs` in total — a worker
+ * killed mid-run (deploy, OOM) frees the task after ≤ 60 s instead of the whole `maxMs` (3 hours
+ * for the archive).
  */
 export async function withLock<T>(
   name: string,
-  ttlMs: number,
+  maxMs: number,
   fn: () => Promise<T>,
   redis: RedisClient = getRedis(),
+  leaseMs = LOCK_LEASE_MS,
 ): Promise<T | undefined> {
   const key = `payhub:lock:${name}`;
   const token = `${process.pid}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
-  if ((await redis.set(key, token, "PX", ttlMs, "NX")) !== "OK") return undefined;
+  const lease = Math.min(maxMs, leaseMs);
+  if ((await redis.set(key, token, "PX", lease, "NX")) !== "OK") return undefined;
+  const until = Date.now() + maxMs;
+  const renew = setInterval(() => {
+    const left = until - Date.now();
+    if (left <= 0) return clearInterval(renew); // stuck run: let another worker take over
+    redis
+      .eval(
+        'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("pexpire", KEYS[1], ARGV[2]) end return 0',
+        1,
+        key,
+        token,
+        String(Math.min(lease, left)),
+      )
+      .catch(() => undefined);
+  }, lease / 3);
+  renew.unref();
   try {
     return await fn();
   } finally {
+    clearInterval(renew);
     await redis
       .eval(
         'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) end return 0',

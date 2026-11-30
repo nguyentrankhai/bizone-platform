@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { ConnectorUnavailableError } from "@/services/connectors/registry";
 import { momoResultPayload } from "@/services/connectors/momo";
 import { txnCodeFromOrderId } from "@/services/connectors/momo/momo.util";
-import { applyPaymentResult, resolveConnectorByCode } from "@/server/services/payment.service";
+import { applyPaymentResult, matchPspMessage } from "@/server/services/payment.service";
 
 /**
  * POST /api/ipn/momo — MoMo IPN (server-to-server payment result, JSON body).
@@ -42,22 +42,24 @@ export async function handleMomoIpn(req: NextRequest): Promise<Response> {
   try {
     const txn = await getPrisma().transaction.findUnique({
       where: { txnCode },
-      select: { id: true, partnerConfigId: true },
+      select: { id: true, partnerConfigId: true, paymentMethod: true },
     });
 
-    // Verify with the secret of the partner config that created the payment (fallback-safe);
-    // an unknown order is checked against the first Active MoMo config.
-    const { connector } = await resolveConnectorByCode("momo", txn?.partnerConfigId);
-    if (!(await connector.verifySignature(payload, signature))) {
+    // Verify with the secret of the partner config that created the paid link (current or
+    // earlier, #185); an unknown order is checked against the first Active MoMo config.
+    const match = await matchPspMessage("momo", txn, (c) => c.verifySignature(payload, signature));
+    if (match.kind === "invalid_signature") {
       console.warn(`[momo-ipn] invalid signature order=${orderId}`);
       return fail(400, "Invalid signature");
     }
-    if (!txn) return fail(404, "Order not found");
+    if (!txn || match.kind === "not_routed") return fail(404, "Order not found");
 
-    const result = await connector.processResult(payload);
+    const result = await match.connector.processResult(payload);
     const applied = await applyPaymentResult(result, {
       endpoint: "/api/ipn/momo",
       createdBy: "partner:momo-ipn",
+      partnerConfigId: match.partnerConfigId,
+      paymentMethod: match.paymentMethod,
     });
 
     const ms = Date.now() - started;

@@ -42,6 +42,7 @@ STARTED="$(date +%s)"
 
 log "restore $(basename "$SET") → $TARGET@$DB_HOST:$DB_PORT"
 verify_checksums "$SET"
+preflight_set "$SET" "$WITH_FILES"
 
 EXISTING="$(sql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = $(sql_str "$TARGET")")"
 if [ "$EXISTING" -gt 0 ]; then

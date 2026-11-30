@@ -1,6 +1,6 @@
 import { Queue } from "bullmq";
 import { describeError } from "@/lib/redis";
-import { queueOptions } from "@/services/queue/connection";
+import { addJob, producerOptions } from "@/services/queue/connection";
 
 /**
  * BullMQ queue for outgoing webhooks. A job carries no secret (issue #3): the worker reads the
@@ -28,7 +28,7 @@ const globalForQueue = globalThis as unknown as { payhubWebhookQueue?: Queue<Web
 export function getWebhookQueue(): Queue<WebhookJob> {
   if (!globalForQueue.payhubWebhookQueue) {
     const queue = new Queue<WebhookJob>(WEBHOOK_QUEUE, {
-      ...queueOptions(),
+      ...producerOptions(),
       defaultJobOptions: {
         backoff: { type: "webhook" },
         removeOnComplete: { age: 7 * 86400, count: 5000 },
@@ -48,13 +48,18 @@ export function webhookBackoff(attemptsMade: number, job?: { data: WebhookJob })
   return seconds * 1000;
 }
 
+/** BullMQ custom ids may not contain ":" */
+export function webhookJobId(deliveryId: string, webhookConfigId: number): string {
+  return `${deliveryId}_${webhookConfigId}`;
+}
+
 /**
  * Enqueue one delivery. attempts = 1 + retryCount. jobId makes enqueueing idempotent per
  * (delivery, endpoint): the outbox can safely re-dispatch after a crash.
  */
 export async function enqueueWebhook(job: WebhookJob, retryCount: number): Promise<void> {
-  await getWebhookQueue().add(job.event, job, {
-    jobId: `${job.deliveryId}_${job.webhookConfigId}`, // BullMQ custom ids may not contain ":"
+  await addJob(getWebhookQueue(), job.event, job, {
+    jobId: webhookJobId(job.deliveryId, job.webhookConfigId),
     attempts: retryCount + 1,
   });
 }

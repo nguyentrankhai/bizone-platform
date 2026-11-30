@@ -17,8 +17,8 @@ import { PluginSandbox, pluginBaseDir } from "./sandbox";
  *     from the DB every FALLBACK_RELOAD_MS)
  *   - reloading verifies each new package again (signature with the current trusted keys, manifest,
  *     core compatibility), extracts it to a private temp dir of this process and gives it a fresh
- *     sandbox; the previous version's sandbox finishes its in-flight calls, then stops (zero
- *     downtime update)
+ *     sandbox; the previous version's sandbox keeps serving connectors built before the switch,
+ *     then stops when idle or after 30 s (zero downtime update)
  *
  * Packages live in the DB, so the Next app, the worker and every instance load the same bytes —
  * no shared file system. Loading is lazy: the sandbox process starts on the first call.
@@ -92,11 +92,14 @@ function extract(code: string, files: Map<string, Uint8Array>): string {
   return dir;
 }
 
+/** Old versions / removed plugins of a load, retired once the new catalog is in place (#193). */
+let retiring: PluginEntry[] = [];
+
 function retire(entry: PluginEntry): void {
   entry.sandbox?.dispose();
   const dir = entry.dir;
   if (dir) {
-    // after the sandbox grace period
+    // after the sandbox grace period (30 s)
     setTimeout(() => rmSync(dir, { recursive: true, force: true }), 35_000).unref();
   }
 }
@@ -116,6 +119,7 @@ async function load(version: string | null): Promise<Catalog> {
   const rows = await prisma.connector.findMany({ where: { source: "plugin" } });
   const prev = catalog?.byCode ?? new Map<string, PluginEntry>();
   const next = new Map<string, PluginEntry>();
+  const retired: PluginEntry[] = [];
 
   for (const row of rows) {
     const old = prev.get(row.code);
@@ -166,9 +170,10 @@ async function load(version: string | null): Promise<Catalog> {
       console.error(`[connectors] plugin ${row.code} not loaded: ${entry.loadError}`);
     }
     next.set(row.code, entry);
-    if (old) retire(old);
+    if (old) retired.push(old);
   }
-  for (const [code, old] of prev) if (!next.has(code)) retire(old);
+  for (const [code, old] of prev) if (!next.has(code)) retired.push(old);
+  retiring = retired;
 
   return { version, loadedAt: Date.now(), byCode: next };
 }
@@ -178,6 +183,7 @@ function reload(version: string | null): Promise<Catalog> {
     reloading = load(version)
       .then((c) => {
         catalog = c;
+        for (const old of retiring.splice(0)) retire(old);
         return c;
       })
       .finally(() => {
@@ -220,7 +226,12 @@ export async function bumpCatalogVersion(): Promise<void> {
     );
   }
   lastCheck = Date.now();
-  await reload(version);
+  // The change is committed: a failed reload must not turn it into an error (#195). The version
+  // moved, so the next ensureCatalog() of every process reloads.
+  await reload(version).catch((e: unknown) => {
+    lastCheck = 0;
+    console.error(`[connectors] reload after change: ${e instanceof Error ? e.message : e}`);
+  });
 }
 
 /** Stop every sandbox of this process (tests / shutdown). */

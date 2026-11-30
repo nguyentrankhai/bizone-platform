@@ -5,10 +5,9 @@ import type { ConnectorManifest } from "@/services/connectors/manifest";
 import {
   ConnectorUnavailableError,
   pluginDefinition,
-  resolveConnectorByCode,
   type ConnectorDefinition,
 } from "@/services/connectors/registry";
-import { applyPaymentResult } from "@/server/services/payment.service";
+import { applyPaymentResult, matchPspMessage } from "@/server/services/payment.service";
 import { handleWalletRedirect } from "@/server/routes/wallet-redirect";
 import { renderPayPage } from "@/server/routes/pay-page";
 
@@ -19,7 +18,8 @@ import { renderPayPage } from "@/server/routes/pay-page";
  *
  * The payload (query string + JSON / form body, flattened to strings) goes through the plugin:
  *   callbackKeys(raw)        → transaction code + signature (static export of the plugin module)
- *   verifySignature(raw, s)  → with the secrets of the transaction's own partner config
+ *   verifySignature(raw, s)  → with the secrets of the partner config that issued the paid link
+ *                              (matchPspMessage — the current one or an earlier link, QA-6 #185)
  *   processResult(raw)       → core PaymentResult (validated by the proxy)
  * and is applied exactly like a built-in IPN (applyPaymentResult: idempotent, amount checked).
  * The HTTP answer the PSP expects per outcome comes from manifest.callback.responses — no plugin
@@ -67,9 +67,13 @@ async function pluginDef(code: string): Promise<ConnectorDefinition | null> {
   return entry ? pluginDefinition(entry) : null;
 }
 
-function respond(def: ConnectorDefinition, outcome: Outcome): Response {
+/** Statuses whose response must not have a body (`new Response(body)` throws, QA-6 #194). */
+const NULL_BODY_STATUS = new Set([204, 205, 304]);
+
+export function respond(def: Pick<ConnectorDefinition, "manifest">, outcome: Outcome): Response {
   const r = def.manifest?.callback?.responses[outcome];
   if (!r) return Response.json({ outcome }, { status: outcome === "error" ? 500 : 200 });
+  if (NULL_BODY_STATUS.has(r.status)) return new Response(null, { status: r.status });
   return typeof r.body === "string"
     ? new Response(r.body, {
         status: r.status,
@@ -95,24 +99,23 @@ export async function handlePluginIpn(req: NextRequest, code: string): Promise<R
 
     const txn = await getPrisma().transaction.findUnique({
       where: { txnCode: keys.txnCode },
-      select: { partnerConfigId: true, partnerConfig: { select: { connectorType: true } } },
+      select: { id: true, partnerConfigId: true, paymentMethod: true },
     });
-    // A transaction routed through another PSP is never verified with this plugin's secrets.
-    if (txn?.partnerConfig && txn.partnerConfig.connectorType !== def.connectorType) {
-      return respond(def, "not_found");
-    }
-    const { connector } = await resolveConnectorByCode(code, txn?.partnerConfigId);
-    if (!(await connector.verifySignature(raw, keys.signature))) {
+    // A transaction that never had a link at this PSP is not verified with its secrets.
+    const match = await matchPspMessage(code, txn, (c) => c.verifySignature(raw, keys.signature));
+    if (match.kind === "invalid_signature") {
       console.warn(`[plugin-ipn:${code}] invalid signature txn=${keys.txnCode}`);
       return respond(def, "invalid_signature");
     }
-    if (!txn) return respond(def, "not_found");
+    if (!txn || match.kind === "not_routed") return respond(def, "not_found");
 
-    const result = await connector.processResult(raw);
+    const result = await match.connector.processResult(raw);
     if (result.txnCode !== keys.txnCode) return respond(def, "invalid_signature");
     const applied = await applyPaymentResult(result, {
       endpoint: `/api/ipn/plugin/${code}`,
       createdBy: `partner:${code}-ipn`,
+      partnerConfigId: match.partnerConfigId,
+      paymentMethod: match.paymentMethod,
     });
     const ms = Date.now() - started;
     switch (applied.kind) {

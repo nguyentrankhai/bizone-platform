@@ -191,6 +191,20 @@ export async function handlePayEntry(req: NextRequest, txnCode: string): Promise
           `${route.label} tạm thời không khả dụng. Vui lòng chọn phương thức khác.`,
         );
       }
+      if (e.code === "CONFLICT") {
+        // Finished while the link was being created (IPN, expiry — #182): show the result instead
+        const now = await getPrisma().transaction.findUnique({
+          where: { txnCode: txn.txnCode },
+          select: { status: true },
+        });
+        const done = now && FINAL_PAGES[now.status];
+        if (done) {
+          return renderPayPage(
+            { ...done, message: `${txn.txnCode} — ${vnd(txn.amount.toString())}` },
+            now.status === "Success" ? 200 : 409,
+          );
+        }
+      }
       const status = e.code === "NOT_FOUND" ? 404 : e.code === "VALIDATION_ERROR" ? 400 : 409;
       return renderPayPage(
         { title: "Không thể thanh toán", message: e.message, tone: "error" },

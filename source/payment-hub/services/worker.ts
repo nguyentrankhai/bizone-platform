@@ -10,6 +10,7 @@ import { queueOptions } from "./queue/connection";
 import { parseWorkerRoles, workerConcurrency } from "./queue/roles";
 import {
   MAINTENANCE_QUEUE,
+  ensureMaintenanceSchedules,
   maintenanceProcessor,
   scheduleMaintenance,
   type MaintenanceJob,
@@ -18,12 +19,13 @@ import {
 import { runArchiveTransactions } from "@/server/jobs/archiveTransactions";
 import { WEBHOOK_QUEUE, webhookBackoff, type WebhookJob } from "./webhook/queue";
 import { processWebhookJob } from "./webhook/deliver";
-import { sweepWebhookOutbox } from "@/server/services/webhook.service";
+import { recoverWebhooks, sweepWebhookOutbox } from "@/server/services/webhook.service";
 import { runExpireJob } from "@/server/jobs/expireTransactions";
 import { runExpireQrJob } from "@/server/jobs/expireQrCodes";
 import { runSyncPendingPayments } from "@/server/jobs/syncPendingPayments";
 import { runSyncPendingRefunds } from "@/server/jobs/syncPendingRefunds";
 import {
+  ensureDailyReconciliation,
   processReconciliationJob,
   scheduleDailyReconciliation,
 } from "@/server/jobs/dailyReconciliation";
@@ -185,6 +187,12 @@ async function runMaintenanceTask(task: MaintenanceTask): Promise<unknown> {
       if (n > 0) console.log(`[webhook-outbox] enqueued ${n} delivery(ies)`);
       return { enqueued: n };
     }
+    case "webhook-recover": {
+      const r = await recoverWebhooks();
+      if (r.requeued > 0)
+        console.warn(`[webhook-recover] ${r.requeued} lost delivery(ies) requeued`);
+      return r;
+    }
     case "expiry":
       // PSP status of Pending transactions whose IPN is overdue (lost / failed IPN), asynchronous
       // refunds still Processing, then overdue transactions and their QR codes
@@ -236,7 +244,7 @@ async function runMaintenanceTask(task: MaintenanceTask): Promise<unknown> {
 const maintenanceWorker = roles.has("maintenance")
   ? new Worker<MaintenanceJob>(MAINTENANCE_QUEUE, maintenanceProcessor(runMaintenanceTask), {
       ...queueOptions(),
-      concurrency: 5, // the five tasks may run side by side; each one is locked across workers
+      concurrency: 6, // the tasks may run side by side; each one is locked across workers
       lockDuration: 5 * 60_000,
     })
   : null;
@@ -256,6 +264,19 @@ if (maintenanceWorker) {
     );
 }
 
+// QA-6 #196: schedules live in Redis — put them back if its data was lost while we are running
+const SCHEDULE_CHECK_MS = 60_000;
+const scheduleCheck = setInterval(() => {
+  if (shuttingDown) return;
+  void (async () => {
+    const restored = maintenanceWorker ? await ensureMaintenanceSchedules() : [];
+    if (reconWorker && (await ensureDailyReconciliation())) restored.push("recon-daily");
+    if (restored.length) console.warn(`[worker] schedules restored: ${restored.join(", ")}`);
+  })().catch((err: unknown) =>
+    console.error("[worker] schedule check:", err instanceof Error ? err.message : err),
+  );
+}, SCHEDULE_CHECK_MS);
+
 let shuttingDown = false;
 
 async function shutdown(signal: string) {
@@ -269,6 +290,7 @@ async function shutdown(signal: string) {
       w?.close(),
     ),
   );
+  clearInterval(scheduleCheck);
   disposeCatalog();
   stopHeartbeat();
   await flushSentry(1000);

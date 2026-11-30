@@ -12,7 +12,8 @@ import {
   type WebhookLogView,
   type WebhookStats,
 } from "@/lib/webhook-events";
-import { enqueueWebhook, getWebhookQueue } from "@/services/webhook/queue";
+import { enqueueWebhook, getWebhookQueue, webhookJobId } from "@/services/webhook/queue";
+import { withQueueTimeout } from "@/services/queue/connection";
 import { sendWebhook, type SendResult } from "@/services/webhook/sender";
 
 /**
@@ -22,6 +23,9 @@ import { sendWebhook, type SendResult } from "@/services/webhook/sender";
  *   the status change sets notify_webhook = 1, webhook_sent_at = NULL in the same DB transaction;
  *   dispatchTransactionWebhook() claims the row (webhook_sent_at = now) and enqueues one job per
  *   endpoint; the worker's sweeper re-dispatches anything left unclaimed (Redis down, crash).
+ *   QA-6 #184: enqueued is not delivered — jobs live in Redis only. notify_webhook stays 1 until
+ *   recoverWebhooks() has seen a final result for every endpoint; a claimed row whose job is gone
+ *   (Redis data lost, process died while enqueueing) is enqueued again.
  * Each HTTP attempt — queued retry, manual replay or ping — is one webhook_logs row; attempts of
  * the same message share delivery_id (= X-Webhook-Id).
  */
@@ -111,13 +115,21 @@ export function buildTransactionPayload(txn: TxnForPayload, event: WebhookEvent)
 export const OUTBOX_PENDING = { notifyWebhook: true, webhookSentAt: null } as const;
 
 /**
+ * Time of a claim, in whole seconds like the DATETIME(0) column: releasing the claim compares it,
+ * and a value with milliseconds never matched — a failed enqueue kept its claim (QA-6 #184).
+ */
+export function claimTime(now = Date.now()): Date {
+  return new Date(Math.floor(now / 1000) * 1000);
+}
+
+/**
  * Claim and enqueue webhooks for a transaction whose outbox flag is set. Safe to call any number
  * of times and from any process: only the caller whose conditional UPDATE wins enqueues.
  * Returns the number of jobs enqueued.
  */
 export async function dispatchTransactionWebhook(transactionId: number): Promise<number> {
   const prisma = getPrisma();
-  const claimedAt = new Date();
+  const claimedAt = claimTime();
   const { count } = await prisma.transaction.updateMany({
     where: { id: transactionId, notifyWebhook: true, webhookSentAt: null },
     data: { webhookSentAt: claimedAt },
@@ -132,12 +144,14 @@ export async function dispatchTransactionWebhook(transactionId: number): Promise
     const event = txn ? STATUS_EVENT[txn.status] : undefined;
     if (!txn || !event) return 0;
 
-    return await enqueueForTransaction(
+    const n = await enqueueForTransaction(
       txn,
       event,
       deliveryIdFor(txn.txnCode, event),
       JSON.stringify(buildTransactionPayload(txn, event)),
     );
+    if (n === 0) await confirmOutbox("transaction", [transactionId]);
+    return n;
   } catch (e) {
     // Release the claim so the sweeper retries the dispatch.
     await prisma.transaction
@@ -148,6 +162,25 @@ export async function dispatchTransactionWebhook(transactionId: number): Promise
       .catch(() => {});
     throw e;
   }
+}
+
+function activeConfigs(merchantId: number): Promise<WebhookConfig[]> {
+  return getPrisma().webhookConfig.findMany({
+    where: { merchantId, status: "Active" },
+    orderBy: { id: "asc" },
+  });
+}
+
+/** Endpoints an event of this transaction goes to. */
+function deliveryTargets(
+  configs: WebhookConfig[],
+  txn: { webhookUrl: string | null },
+  event: WebhookEvent,
+): { config: WebhookConfig; url: string }[] {
+  const subscribed = configs.filter((c) => eventsOf(c).includes(event));
+  return txn.webhookUrl
+    ? subscribed.slice(0, 1).map((c) => ({ config: c, url: txn.webhookUrl! }))
+    : subscribed.map((c) => ({ config: c, url: c.url }));
 }
 
 /**
@@ -162,14 +195,7 @@ async function enqueueForTransaction(
   body: string,
 ): Promise<number> {
   const prisma = getPrisma();
-  const configs = await prisma.webhookConfig.findMany({
-    where: { merchantId: txn.merchantId, status: "Active" },
-    orderBy: { id: "asc" },
-  });
-  const subscribed = configs.filter((c) => eventsOf(c).includes(event));
-  const targets = txn.webhookUrl
-    ? subscribed.slice(0, 1).map((c) => ({ config: c, url: txn.webhookUrl! }))
-    : subscribed.map((c) => ({ config: c, url: c.url }));
+  const targets = deliveryTargets(await activeConfigs(txn.merchantId), txn, event);
 
   if (targets.length === 0) {
     await prisma.transactionLog.create({
@@ -200,6 +226,189 @@ async function enqueueForTransaction(
     );
   }
   return targets.length;
+}
+
+// ─── Delivery confirmation / recovery (QA-6 #184) ─────────────────────────────
+
+/** One outbox row: which message it stands for. */
+interface OutboxItem {
+  id: number;
+  deliveryId: string;
+  event: WebhookEvent | undefined;
+  txn: { id: number; merchantId: number; status: string; webhookUrl: string | null };
+  sentAt: Date;
+  body: () => string;
+}
+
+const OUTBOX_TABLES = {
+  transaction: Prisma.sql`transactions`,
+  refund: Prisma.sql`refunds`,
+  dispute: Prisma.sql`disputes`,
+} as const;
+type OutboxKind = keyof typeof OUTBOX_TABLES;
+
+/** Raw SQL: a Prisma update would also move updated_at. */
+async function confirmOutbox(kind: OutboxKind, ids: number[]): Promise<void> {
+  if (ids.length === 0) return;
+  await getPrisma().$executeRaw`
+    UPDATE ${OUTBOX_TABLES[kind]} SET notify_webhook = 0
+    WHERE id IN (${Prisma.join(ids)}) AND notify_webhook = 1 AND webhook_sent_at IS NOT NULL`;
+}
+
+async function claimedItems(
+  kind: OutboxKind,
+  afterId: number,
+  before: Date,
+  take: number,
+): Promise<OutboxItem[]> {
+  const prisma = getPrisma();
+  const where = { id: { gt: afterId }, notifyWebhook: true, webhookSentAt: { lte: before } };
+  const page = { orderBy: { id: "asc" }, take } as const;
+  const partner = { partnerConfig: { select: { connectorType: true } } } as const;
+  if (kind === "transaction") {
+    const rows = await prisma.transaction.findMany({
+      where,
+      ...page,
+      include: { ...partner, logs: true },
+    });
+    return rows.map((t) => {
+      const event = STATUS_EVENT[t.status];
+      return {
+        id: t.id,
+        event,
+        deliveryId: event ? deliveryIdFor(t.txnCode, event) : "",
+        txn: t,
+        sentAt: t.webhookSentAt!,
+        body: () => JSON.stringify(buildTransactionPayload(t, event!)),
+      };
+    });
+  }
+  if (kind === "refund") {
+    const rows = await prisma.refund.findMany({
+      where,
+      ...page,
+      include: { transaction: { include: partner } },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      event: r.status === "Completed" ? "refund.completed" : undefined,
+      deliveryId: deliveryIdFor(r.refundCode, "refund.completed"),
+      txn: r.transaction,
+      sentAt: r.webhookSentAt!,
+      body: () => JSON.stringify(buildRefundPayload(r)),
+    }));
+  }
+  const rows = await prisma.dispute.findMany({
+    where,
+    ...page,
+    include: { transaction: { include: partner } },
+  });
+  return rows.map((d) => ({
+    id: d.id,
+    event: d.status === "Resolved" || d.status === "Rejected" ? "dispute.resolved" : undefined,
+    deliveryId: deliveryIdFor(d.disputeCode, "dispute.resolved"),
+    txn: d.transaction,
+    sentAt: d.webhookSentAt!,
+    body: () => JSON.stringify(buildDisputePayload(d)),
+  }));
+}
+
+/**
+ * What became of one endpoint of a message, from its attempts: `done` = delivered or given up
+ * (a failed attempt with no retry planned), otherwise the job must still be in the queue.
+ */
+export function deliveryDone(attempts: { status: string; nextRetryAt: Date | null }[]): boolean {
+  return attempts.some((a) => a.status === "Success" || a.nextRetryAt === null);
+}
+
+/** BullMQ states in which a job will still run (an attempt is planned or under way). */
+const LIVE_STATES = new Set(["waiting", "delayed", "active", "prioritized", "waiting-children"]);
+
+/** Enqueue again when the job is gone, or ended without a recorded result. */
+async function requeueIfLost(
+  item: OutboxItem,
+  target: { config: WebhookConfig; url: string },
+): Promise<boolean> {
+  const queue = getWebhookQueue();
+  const jobId = webhookJobId(item.deliveryId, target.config.id);
+  const job = await withQueueTimeout(queue.name, () => queue.getJob(jobId));
+  if (job) {
+    const state = await withQueueTimeout(queue.name, () => job.getState());
+    if (LIVE_STATES.has(state)) return false;
+    if (state === "completed") return false; // its log row is being written / was removed by hand
+    // failed without a recorded attempt (DB down while sending): the id must be free to re-add
+    await withQueueTimeout(queue.name, () => job.remove());
+  }
+  await enqueueWebhook(
+    {
+      deliveryId: item.deliveryId,
+      webhookConfigId: target.config.id,
+      url: target.url,
+      event: item.event!,
+      transactionId: item.txn.id,
+      body: item.body(),
+      retryIntervals: intervalsOf(target.config),
+    },
+    target.config.retryCount,
+  );
+  return true;
+}
+
+/**
+ * Worker maintenance task (every minute): for each enqueued but unconfirmed message, confirm it
+ * (notify_webhook = 0) when every endpoint has a final result, re-enqueue the endpoints whose job
+ * is lost. X-Webhook-Id stays the same, so a merchant that already received it can tell.
+ */
+export async function recoverWebhooks(
+  minAgeMs = 2 * 60_000,
+): Promise<{ confirmed: number; requeued: number }> {
+  const deadline = Date.now() + envInt("OUTBOX_SWEEP_BUDGET_MS", 25_000);
+  const take = envInt("OUTBOX_SWEEP_BATCH", 500);
+  const before = new Date(Date.now() - minAgeMs);
+  const configs = new Map<number, WebhookConfig[]>();
+  let confirmed = 0;
+  let requeued = 0;
+
+  for (const kind of Object.keys(OUTBOX_TABLES) as OutboxKind[]) {
+    let afterId = 0;
+    for (;;) {
+      const items = await claimedItems(kind, afterId, before, take);
+      if (items.length === 0) break;
+      afterId = items[items.length - 1]!.id;
+
+      const logs = await getPrisma().webhookLog.findMany({
+        where: { deliveryId: { in: items.map((i) => i.deliveryId).filter(Boolean) } },
+        select: { deliveryId: true, webhookConfigId: true, status: true, nextRetryAt: true },
+      });
+      const attempts = new Map<string, typeof logs>();
+      for (const l of logs) {
+        const k = `${l.deliveryId}|${l.webhookConfigId}`;
+        const list = attempts.get(k);
+        if (list) list.push(l);
+        else attempts.set(k, [l]);
+      }
+
+      const done: number[] = [];
+      for (const item of items) {
+        const merchantId = item.txn.merchantId;
+        if (!configs.has(merchantId)) configs.set(merchantId, await activeConfigs(merchantId));
+        const open = item.event
+          ? deliveryTargets(configs.get(merchantId)!, item.txn, item.event).filter(
+              (t) =>
+                t.config.createdAt <= item.sentAt && // an endpoint added later never had this event
+                !deliveryDone(attempts.get(`${item.deliveryId}|${t.config.id}`) ?? []),
+            )
+          : [];
+        if (open.length === 0) done.push(item.id);
+        for (const target of open) if (await requeueIfLost(item, target)) requeued++;
+      }
+      await confirmOutbox(kind, done);
+      confirmed += done.length;
+      if (items.length < take) break;
+      if (Date.now() >= deadline) return { confirmed, requeued };
+    }
+  }
+  return { confirmed, requeued };
 }
 
 /** Fire-and-forget dispatch after a commit; the sweeper covers failures. */
@@ -307,7 +516,7 @@ export function buildRefundPayload(refund: RefundForPayload) {
  */
 export async function dispatchRefundWebhook(refundId: number): Promise<number> {
   const prisma = getPrisma();
-  const claimedAt = new Date();
+  const claimedAt = claimTime();
   const { count } = await prisma.refund.updateMany({
     where: { id: refundId, notifyWebhook: true, webhookSentAt: null },
     data: { webhookSentAt: claimedAt },
@@ -322,12 +531,14 @@ export async function dispatchRefundWebhook(refundId: number): Promise<number> {
     });
     if (!refund || refund.status !== "Completed") return 0;
     const event: WebhookEvent = "refund.completed";
-    return await enqueueForTransaction(
+    const n = await enqueueForTransaction(
       refund.transaction,
       event,
       deliveryIdFor(refund.refundCode, event),
       JSON.stringify(buildRefundPayload(refund)),
     );
+    if (n === 0) await confirmOutbox("refund", [refundId]);
+    return n;
   } catch (e) {
     await prisma.refund
       .updateMany({
@@ -377,7 +588,7 @@ export function buildDisputePayload(d: DisputeForPayload) {
 /** Claim and enqueue the dispute.resolved webhook of a dispute whose outbox flag is set. */
 export async function dispatchDisputeWebhook(disputeId: number): Promise<number> {
   const prisma = getPrisma();
-  const claimedAt = new Date();
+  const claimedAt = claimTime();
   const { count } = await prisma.dispute.updateMany({
     where: { id: disputeId, notifyWebhook: true, webhookSentAt: null },
     data: { webhookSentAt: claimedAt },
@@ -392,12 +603,14 @@ export async function dispatchDisputeWebhook(disputeId: number): Promise<number>
     });
     if (!dispute || (dispute.status !== "Resolved" && dispute.status !== "Rejected")) return 0;
     const event: WebhookEvent = "dispute.resolved";
-    return await enqueueForTransaction(
+    const n = await enqueueForTransaction(
       dispute.transaction,
       event,
       deliveryIdFor(dispute.disputeCode, event),
       JSON.stringify(buildDisputePayload(dispute)),
     );
+    if (n === 0) await confirmOutbox("dispute", [disputeId]);
+    return n;
   } catch (e) {
     await prisma.dispute
       .updateMany({

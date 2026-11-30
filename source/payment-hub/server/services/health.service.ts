@@ -5,6 +5,7 @@ import { liveInstances } from "@/lib/heartbeat";
 import {
   MAINTENANCE_LAST_RUN_KEY,
   SCHEDULED_AT_FIELD,
+  dailyTasks,
   taskSchedules,
 } from "@/services/queue/maintenance";
 import { getWebhookQueue } from "@/services/webhook/queue";
@@ -113,7 +114,12 @@ async function timed(
   }
 }
 
-/** Stalled periodic jobs: last run older than 3 ticks (+ 2 min) of an interval task. */
+const DAILY_LIMIT_MS = 26 * 3_600_000;
+
+/**
+ * Stalled periodic jobs: last run older than 3 ticks (+ 2 min) of an interval task, or older than
+ * 26 h for a daily job (retention, archive, reconciliation — QA-6 #196).
+ */
 export function staleTasks(
   lastRuns: Record<string, string>,
   now = Date.now(),
@@ -121,7 +127,7 @@ export function staleTasks(
   const out: { task: string; ageS: number | null }[] = [];
   const scheduledAt = Number(lastRuns[SCHEDULED_AT_FIELD]);
   for (const s of taskSchedules()) {
-    if (!s.every) continue; // cron tasks (nightly) are not watched here
+    if (!s.every) continue; // daily jobs: below
     const last = Number(lastRuns[s.task]);
     const limit = 3 * s.every + 120_000;
     if (Number.isFinite(last) && last > 0) {
@@ -129,6 +135,13 @@ export function staleTasks(
     } else if (!(scheduledAt > 0) || now - scheduledAt > limit) {
       // never ran: stalled once the limit passed since the schedulers were registered
       out.push({ task: s.task, ageS: null });
+    }
+  }
+  for (const task of dailyTasks()) {
+    const last = Number(lastRuns[task]);
+    const since = last > 0 ? last : scheduledAt;
+    if (since > 0 && now - since > DAILY_LIMIT_MS) {
+      out.push({ task, ageS: last > 0 ? Math.round((now - last) / 1000) : null });
     }
   }
   return out;

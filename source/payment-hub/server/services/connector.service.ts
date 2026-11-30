@@ -1,7 +1,7 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getPrisma } from "@/lib/prisma";
-import type { Connector, ConnectorHealthStatus } from "@/generated/prisma/client";
+import type { Connector, ConnectorHealthStatus, PartnerConfig } from "@/generated/prisma/client";
 import { bumpCatalogVersion, ensureCatalog, type PluginEntry } from "@/services/connectors/loader";
 import {
   ManifestError,
@@ -539,39 +539,66 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   ]).finally(() => clearTimeout(timer));
 }
 
-async function runHealth(row: Connector): Promise<HealthOutcome | null> {
+/** Configs checked per connector and run (they are checked one after the other). */
+const HEALTH_MAX_CONFIGS = 20;
+
+/**
+ * Health of a connector: one outcome per Active partner config (QA-6 #190 — it used to be the
+ * lowest id only, and its result was applied to every config). Without an Active config: an admin's
+ * manual check may use a draft; the monitor only checks that a plugin loads — it never uses the
+ * credentials of a config that is not in service.
+ */
+async function runHealth(
+  row: Connector,
+  opts: { drafts?: boolean } = {},
+): Promise<HealthOutcome[] | null> {
   const type = typeOfRow(row);
   if (!type || type === "VietQR") return null; // rendered by the Hub itself — nothing to call
   const prisma = getPrisma();
-  const pc =
-    (await prisma.partnerConfig.findFirst({
-      where: { connectorType: type, status: "Active" },
-      orderBy: { id: "asc" },
-    })) ??
-    (await prisma.partnerConfig.findFirst({
+  let configs = await prisma.partnerConfig.findMany({
+    where: { connectorType: type, status: "Active" },
+    orderBy: { id: "asc" },
+    take: HEALTH_MAX_CONFIGS,
+  });
+  if (configs.length === 0 && opts.drafts) {
+    configs = await prisma.partnerConfig.findMany({
       where: { connectorType: type },
       orderBy: { id: "asc" },
-    }));
+      take: 1,
+    });
+  }
+  if (configs.length === 0) {
+    const r = await pluginLoads(row);
+    return r ? [r] : null;
+  }
+  const out: HealthOutcome[] = [];
+  for (const pc of configs) out.push(await checkConfig(pc));
+  return out;
+}
+
+async function pluginLoads(row: Connector): Promise<HealthOutcome | null> {
   const started = Date.now();
-  if (!pc) {
-    if (row.source !== "plugin") return null;
-    // No partner config yet: check that the plugin itself loads and answers.
-    const entry = (await ensureCatalog()).get(row.code);
-    if (!entry || !pluginDefinition(entry)) {
-      return {
-        status: "Unhealthy",
-        latencyMs: 0,
-        message: `Plugin không tải được: ${entry?.loadError ?? "chưa có gói"}`,
-        partnerConfigId: null,
-      };
-    }
+  if (row.source !== "plugin") return null;
+  // No partner config yet: check that the plugin itself loads and answers.
+  const entry = (await ensureCatalog()).get(row.code);
+  if (!entry || !pluginDefinition(entry)) {
     return {
-      status: "Healthy",
-      latencyMs: Date.now() - started,
-      message: "Plugin tải được; chưa có cấu hình đối tác để kiểm tra kết nối PSP",
+      status: "Unhealthy",
+      latencyMs: 0,
+      message: `Plugin không tải được: ${entry?.loadError ?? "chưa có gói"}`,
       partnerConfigId: null,
     };
   }
+  return {
+    status: "Healthy",
+    latencyMs: Date.now() - started,
+    message: "Plugin tải được; chưa có cấu hình đối tác để kiểm tra kết nối PSP",
+    partnerConfigId: null,
+  };
+}
+
+async function checkConfig(pc: PartnerConfig): Promise<HealthOutcome> {
+  const started = Date.now();
   try {
     const { connector } = await connectorFromPartnerConfig(pc);
     const r = await withTimeout(connector.healthCheck(), HEALTH_TIMEOUT_MS);
@@ -598,9 +625,36 @@ async function runHealth(row: Connector): Promise<HealthOutcome | null> {
   }
 }
 
-async function recordHealth(row: Connector, h: HealthOutcome, by: string): Promise<void> {
+/**
+ * Status shown for the connector: Unhealthy only when every config is; some → Degraded, naming
+ * the failing configs.
+ */
+export function summarizeHealth(outcomes: HealthOutcome[]): HealthOutcome {
+  if (outcomes.length === 1) return outcomes[0]!;
+  const bad = outcomes.filter((o) => o.status === "Unhealthy");
+  const latencyMs = Math.max(...outcomes.map((o) => o.latencyMs));
+  if (bad.length === 0) {
+    const slow = outcomes.find((o) => o.status === "Degraded");
+    return { ...(slow ?? outcomes[0]!), latencyMs };
+  }
+  return {
+    status: bad.length === outcomes.length ? "Unhealthy" : "Degraded",
+    latencyMs,
+    message: `${bad.length}/${outcomes.length} cấu hình lỗi — ${bad
+      .map((o) => `#${o.partnerConfigId}: ${o.message}`)
+      .join("; ")}`.slice(0, 500),
+    partnerConfigId: bad[0]!.partnerConfigId,
+  };
+}
+
+async function recordHealth(
+  row: Connector,
+  outcomes: HealthOutcome[],
+  by: string,
+): Promise<HealthOutcome> {
   const prisma = getPrisma();
   const now = new Date();
+  const h = summarizeHealth(outcomes);
   await prisma.$transaction([
     prisma.connector.update({
       where: { id: row.id },
@@ -611,29 +665,32 @@ async function recordHealth(row: Connector, h: HealthOutcome, by: string): Promi
         healthCheckedAt: now,
       },
     }),
-    prisma.connectorHealthLog.create({
-      data: {
+    prisma.connectorHealthLog.createMany({
+      data: outcomes.map((o) => ({
         connectorCode: row.code,
-        partnerConfigId: h.partnerConfigId,
-        status: h.status,
-        latencyMs: h.latencyMs,
-        message: h.message,
+        partnerConfigId: o.partnerConfigId,
+        status: o.status,
+        latencyMs: o.latencyMs,
+        message: o.message,
         checkedBy: by,
         checkedAt: now,
-      },
+      })),
     }),
   ]);
   if (row.healthStatus && row.healthStatus !== h.status) {
     console.warn(`[connectors] ${row.code} health ${row.healthStatus} → ${h.status}: ${h.message}`);
   }
-  if (h.status === "Unhealthy") await alertIfDown(row, h);
-  await tripOrRecover(row, h);
+  for (const o of outcomes) {
+    if (o.status === "Unhealthy") await alertIfDown(row, o);
+    await tripOrRecover(row, o);
+  }
+  return h;
 }
 
-/** Consecutive Unhealthy checks of a connector, newest first (capped at `cap`). */
-async function unhealthyStreak(code: string, cap: number) {
+/** Consecutive Unhealthy checks of one partner config, newest first (capped at `cap`). */
+async function unhealthyStreak(code: string, partnerConfigId: number | null, cap: number) {
   const last = await getPrisma().connectorHealthLog.findMany({
-    where: { connectorCode: code },
+    where: { connectorCode: code, partnerConfigId },
     orderBy: { id: "desc" },
     take: cap,
     select: { id: true, status: true },
@@ -649,35 +706,31 @@ export function healthTripThreshold(env: Record<string, string | undefined> = pr
 }
 
 /**
- * P7.5: `CONNECTOR_HEALTH_TRIP_AFTER` (3) consecutive Unhealthy checks → circuits of the
- * connector's Active partner configs held open (Route Engine skips them, fallback partners
- * serve); first Healthy / Degraded check → released. Manual checks count too.
+ * P7.5: `CONNECTOR_HEALTH_TRIP_AFTER` (3) consecutive Unhealthy checks of a partner config → its
+ * circuit is held open (Route Engine skips it, fallback partners serve); first Healthy / Degraded
+ * check → released. Manual checks count too. QA-6 #190: each config stands for itself — a wrong
+ * key of one account no longer takes the healthy accounts of the same PSP out of routing.
  */
 async function tripOrRecover(row: Connector, h: HealthOutcome): Promise<void> {
   const n = healthTripThreshold();
   if (n === 0) return;
-  const type = typeOfRow(row);
-  if (!type) return;
-  const partners = await getPrisma().partnerConfig.findMany({
-    where: { connectorType: type, status: "Active" },
-    select: { id: true },
-  });
-  const ids = partners.map((p) => p.id);
+  const id = h.partnerConfigId;
+  if (id === null) return; // plugin without partner config: nothing is routed to it
   if (h.status !== "Unhealthy") {
-    const released = await releaseHealthCircuits(ids);
+    const released = await releaseHealthCircuits([id]);
     if (released.length)
       console.warn(
         `[connectors] ${row.code} healthy again — circuit closed for #${released.join(", #")}`,
       );
     return;
   }
-  const { consecutive } = await unhealthyStreak(row.code, n);
+  const { consecutive } = await unhealthyStreak(row.code, id, n);
   if (consecutive < n) return;
   // open until the next check confirms (interval + margin); a healthy check releases earlier
   const intervalMs = (Number(process.env.CONNECTOR_HEALTH_INTERVAL_S) || 300) * 1000;
-  await holdCircuitsOpen(ids, intervalMs * 2 + 60_000);
+  await holdCircuitsOpen([id], intervalMs * 2 + 60_000);
   console.warn(
-    `[connectors] ${row.code} unhealthy ${consecutive}× — routing skips partner config #${ids.join(", #")}`,
+    `[connectors] ${row.code} unhealthy ${consecutive}× — routing skips partner config #${id}`,
   );
 }
 
@@ -685,10 +738,10 @@ async function tripOrRecover(row: Connector, h: HealthOutcome): Promise<void> {
 async function alertIfDown(row: Connector, h: HealthOutcome): Promise<void> {
   const setting = await getSetting("connector.down");
   const n = setting.threshold ?? 3;
-  const { last, consecutive } = await unhealthyStreak(row.code, n + 1);
+  const { last, consecutive } = await unhealthyStreak(row.code, h.partnerConfigId, n + 1);
   if (consecutive !== n) return; // exactly the n-th failure of this outage
   await notify("connector.down", {
-    title: `Kết nối ${row.name} lỗi ${n} lần liên tiếp`,
+    title: `Kết nối ${row.name}${h.partnerConfigId ? ` (cấu hình #${h.partnerConfigId})` : ""} lỗi ${n} lần liên tiếp`,
     message: h.message,
     link: "/connectors",
     referenceType: "connector",
@@ -701,8 +754,8 @@ async function alertIfDown(row: Connector, h: HealthOutcome): Promise<void> {
 export async function checkConnectorHealth(code: string, actor: Actor): Promise<HealthOutcome> {
   const row = await getPrisma().connector.findUnique({ where: { code } });
   if (!row) throw new ConnectorAdminError("NOT_FOUND", "Không tìm thấy connector");
-  const h = await runHealth(row);
-  if (!h) {
+  const outcomes = await runHealth(row, { drafts: true });
+  if (!outcomes) {
     throw new ConnectorAdminError(
       "VALIDATION_ERROR",
       row.code === "vietqr"
@@ -710,8 +763,7 @@ export async function checkConnectorHealth(code: string, actor: Actor): Promise<
         : "Chưa có cấu hình đối tác để kiểm tra",
     );
   }
-  await recordHealth(row, h, actor.username);
-  return h;
+  return recordHealth(row, outcomes, actor.username);
 }
 
 /**
@@ -727,11 +779,11 @@ export async function runHealthMonitor(): Promise<{ checked: number; unhealthy: 
   for (const row of rows) {
     const type = typeOfRow(row);
     if (row.source !== "plugin" && !(type && counts.get(type)?.active)) continue;
-    const h = await runHealth(row);
-    if (!h) continue;
+    const outcomes = await runHealth(row);
+    if (!outcomes) continue;
     checked++;
+    const h = await recordHealth(row, outcomes, "system:health-monitor");
     if (h.status === "Unhealthy") unhealthy.push(row.code);
-    await recordHealth(row, h, "system:health-monitor");
   }
   await prisma.connectorHealthLog.deleteMany({
     where: { checkedAt: { lt: new Date(Date.now() - HEALTH_LOG_DAYS * 86_400_000) } },

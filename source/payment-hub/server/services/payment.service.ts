@@ -2,10 +2,14 @@ import { getPrisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { publishEvent } from "@/lib/events";
 import {
+  ConnectorUnavailableError,
   connectorFromPartnerConfig,
+  definitionForCode,
   definitionForConnectorType,
   resolveConnectorByCode,
+  type ConnectorDefinition,
 } from "@/services/connectors/registry";
+import type { IConnector } from "@/services/connectors/interface";
 import type { PartnerQr, PaymentResult } from "@/services/connectors/types";
 import { getRoute } from "@/services/routing/routes";
 import {
@@ -187,48 +191,58 @@ export async function initiatePayment(
         .map((a) => `#${a.partnerConfigId}`)
         .join(", ")} failed`
     : "";
-  await prisma.$transaction([
-    prisma.transaction.update({
-      where: { id: txn.id },
-      data: {
-        status: "Pending",
-        paymentMethod,
-        partnerConfigId: partner.id,
-      },
-    }),
-    prisma.transactionLog.create({
+  // QA-6 #182: the PSP call above may take seconds — an IPN, the expiry job or an admin may have
+  // finished the transaction meanwhile. Only a still open transaction moves (back) to Pending.
+  const conflict = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.transaction.updateMany({
+      where: { id: txn.id, status: { in: ["Created", "Pending"] } },
+      data: { status: "Pending", paymentMethod, partnerConfigId: partner.id },
+    });
+    const now = count
+      ? null
+      : ((await tx.transaction.findUnique({ where: { id: txn.id }, select: { status: true } }))
+          ?.status ?? "unknown");
+    await tx.transactionLog.create({
       data: {
         transactionId: txn.id,
-        event: fromStatus === "Created" ? "status_changed:pending" : "payment_url_regenerated",
-        fromStatus,
-        toStatus: "Pending",
-        description: `Payment URL created via ${def.connectorType} "${partner.name}" (#${partner.id}, ${paymentMethod})${fallbackNote}`,
+        event: now
+          ? "payment_url_discarded"
+          : fromStatus === "Created"
+            ? "status_changed:pending"
+            : "payment_url_regenerated",
+        fromStatus: now ?? fromStatus,
+        toStatus: now ?? "Pending",
+        description: now
+          ? `Payment URL of ${def.connectorType} "${partner.name}" (#${partner.id}) discarded — the transaction became ${now} while it was being created`
+          : `Payment URL created via ${def.connectorType} "${partner.name}" (#${partner.id}, ${paymentMethod})${fallbackNote}`,
         createdBy: "system:payment",
       },
-    }),
-    prisma.transactionRawData.create({
+    });
+    // Which partner config issued the link: an IPN of a superseded link is matched on it (#185)
+    await tx.transactionRawData.create({
       data: {
         transactionId: txn.id,
         direction: "Request",
         source: "PaymentHub",
         endpoint: `${def.code}:pay`,
+        headers: { partner_config_id: partner.id, payment_method: paymentMethod },
         body: partnerRequest as Prisma.InputJsonValue,
       },
-    }),
-    ...(partnerResponse
-      ? [
-          prisma.transactionRawData.create({
-            data: {
-              transactionId: txn.id,
-              direction: "Response",
-              source: "Partner",
-              endpoint: `${def.code}:pay`,
-              body: partnerResponse as Prisma.InputJsonValue,
-            },
-          }),
-        ]
-      : []),
-  ]);
+    });
+    if (partnerResponse) {
+      await tx.transactionRawData.create({
+        data: {
+          transactionId: txn.id,
+          direction: "Response",
+          source: "Partner",
+          endpoint: `${def.code}:pay`,
+          body: partnerResponse as Prisma.InputJsonValue,
+        },
+      });
+    }
+    return now;
+  });
+  if (conflict) throw new PaymentError("CONFLICT", `Transaction is ${conflict}`);
 
   const qr =
     partnerQr && qrPng
@@ -320,14 +334,188 @@ export type ApplyResult =
   | { kind: "pending" }
   | { kind: "already_final"; status: string };
 
+// ─── Which partner config does a PSP message belong to? (QA-6 #185) ───────────
+
+export type PspMatch =
+  | {
+      kind: "match";
+      connector: IConnector;
+      partnerConfigId: number;
+      /** Payment method of the link (known for links created since QA-6) */
+      paymentMethod?: string;
+    }
+  | { kind: "invalid_signature" }
+  /** The transaction never had a payment link at this connector */
+  | { kind: "not_routed" };
+
+const MAX_LINKS = 50;
+
+/** Partner configs that issued a payment link of this transaction at `def`, newest first. */
+async function linkConfigs(
+  transactionId: number,
+  def: ConnectorDefinition,
+): Promise<{ id: number; paymentMethod?: string }[]> {
+  const prisma = getPrisma();
+  const rows = await prisma.transactionRawData.findMany({
+    where: { transactionId, endpoint: `${def.code}:pay`, direction: "Request" },
+    orderBy: { id: "desc" },
+    take: MAX_LINKS,
+    select: { headers: true },
+  });
+  const out = new Map<number, string | undefined>();
+  let untagged = false;
+  for (const r of rows) {
+    const h = r.headers as { partner_config_id?: unknown; payment_method?: unknown } | null;
+    if (typeof h?.partner_config_id === "number") {
+      if (!out.has(h.partner_config_id)) {
+        out.set(
+          h.partner_config_id,
+          typeof h.payment_method === "string" ? h.payment_method : undefined,
+        );
+      }
+    } else untagged = true;
+  }
+  if (untagged) {
+    // Link created before the config was recorded: any config of this connector may have issued it
+    const all = await prisma.partnerConfig.findMany({
+      where: { connectorType: def.connectorType },
+      orderBy: { id: "asc" },
+      take: MAX_LINKS,
+      select: { id: true },
+    });
+    for (const c of all) if (!out.has(c.id)) out.set(c.id, undefined);
+  }
+  return [...out].map(([id, paymentMethod]) => ({ id, paymentMethod }));
+}
+
+/**
+ * Find the partner config whose secrets verify a PSP message (IPN / callback / return URL) of a
+ * transaction. The current config is tried first; then the configs that issued earlier links of
+ * the same transaction — the customer may pay a link after switching to another method (or after
+ * a fallback moved the transaction to another account). Configs the transaction never used are
+ * never tried, so one PSP's secrets cannot confirm another PSP's payment.
+ */
+export async function matchPspMessage(
+  code: string,
+  txn: { id: number; partnerConfigId: number | null; paymentMethod?: string | null } | null,
+  verify: (connector: IConnector) => boolean | Promise<boolean>,
+): Promise<PspMatch> {
+  const def = await definitionForCode(code);
+  if (!def) throw new ConnectorUnavailableError(`Unknown connector: ${code}`);
+  if (!txn) {
+    // Unknown order: only tells a forged message from a misrouted one
+    const { connector, partnerConfigId } = await resolveConnectorByCode(code);
+    return (await verify(connector))
+      ? { kind: "match", connector, partnerConfigId }
+      : { kind: "invalid_signature" };
+  }
+
+  const prisma = getPrisma();
+  let tried = false;
+  let unavailable: ConnectorUnavailableError | undefined;
+  const attempt = async (id: number, paymentMethod?: string): Promise<PspMatch | null> => {
+    const pc = await prisma.partnerConfig.findUnique({ where: { id } });
+    if (!pc || pc.connectorType !== def.connectorType) return null;
+    let connector: IConnector;
+    try {
+      connector = (await connectorFromPartnerConfig(pc)).connector;
+    } catch (e) {
+      if (!(e instanceof ConnectorUnavailableError)) throw e;
+      unavailable = e;
+      return null;
+    }
+    tried = true;
+    return (await verify(connector))
+      ? { kind: "match", connector, partnerConfigId: id, paymentMethod }
+      : null;
+  };
+
+  if (txn.partnerConfigId) {
+    const m = await attempt(txn.partnerConfigId, txn.paymentMethod ?? undefined);
+    if (m) return m;
+  }
+  for (const link of await linkConfigs(txn.id, def)) {
+    if (link.id === txn.partnerConfigId) continue;
+    const m = await attempt(link.id, link.paymentMethod);
+    if (m) return m;
+  }
+  if (tried) return { kind: "invalid_signature" };
+  // Nothing could be verified because a config of the transaction is unusable → let the PSP retry
+  if (unavailable) throw unavailable;
+  return { kind: "not_routed" };
+}
+
+/** Where a PSP result came from; `partnerConfigId` = the config whose secrets verified it. */
+export interface ResultSource {
+  endpoint: string;
+  createdBy: string;
+  partnerConfigId?: number;
+  paymentMethod?: string;
+}
+
+/**
+ * Money arrived for a transaction that is not waiting for it any more: after it expired / failed
+ * (`late_payment`), or a second time (`duplicate_payment` — another PSP transaction or another
+ * partner). Logged once per PSP transaction; needs reconciliation / a manual refund.
+ */
+async function recordUnexpectedPayment(
+  txn: {
+    id: number;
+    status: string;
+    partnerTxnId: string | null;
+    partnerConfigId: number | null;
+  },
+  result: PaymentResult,
+  source: ResultSource,
+): Promise<void> {
+  const late = txn.status === "Expired" || txn.status === "Failed";
+  const paid = ["Success", "PartiallyRefunded", "Refunded"].includes(txn.status);
+  const otherPartner =
+    source.partnerConfigId !== undefined &&
+    txn.partnerConfigId !== null &&
+    source.partnerConfigId !== txn.partnerConfigId;
+  const otherPayment =
+    !!result.partnerTxnId && !!txn.partnerTxnId && result.partnerTxnId !== txn.partnerTxnId;
+  if (!late && !(paid && (otherPartner || otherPayment))) return;
+
+  const event = late ? "late_payment" : "duplicate_payment";
+  const partner = source.partnerConfigId ? `, partner config #${source.partnerConfigId}` : "";
+  const description = late
+    ? `PSP reported success for a ${txn.status} transaction (partner txn ${result.partnerTxnId ?? "?"}${partner}) — needs reconciliation`
+    : `Second payment of a ${txn.status} transaction (partner txn ${result.partnerTxnId ?? "?"}${partner}; already paid by ${txn.partnerTxnId ?? "?"}) — refund it at the partner`;
+  const prisma = getPrisma();
+  const known = await prisma.transactionLog.findFirst({
+    where: { transactionId: txn.id, event, description },
+    select: { id: true },
+  });
+  if (known) return;
+  console.warn(`[payment] ${event} txn #${txn.id}: ${description}`);
+  await prisma.transactionLog.create({
+    data: {
+      transactionId: txn.id,
+      event,
+      fromStatus: txn.status,
+      toStatus: txn.status,
+      description,
+      rawData: result.partnerRaw as Prisma.InputJsonValue,
+      createdBy: source.createdBy,
+    },
+  });
+}
+
 /**
  * Apply a signature-verified PSP result. Idempotent and race-safe: the status
  * update only happens while the transaction is still Pending (conditional UPDATE),
  * so concurrent IPN retries produce exactly one state change + log.
+ *
+ * A result of a superseded link (another partner config than the current one, #185): a success is
+ * applied — the money is there — and the transaction is moved to the config that received it
+ * (refunds and reconciliation go there); a failure is only recorded, the customer is paying
+ * somewhere else.
  */
 export async function applyPaymentResult(
   result: PaymentResult,
-  source: { endpoint: string; createdBy: string },
+  source: ResultSource,
 ): Promise<ApplyResult> {
   const prisma = getPrisma();
   const txn = await prisma.transaction.findUnique({ where: { txnCode: result.txnCode } });
@@ -352,22 +540,15 @@ export async function applyPaymentResult(
   if (result.outcome === "Pending") return { kind: "pending" };
 
   if (txn.status !== "Pending") {
-    if (result.outcome === "Success" && (txn.status === "Expired" || txn.status === "Failed")) {
-      // Paid at the PSP after we gave up — flag for reconciliation / manual refund.
-      await prisma.transactionLog.create({
-        data: {
-          transactionId: txn.id,
-          event: "late_payment",
-          fromStatus: txn.status,
-          toStatus: txn.status,
-          description: `PSP reported success for a ${txn.status} transaction (partner txn ${result.partnerTxnId ?? "?"}) — needs reconciliation`,
-          rawData: result.partnerRaw as Prisma.InputJsonValue,
-          createdBy: source.createdBy,
-        },
-      });
-    }
+    if (result.outcome === "Success") await recordUnexpectedPayment(txn, result, source);
     return { kind: "already_final", status: txn.status };
   }
+
+  const superseded =
+    source.partnerConfigId !== undefined &&
+    txn.partnerConfigId !== null &&
+    source.partnerConfigId !== txn.partnerConfigId;
+  if (superseded && result.outcome !== "Success") return { kind: "pending" };
 
   const toStatus = result.outcome === "Success" ? "Success" : "Failed";
   const applied = await prisma.$transaction(async (tx) => {
@@ -377,6 +558,12 @@ export async function applyPaymentResult(
         status: toStatus,
         partnerTxnId: result.partnerTxnId ?? null,
         ...(toStatus === "Success" ? { paidAt: result.paidAt ?? new Date() } : {}),
+        ...(superseded
+          ? {
+              partnerConfigId: source.partnerConfigId,
+              ...(source.paymentMethod ? { paymentMethod: source.paymentMethod } : {}),
+            }
+          : {}),
         ...OUTBOX_PENDING, // payment.success / payment.failed webhook (P3.6)
       },
     });
@@ -389,7 +576,7 @@ export async function applyPaymentResult(
         toStatus,
         description:
           toStatus === "Success"
-            ? `Payment confirmed by PSP (partner txn ${result.partnerTxnId ?? "?"})`
+            ? `Payment confirmed by PSP (partner txn ${result.partnerTxnId ?? "?"})${superseded ? ` on an earlier payment link of partner config #${source.partnerConfigId} (was #${txn.partnerConfigId})` : ""}`
             : `Payment failed: ${result.errorMessage ?? result.errorCode ?? "unknown"}`,
         rawData: result.partnerRaw as Prisma.InputJsonValue,
         createdBy: source.createdBy,
@@ -399,10 +586,10 @@ export async function applyPaymentResult(
   });
 
   if (!applied) {
-    const fresh = await prisma.transaction.findUnique({
-      where: { id: txn.id },
-      select: { status: true },
-    });
+    const fresh = await prisma.transaction.findUnique({ where: { id: txn.id } });
+    if (fresh && result.outcome === "Success") {
+      await recordUnexpectedPayment(fresh, result, source);
+    }
     return { kind: "already_final", status: fresh?.status ?? "Unknown" };
   }
 
@@ -477,7 +664,11 @@ export async function syncPaymentStatus(
   if (result.txnCode !== txn.txnCode || result.outcome !== status.outcome) {
     return { kind: "unknown", responseCode: status.responseCode };
   }
-  const applied = await applyPaymentResult(result, { endpoint: `${def.code}:query`, createdBy });
+  const applied = await applyPaymentResult(result, {
+    endpoint: `${def.code}:query`,
+    createdBy,
+    partnerConfigId: pc.id,
+  });
   if (applied.kind === "applied") return { kind: "applied", status: applied.status };
   if (applied.kind === "already_final") return applied;
   if (applied.kind === "amount_mismatch") return applied;

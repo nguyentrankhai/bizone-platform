@@ -22,7 +22,7 @@
 |------------|---------|-------------|
 | MariaDB `paymentdb` | Giao dịch, hoàn tiền, đối soát, tra soát, cấu hình đối tác (secret mã hoá), API key, audit log, gói connector plugin | `scripts/backup.sh` hằng ngày (dump nhất quán `--single-transaction`, kèm trigger append-only) |
 | Storage (MinIO / S3 bucket `payment-hub`, hoặc thư mục `STORAGE_LOCAL_DIR`) | Chứng từ tra soát | `backup.sh` tải toàn bộ object vào `files.tar.gz`; production nên bật thêm **versioning + replication** của bucket |
-| Redis | Hàng đợi BullMQ, idempotency key (24 h), rate limit, cache, circuit breaker, QR ảnh, phiên bị thu hồi | **Không backup** — dữ liệu dựng lại được: webhook nằm ở outbox trong DB (bộ quét gửi lại), lịch job định kỳ được worker đăng ký lại khi khởi động, cache tự nạp. Mất Redis = mất idempotency key đang giữ (trùng `merchant_txn_id` vẫn bị DB chặn → 409) và job email / đối soát đang chờ (chạy lại tay). Compose bật AOF (`--appendonly yes`) để restart không mất |
+| Redis | Hàng đợi BullMQ, idempotency key (24 h), rate limit, cache, circuit breaker, QR ảnh, phiên bị thu hồi | **Không backup** — dữ liệu dựng lại được: webhook nằm ở outbox trong DB: `notify_webhook = 1` giữ tới khi mọi endpoint có kết quả cuối, worker (`webhook-recover`, mỗi phút) xếp lại job đã mất (QA-6 #184), lịch job định kỳ được worker kiểm mỗi phút và đăng ký lại khi khởi động, cache tự nạp. Mất Redis = mất idempotency key đang giữ (trùng `merchant_txn_id` vẫn bị DB chặn → 409) và job email / đối soát đang chờ (chạy lại tay). Compose bật AOF (`--appendonly yes`) để restart không mất |
 | Secret / cấu hình (`.env.*`, `PARTNER_ENCRYPTION_KEY`, `DATA_ENCRYPTION_KEY`, khoá ký plugin, `BACKUP_ENCRYPTION_KEY_FILE`) | Giải mã secret đối tác / API key trong DB | **Không nằm trong backup** — lưu ở Vault / KMS / trình quản lý secret (SRS-PH-NFR-11). Mất `PARTNER_ENCRYPTION_KEY` = backup DB còn nhưng không giải mã được secret đối tác / API secret merchant |
 | Keycloak (`keycloakdb`) | Realm, user admin | Ngoài Payment Hub; dùng cùng script: `DATABASE_URL=mysql://…/keycloakdb BACKUP_FILES=false BACKUP_RECORD=false scripts/backup.sh --dir …` |
 
@@ -53,7 +53,7 @@ Bộ được ghi vào `.partial-…` rồi đổi tên khi hoàn tất (không 
 
 ### 3.3 Mã hoá, quyền tệp
 
-- `BACKUP_ENCRYPTION_KEY_FILE` = tệp passphrase → AES-256-CBC + PBKDF2 (200 000 vòng) qua `openssl enc`. Khoá **phải** lưu ngoài máy chủ backup (Vault). Không có khoá = không khôi phục được.
+- `BACKUP_ENCRYPTION_KEY_FILE` = tệp passphrase → AES-256-CBC + PBKDF2 (200 000 vòng) qua `openssl enc`. Khoá **phải** lưu ngoài máy chủ backup (Vault). Không có khoá = không khôi phục được. Docker compose: đặt `BACKUP_ENCRYPTION_KEY_FILE=/run/secrets/backup_key` trong `.env.local` và `BACKUP_KEY_HOST_FILE=<tệp khoá trên host>` cho compose; tệp khoá rỗng → backup từ chối chạy.
 - Tệp backup tạo với `umask 077` (chỉ chủ sở hữu đọc được).
 
 ### 3.4 Off-site
@@ -72,7 +72,7 @@ RPO thấp hơn 24 h: bật `log_bin` trên MariaDB, sao `mariadb-binlog --read-
 
 ## 4. Khôi phục
 
-> Luôn khôi phục vào **database mới** trước (`--target-db paymentdb_new`), kiểm tra, rồi mới chuyển app sang. Chỉ dùng `--force` khi chắc chắn bỏ dữ liệu hiện có.
+> Luôn khôi phục vào **database mới** trước (`--target-db paymentdb_new`), kiểm tra, rồi mới chuyển app sang. Chỉ dùng `--force` khi chắc chắn bỏ dữ liệu hiện có. `restore.sh` đọc trọn bộ backup (giải mã, gzip, dòng `Dump completed`) **trước** khi xoá gì (QA-6 #186) và chỉ dùng kết nối của `DATABASE_URL`, không đọc `~/.my.cnf` (#187).
 
 ### 4.1 Mất / hỏng database (server còn)
 
@@ -109,7 +109,7 @@ Chỉ **database** là thành phần sống còn. Mọi thành phần khác lỗ
 | Sự cố | Ảnh hưởng | Hệ thống làm gì | Health |
 |-------|-----------|-----------------|--------|
 | MariaDB không truy cập được | Không đọc / ghi được gì | API merchant trả **503 `SERVICE_UNAVAILABLE` + `Retry-After: 30`** (không 500, chưa tạo gì → merchant thử lại cùng Idempotency-Key); lỗi gửi Sentry; job worker thất bại được thử lại nhịp sau | `down` (503) |
-| Redis không truy cập được | Rate limit, idempotency, cache, realtime, hàng đợi | Lệnh Redis lỗi **ngay** (offline queue tắt sau lần kết nối đầu — trước đây mỗi lệnh chờ reconnect, 1 request tạo GD mất 20,9 s); rate limit / brute force **mở**; tạo GD **không idempotency** (header `Idempotency-Status: unavailable`, trùng `merchant_txn_id` vẫn 409); **hoàn tiền 503** (an toàn tiền); webhook chờ trong outbox DB; dashboard poll; sự kiện realtime bỏ qua | `degraded`; realtime + worker container `unhealthy` |
+| Redis không truy cập được | Rate limit, idempotency, cache, realtime, hàng đợi | Lệnh Redis lỗi **ngay** (offline queue tắt sau lần kết nối đầu hoặc lần kết nối lỗi đầu tiên — kể cả tiến trình khởi động khi Redis đang tắt — trước đây mỗi lệnh chờ reconnect, 1 request tạo GD mất 20,9 s); rate limit / brute force **mở**; tạo GD **không idempotency** (header `Idempotency-Status: unavailable`, trùng `merchant_txn_id` vẫn 409); **hoàn tiền 503** (an toàn tiền); webhook chờ trong outbox DB; dashboard poll; sự kiện realtime bỏ qua | `degraded`; realtime + worker container `unhealthy` |
 | Không còn worker | Webhook, hết hạn GD, đồng bộ trạng thái PSP, đối soát, email chờ | API vẫn chạy; outbox giữ webhook | `degraded` (workers: 0) |
 | Job định kỳ kẹt (scheduler) | Như trên | — | `degraded` (job định kỳ không chạy: …) |
 | Realtime chết | Dashboard không đẩy realtime | UI tự poll 15 s | `degraded` |

@@ -177,6 +177,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   INDEX idx_txn_paid (paid_at),
   INDEX idx_txn_idempotency (idempotency_key),
   INDEX idx_txn_expired (expired_at),
+  INDEX idx_txn_outbox (notify_webhook, webhook_sent_at),
   CONSTRAINT fk_txn_merchant FOREIGN KEY (merchant_id) REFERENCES merchants(id) ON DELETE RESTRICT,
   CONSTRAINT fk_txn_apikey FOREIGN KEY (api_key_id) REFERENCES api_keys(id) ON DELETE SET NULL,
   CONSTRAINT fk_txn_partner FOREIGN KEY (partner_config_id) REFERENCES partner_configs(id) ON DELETE SET NULL
@@ -241,12 +242,15 @@ CREATE TABLE IF NOT EXISTS refunds (
   processed_by      INT,
   requested_by      VARCHAR(100) COMMENT 'merchant:{id} hoặc username token admin (P5.3)',
   channel           ENUM('Merchant','Admin') NOT NULL DEFAULT 'Admin' COMMENT 'Kênh yêu cầu (P5.3)',
+  idempotency_hash CHAR(64) NULL,  -- QA-6 #183: SHA-256 (channel + Idempotency-Key)
+  idempotency_fp CHAR(64) NULL,
   processed_at      DATETIME,
   notify_webhook    TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Outbox webhook refund.completed (P5.3)',
   webhook_sent_at   DATETIME,
   created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_refund_txn (transaction_id),
+  INDEX idx_refund_idempotency (transaction_id, idempotency_hash),
   INDEX idx_refund_code (refund_code),
   INDEX idx_refund_status (status),
   INDEX idx_refund_outbox (notify_webhook, webhook_sent_at),

@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { ConnectorUnavailableError } from "@/services/connectors/registry";
 import { parseCallbackData } from "@/services/connectors/zalopay";
 import { txnCodeFromAppTransId } from "@/services/connectors/zalopay/zalopay.util";
-import { applyPaymentResult, resolveConnectorByCode } from "@/server/services/payment.service";
+import { applyPaymentResult, matchPspMessage } from "@/server/services/payment.service";
 
 /**
  * POST /api/ipn/zalopay — ZaloPay callback (server-to-server, sent only for paid orders).
@@ -43,22 +43,24 @@ export async function handleZalopayCallback(req: NextRequest): Promise<Response>
   try {
     const txn = await getPrisma().transaction.findUnique({
       where: { txnCode },
-      select: { id: true, partnerConfigId: true },
+      select: { id: true, partnerConfigId: true, paymentMethod: true },
     });
 
-    // Verify with key2 of the partner config that created the order (fallback-safe); an unknown
-    // order is checked against the first Active ZaloPay config.
-    const { connector } = await resolveConnectorByCode("zalopay", txn?.partnerConfigId);
-    if (!(await connector.verifySignature({ data }, mac))) {
+    // Verify with key2 of the partner config that created the paid order (current or earlier,
+    // #185); an unknown order is checked against the first Active ZaloPay config.
+    const match = await matchPspMessage("zalopay", txn, (c) => c.verifySignature({ data }, mac));
+    if (match.kind === "invalid_signature") {
       console.warn(`[zalopay-callback] invalid mac app_trans_id=${appTransId}`);
       return answer(2, "mac not equal");
     }
-    if (!txn) return answer(2, "Order not found");
+    if (!txn || match.kind === "not_routed") return answer(2, "Order not found");
 
-    const result = await connector.processResult(fields);
+    const result = await match.connector.processResult(fields);
     const applied = await applyPaymentResult(result, {
       endpoint: "/api/ipn/zalopay",
       createdBy: "partner:zalopay-callback",
+      partnerConfigId: match.partnerConfigId,
+      paymentMethod: match.paymentMethod,
     });
 
     const ms = Date.now() - started;

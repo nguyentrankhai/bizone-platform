@@ -58,6 +58,8 @@ export interface UptimeState {
   targets: Record<string, TargetState>;
   days: Record<string, Record<string, DayBucket>>;
   incidents: Incident[];
+  /** Alerts not yet accepted by a channel (QA-6 #197) */
+  outbox?: PendingAlert[];
 }
 
 export interface Alert {
@@ -217,6 +219,60 @@ export function applyProbe(
   }
   if (previous === "unknown" && result.status === "ok") return [];
   return alerts;
+}
+
+// ─── Undelivered alerts (QA-6 #197) ───────────────────────────────────────────
+
+/** An alert waiting to be sent on one channel. */
+export interface PendingAlert {
+  channel: string;
+  alert: Alert;
+  attempts: number;
+}
+
+const OUTBOX_MAX = 200;
+const OUTBOX_MAX_AGE_MS = 24 * 3_600_000;
+
+/** Queue alerts on every channel (stored in the state file until the channel accepted them). */
+export function queueAlerts(state: UptimeState, alerts: Alert[], channels: string[]): void {
+  const outbox = (state.outbox ??= []);
+  for (const alert of alerts) {
+    for (const channel of channels) outbox.push({ channel, alert, attempts: 0 });
+  }
+}
+
+/**
+ * Send the queued alerts, oldest first per channel; a failing channel stops until the next round so
+ * a `resolve` never overtakes its `trigger`. Alerts older than 24 h are dropped.
+ */
+export async function drainAlerts(
+  state: UptimeState,
+  send: (channel: string, alert: Alert) => Promise<void>,
+  now: number,
+): Promise<{ sent: number; failed: PendingAlert[]; dropped: number }> {
+  const all = state.outbox ?? [];
+  const fresh = all.filter((p) => now - p.alert.at < OUTBOX_MAX_AGE_MS).slice(-OUTBOX_MAX);
+  const failed: PendingAlert[] = [];
+  const keep: PendingAlert[] = [];
+  const stopped = new Set<string>();
+  let sent = 0;
+  for (const p of fresh) {
+    if (stopped.has(p.channel)) {
+      keep.push(p);
+      continue;
+    }
+    try {
+      await send(p.channel, p.alert);
+      sent++;
+    } catch {
+      stopped.add(p.channel);
+      p.attempts++;
+      failed.push(p);
+      keep.push(p);
+    }
+  }
+  state.outbox = keep;
+  return { sent, failed, dropped: all.length - fresh.length };
 }
 
 export function formatDuration(ms: number): string {

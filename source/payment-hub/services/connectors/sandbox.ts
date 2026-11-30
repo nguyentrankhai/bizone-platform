@@ -15,8 +15,9 @@ import { SANDBOX_HOST_SOURCE } from "./sandbox-host-source";
  *   - permission model: no file writes, no child processes / workers / addons, reads only the
  *     plugin directory; only harmless built-ins importable; fetch limited to allowed hosts
  *   - resource isolation: heap limit (CONNECTOR_SANDBOX_MAX_HEAP_MB), ≤ MAX_INFLIGHT concurrent
- *     calls, per-call timeout — a call that times out kills the process (it may be stuck in a
- *     loop), crash loops trip a short breaker (calls fail fast)
+ *     calls, per-call timeout — the process of a call that timed out takes no new calls (it may be
+ *     stuck in a loop) and is killed once its other calls ended (QA-6 #193: a slow health check
+ *     used to kill refunds in flight); crash loops trip a short breaker (calls fail fast)
  *   - state isolation: the environment of the child only has NODE_ENV / TZ — Hub secrets
  *     (DATABASE_URL, PARTNER_ENCRYPTION_KEY…) never reach plugin code; the partner config of a call
  *     is passed with that call only
@@ -81,10 +82,16 @@ export interface SandboxSpec {
 }
 
 interface Pending {
+  child: ChildProcess;
   resolve(value: unknown): void;
   reject(e: Error): void;
   timer: NodeJS.Timeout;
 }
+
+/** A retired sandbox (upgrade / removal) stops after this long without calls. */
+const RETIRE_IDLE_MS = 5000;
+/** Processes left to finish their calls after a timeout; the oldest is killed beyond that. */
+const MAX_DRAINING = 3;
 
 type Op = "probe" | "invoke" | "callbackKeys";
 
@@ -103,6 +110,10 @@ export class PluginSandbox {
   private crashes: number[] = [];
   private cooldownUntil = 0;
   private disposed = false;
+  private starting = 0;
+  private lastCallAt = 0;
+  /** Processes that had a timed-out call: no new calls, killed when their last call ends */
+  private draining: ChildProcess[] = [];
   private secrets = new Set<string>();
 
   constructor(readonly spec: SandboxSpec) {}
@@ -130,22 +141,32 @@ export class PluginSandbox {
       throw new SandboxError(`Connector ${this.spec.code} đang quá tải`, undefined, "busy");
     }
     if (opts.config) this.remember(opts.config);
-    await this.start();
-    const child = this.child!;
+    this.lastCallAt = Date.now();
+    this.starting++;
+    let child: ChildProcess;
+    try {
+      child = await this.start();
+    } catch (e) {
+      // the call never reached the plugin: callers may treat it as "nothing was sent"
+      throw new SandboxError(e instanceof Error ? e.message : String(e), undefined, "unavailable");
+    } finally {
+      this.starting--;
+    }
     const id = ++this.seq;
     const timeoutMs = Math.max(1000, opts.timeoutMs ?? 30_000);
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
-        // The process may be stuck (sync loop) — kill it; the next call starts a fresh one.
-        this.fail(
+        this.settle(
+          id,
           new SandboxError(
             `Connector ${this.spec.code} không phản hồi sau ${timeoutMs} ms`,
             undefined,
             "timeout",
           ),
         );
+        this.drain(child);
       }, timeoutMs);
-      this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
+      this.pending.set(id, { child, resolve: resolve as (v: unknown) => void, reject, timer });
       child.send(
         { type: "call", id, op, config: opts.config, method: opts.method, args: opts.args ?? [] },
         (err) => {
@@ -155,19 +176,56 @@ export class PluginSandbox {
     });
   }
 
-  /** Stop accepting calls; kill the process once in-flight calls finish (≤ graceMs). */
+  /**
+   * Retire the sandbox: connectors built before the switch may still use it, so it keeps serving
+   * until it has been idle for a few seconds (≤ graceMs), then refuses calls and stops.
+   */
   dispose(graceMs = 30_000): void {
-    this.disposed = true;
-    const child = this.child;
-    if (!child) return;
-    const started = Date.now();
-    const tick = setInterval(() => {
-      if (this.pending.size === 0 || Date.now() - started > graceMs) {
-        clearInterval(tick);
-        this.fail(new SandboxError(`Connector ${this.spec.code} đã được gỡ`), child);
+    const until = Date.now() + graceMs;
+    const idleMs = Math.min(RETIRE_IDLE_MS, graceMs);
+    const finish = () => {
+      this.disposed = true;
+      const gone = new SandboxError(`Connector ${this.spec.code} đã được gỡ`);
+      for (const child of [this.child, ...this.draining]) {
+        if (child) this.kill(child, gone);
       }
+    };
+    const idle = () =>
+      this.pending.size === 0 && this.starting === 0 && Date.now() - this.lastCallAt >= idleMs;
+    if (idle()) return finish();
+    const tick = setInterval(() => {
+      if (!idle() && Date.now() < until) return;
+      clearInterval(tick);
+      finish();
     }, 200);
     tick.unref();
+  }
+
+  /** No new calls for this process; kill it when its last call ended. */
+  private drain(child: ChildProcess): void {
+    if (this.child === child) {
+      this.child = null;
+      this.ready = null;
+    }
+    if (!this.draining.includes(child)) this.draining.push(child);
+    this.reap();
+    while (this.draining.length > MAX_DRAINING) {
+      this.kill(
+        this.draining[0]!,
+        new SandboxError(`Tiến trình connector ${this.spec.code} bị dừng`, undefined, "crashed"),
+      );
+    }
+  }
+
+  private reap(): void {
+    for (const child of [...this.draining]) {
+      if (![...this.pending.values()].some((p) => p.child === child)) this.kill(child);
+    }
+  }
+
+  private kill(child: ChildProcess, err?: Error): void {
+    this.draining = this.draining.filter((c) => c !== child);
+    this.fail(err ?? new SandboxError("stopped", undefined, "crashed"), child);
   }
 
   private remember(config: ConnectorConfig): void {
@@ -185,11 +243,14 @@ export class PluginSandbox {
     return out;
   }
 
-  private start(): Promise<void> {
-    if (this.ready && this.running) return this.ready;
+  private start(): Promise<ChildProcess> {
+    if (this.ready && this.running) {
+      const current = this.child!;
+      return this.ready.then(() => current);
+    }
     // The permission model compares real paths (macOS: /var → /private/var).
-    const host = realpathSync(sandboxHostPath());
-    const dir = realpathSync(this.spec.dir);
+    const host = realpathSync(/*turbopackIgnore: true*/ sandboxHostPath());
+    const dir = realpathSync(/*turbopackIgnore: true*/ this.spec.dir);
     const child = fork(host, [], {
       execPath: process.execPath,
       execArgv: [
@@ -258,12 +319,14 @@ export class PluginSandbox {
         }
         // Crashes and kills after a timeout both count towards the crash-loop breaker.
         if (!this.disposed) this.noteCrash(code, signal);
+        this.draining = this.draining.filter((c) => c !== child);
         this.rejectAll(
           new SandboxError(
             `Tiến trình connector ${this.spec.code} dừng (${signal ?? code})`,
             undefined,
             "crashed",
           ),
+          child,
         );
       });
       child.on("error", (err) => {
@@ -278,7 +341,7 @@ export class PluginSandbox {
     });
     // Avoid an unhandled rejection when nobody awaits a failed start.
     this.ready.catch(() => {});
-    return this.ready;
+    return this.ready.then(() => child);
   }
 
   private noteCrash(code: number | null, signal: NodeJS.Signals | null): void {
@@ -303,19 +366,21 @@ export class PluginSandbox {
     clearTimeout(p.timer);
     if (err) p.reject(err);
     else p.resolve(value);
+    if (this.draining.length) this.reap();
   }
 
-  private rejectAll(err: Error): void {
-    for (const id of [...this.pending.keys()]) this.settle(id, err);
+  /** Fail the pending calls of one process (another process may be serving others). */
+  private rejectAll(err: Error, child: ChildProcess): void {
+    for (const [id, p] of [...this.pending]) if (p.child === child) this.settle(id, err);
   }
 
-  /** Kill the process (default: current) and fail every pending call. */
-  private fail(err: Error, child: ChildProcess | null = this.child): void {
-    if (child && child.exitCode === null) child.kill("SIGKILL");
+  /** Kill a process and fail its pending calls. */
+  private fail(err: Error, child: ChildProcess): void {
+    if (child.exitCode === null) child.kill("SIGKILL");
     if (child === this.child) {
       this.child = null;
       this.ready = null;
     }
-    this.rejectAll(err);
+    this.rejectAll(err, child);
   }
 }

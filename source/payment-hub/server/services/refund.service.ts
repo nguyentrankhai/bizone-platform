@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { getPrisma } from "@/lib/prisma";
 import { Prisma, type Refund } from "@/generated/prisma/client";
 import { publishEvent } from "@/lib/events";
@@ -21,6 +21,7 @@ import {
   refundCapability,
   type RefundCapability,
 } from "@/services/connectors/registry";
+import { SandboxError } from "@/services/connectors/sandbox";
 import type { RefundResult } from "@/services/connectors/types";
 import { getLatestPartnerRequest } from "./payment.service";
 import { assertTransition, type TxnStatus } from "./stateMachine";
@@ -88,6 +89,8 @@ export interface RefundActor {
   /** Scope: merchant API key / merchant-bound admin token only sees its merchant */
   merchantId?: number;
   ipAddress?: string;
+  /** Idempotency-Key of the request + fingerprint of its body, stored with the refund (#183) */
+  idempotency?: { key: string; fp: string };
 }
 
 export interface RefundInput {
@@ -225,6 +228,35 @@ export async function listRefundsForMerchant(transactionId: number): Promise<Ref
 
 // ─── Request ──────────────────────────────────────────────────────────────────
 
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** Plugin errors raised before the call reached the plugin process. */
+const NOT_SENT = new Set<SandboxError["kind"]>(["busy", "unavailable"]);
+
+/**
+ * Refund of this transaction that already answered to the same Idempotency-Key. A refused (Failed)
+ * refund moved no money, so its key may be used again; a key reused with another body → CONFLICT.
+ */
+async function findIdempotentRefund(
+  db: Prisma.TransactionClient | ReturnType<typeof getPrisma>,
+  transactionId: number,
+  idem: { idempotencyHash: string; idempotencyFp: string },
+): Promise<number | null> {
+  const r = await db.refund.findFirst({
+    where: {
+      transactionId,
+      idempotencyHash: idem.idempotencyHash,
+      status: { not: "Failed" },
+    },
+    select: { id: true, idempotencyFp: true },
+  });
+  if (!r) return null;
+  if (r.idempotencyFp !== idem.idempotencyFp) {
+    throw new RefundError("CONFLICT", "Idempotency-Key đã dùng cho yêu cầu hoàn tiền khác");
+  }
+  return r.id;
+}
+
 export async function requestRefund(
   txnRef: string | number,
   input: RefundInput,
@@ -233,6 +265,17 @@ export async function requestRefund(
   const prisma = getPrisma();
   const txn = await findTxn(prisma, txnRef, actor.merchantId);
   if (!txn) throw new RefundError("NOT_FOUND", "Không tìm thấy giao dịch");
+
+  // QA-6 #183: the same request already reserved a refund (its Redis claim was lost) → same answer
+  const idem = actor.idempotency && {
+    idempotencyHash: sha256(`${actor.channel}|${actor.idempotency.key}`),
+    idempotencyFp: actor.idempotency.fp,
+  };
+  if (idem) {
+    const earlier = await findIdempotentRefund(prisma, txn.id, idem);
+    if (earlier) return { ...(await refundOutcome(earlier)), replayed: true };
+  }
+
   const capability = await refundCapability(txn.partnerConfig?.connectorType);
 
   // Cheap checks first, so the merchant gets the real reason before anything is reserved.
@@ -259,11 +302,14 @@ export async function requestRefund(
   const sent = await getLatestPartnerRequest(txn.id, def.code);
 
   // Reserve under a row lock: every refund of this transaction is serialised here.
-  let reserved: { refund: Refund; type: "full" | "partial" } | undefined;
+  let reserved: { refund: Refund; type: "full" | "partial" } | { replay: number } | undefined;
   for (let i = 0; i < 3 && !reserved; i++) {
     try {
       reserved = await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM transactions WHERE id = ${txn.id} FOR UPDATE`;
+        // Re-checked under the lock: two requests with the same key may run at the same time
+        const earlier = idem && (await findIdempotentRefund(tx, txn.id, idem));
+        if (earlier) return { replay: earlier };
         const fresh = (await findTxn(tx, txn.id))!;
         const check = checkRefundAmount(
           eligibilityOf(fresh, await inflightAmount(tx, txn.id), capability),
@@ -280,6 +326,7 @@ export async function requestRefund(
             status: "Processing",
             requestedBy: actor.requestedBy.slice(0, 100),
             channel: actor.channel,
+            ...idem,
           },
         });
         await tx.transactionLog.create({
@@ -300,6 +347,7 @@ export async function requestRefund(
     }
   }
   if (!reserved) throw new Error("Could not allocate a refund code");
+  if ("replay" in reserved) return { ...(await refundOutcome(reserved.replay)), replayed: true };
   const { refund, type } = reserved;
 
   let result: RefundResult | undefined;
@@ -361,6 +409,14 @@ export function outcomeOf(
   thrown: unknown,
   partner: string,
 ): RefundOutcome {
+  if (!result && thrown instanceof SandboxError && NOT_SENT.has(thrown.kind)) {
+    // The plugin process never received the call (#193): no money moved, free the reservation
+    return {
+      kind: "failed",
+      responseCode: "NOT_SENT",
+      message: `Chưa gửi được yêu cầu tới ${partner} (${thrown.message}) — thử lại sau`,
+    };
+  }
   if (!result) {
     const why = thrown instanceof Error ? thrown.message : String(thrown ?? "no response");
     return {

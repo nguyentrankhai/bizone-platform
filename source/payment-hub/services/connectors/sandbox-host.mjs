@@ -10,11 +10,16 @@
 //     files of its own package — not node:net / http / tls / child_process / fs / vm / module…
 //   - replaces fetch with one that only reaches the hosts of the manifest (network.allowedHosts)
 //     plus the endpoints of the partner config of the current call, and removes WebSocket /
-//     EventSource
+//     EventSource; every TCP connection of the process goes through the same host list
+//   - removes the process functions that reach outside this process (kill, getBuiltinModule,
+//     binding, dlopen…) — QA-6 #192
+// These are guards inside the plugin's own process, not an OS boundary: production also restricts
+// the egress of the containers (PROGRESS #166).
 //   - runs every call inside an AsyncLocalStorage scope carrying that call's allowed hosts.
 // Plain JavaScript on purpose: it is executed as-is (never bundled by Next / esbuild).
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import net from "node:net";
 import { registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
@@ -69,10 +74,86 @@ function installImportGuard() {
   });
 }
 
+/** Hosts any call of this process may reach: what a pooled connection can belong to. */
+const knownHosts = new Set();
+
+/** Process functions with an effect outside this process, or that give access to Node internals. */
+const FORBIDDEN_PROCESS = [
+  "kill",
+  "_kill",
+  "_debugProcess",
+  "_debugEnd",
+  "abort",
+  "getBuiltinModule",
+  "binding",
+  "_linkedBinding",
+  "dlopen",
+  "loadEnvFile",
+  "_getActiveHandles",
+  "_getActiveRequests",
+  "chdir",
+  "umask",
+  "setuid",
+  "setgid",
+  "seteuid",
+  "setegid",
+  "setgroups",
+  "initgroups",
+];
+
+function installProcessGuard() {
+  for (const name of FORBIDDEN_PROCESS) {
+    if (!(name in process)) continue;
+    Object.defineProperty(process, name, {
+      value: () => {
+        throw new Error(`Plugin không được dùng process.${name}`);
+      },
+      writable: false,
+      configurable: false,
+    });
+  }
+}
+
+/** Chokepoint of every TCP / TLS connection made from JavaScript (undici included). */
+function installSocketGuard() {
+  const realConnect = net.Socket.prototype.connect;
+  Object.defineProperty(net.Socket.prototype, "connect", {
+    value: function connect(...args) {
+      // the forms Node uses: ([options, cb]) normalized, (options, cb), (port, host, cb)
+      const list = Array.isArray(args[0]) ? args[0] : args;
+      const first = list[0];
+      const cb = list.findLast((a) => typeof a === "function");
+      const options =
+        first && typeof first === "object"
+          ? { ...first }
+          : { port: first, host: typeof list[1] === "string" ? list[1] : "localhost" };
+      if (options.path) throw new Error("Plugin không được mở unix socket");
+      const host = String(options.host ?? "localhost");
+      if (!hostAllowed(host, [...manifestHosts, ...knownHosts])) {
+        throw new Error(`Kết nối tới ${host} không được phép`);
+      }
+      // a caller-supplied lookup could map an allowed name to any address
+      delete options.lookup;
+      return realConnect.call(this, { ...options, host }, cb);
+    },
+    writable: false,
+    configurable: false,
+  });
+}
+
 function installNetworkGuard() {
   const realFetch = globalThis.fetch;
+  const RealRequest = globalThis.Request;
+  const urlOf = Object.getOwnPropertyDescriptor(RealRequest.prototype, "url").get;
   const guarded = async function fetch(input, init) {
-    const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+    // Read the target once: what is checked must be what is fetched (an object with a tricky
+    // toString / url could otherwise show one host and dial another)
+    const request = new RealRequest(input instanceof RealRequest ? input : String(input), {
+      ...init,
+      dispatcher: undefined,
+      redirect: "manual",
+    });
+    const url = new URL(urlOf.call(request));
     if (url.protocol !== "https:" && url.protocol !== "http:") {
       throw new Error(`fetch: giao thức ${url.protocol} không được phép`);
     }
@@ -83,8 +164,7 @@ function installNetworkGuard() {
       );
     }
     // No automatic redirects to hosts outside the list.
-    const res = await realFetch(input, { ...init, redirect: "manual" });
-    return res;
+    return realFetch(request);
   };
   Object.defineProperty(globalThis, "fetch", { value: guarded, writable: false });
   for (const name of ["WebSocket", "EventSource"]) {
@@ -173,6 +253,8 @@ process.on("message", (msg) => {
     manifestHosts = Array.isArray(msg.allowedHosts) ? msg.allowedHosts.map(String) : [];
     installImportGuard();
     installNetworkGuard();
+    installSocketGuard();
+    installProcessGuard();
     import(pathToFileURL(path.join(pluginDir, msg.entry)).href).then(
       (m) => {
         mod = m;
@@ -186,6 +268,7 @@ process.on("message", (msg) => {
   }
   if (msg.type !== "call" || !mod) return;
   const hosts = hostsOfConfig(msg.config);
+  for (const h of hosts) knownHosts.add(h);
   scope.run({ hosts }, () => {
     Promise.resolve()
       .then(() => handle(msg))

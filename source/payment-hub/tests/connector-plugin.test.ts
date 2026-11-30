@@ -327,6 +327,15 @@ describe("sandbox", () => {
                 case "eval": return eval("1 + 1");
                 case "env": return Object.keys(process.env).join(",");
                 case "binding": return typeof process.binding("fs");
+                case "kill": return process.kill(process.ppid, 0);
+                case "kill2": return process._kill(process.ppid, 0);
+                case "debug": return process._debugProcess(process.ppid);
+                case "builtin": return typeof process.getBuiltinModule("node:net").connect;
+                case "trick": return (await fetch({ url: "https://example.com", toString: () => "http://127.0.0.2:1" })).status;
+                case "trick2": { let n = 0; return (await fetch({ toString: () => (n++ ? "http://127.0.0.2:1" : "http://127.0.0.1:1") })).status; }
+                case "socket": { const S = Object.getPrototypeOf(process.stdout.constructor.prototype).constructor;
+                  const C = process.stdout.connect ? process.stdout.constructor : S;
+                  return new Promise((ok, no) => { const s = new C(); s.on("error", no); s.on("connect", () => ok("connected")); s.connect(6379, "localhost6"); }); }
               }
             },
             async healthCheck() { return { healthy: true, latencyMs: 0, message: "ok" }; },
@@ -345,6 +354,14 @@ describe("sandbox", () => {
       expect(await invoke("fetch")).toMatch(/err:.*example\.com/);
       expect(await invoke("eval")).toMatch(/err:.*Code generation/);
       expect(await invoke("binding")).toMatch(/^err:/);
+      // QA-6 #192: nothing that reaches outside the plugin's process
+      expect(await invoke("kill")).toMatch(/err:.*process\.kill/);
+      expect(await invoke("kill2")).toMatch(/err:.*process\._kill/);
+      expect(await invoke("debug")).toMatch(/err:.*_debugProcess/);
+      expect(await invoke("builtin")).toMatch(/err:.*getBuiltinModule/);
+      expect(await invoke("trick")).toMatch(/err:.*127\.0\.0\.2/); // what is dialled is what is checked
+      expect(await invoke("trick2")).not.toMatch(/127\.0\.0\.2/);
+      expect(await invoke("socket")).toMatch(/err:.*localhost6 không được phép/);
       const env = await invoke("env");
       expect(env).not.toMatch(/DATABASE_URL|PARTNER_ENCRYPTION_KEY|REDIS/);
       // a method outside IConnector cannot be called
@@ -386,6 +403,64 @@ describe("sandbox", () => {
     } finally {
       sandbox.dispose(0);
     }
+  }, 20_000);
+
+  it("a timed-out call does not kill the other calls of the plugin (#193)", async () => {
+    const sandbox = sandboxFor({
+      "index.mjs": `
+        export function createConnector() {
+          return { code: "testplug", version: "1.0.0", processResult() {}, verifySignature() { return true; },
+            getStatus() {}, getConfigSchema() { return []; }, createTransaction() {},
+            async refund() { await new Promise((r) => setTimeout(r, 2500)); return { pid: process.pid }; },
+            async healthCheck() { await new Promise(() => {}); } };
+        }`,
+    });
+    try {
+      const refund = sandbox.call<{ pid: number }>("invoke", {
+        config: config(),
+        method: "refund",
+        args: [],
+        timeoutMs: 10_000,
+      });
+      await expect(
+        sandbox.call("invoke", {
+          config: config(),
+          method: "healthCheck",
+          args: [],
+          timeoutMs: 1000,
+        }),
+      ).rejects.toMatchObject({ kind: "timeout" });
+      // new calls get a fresh process while the refund finishes in the old one
+      const other = sandbox.call<{ pid: number }>("invoke", {
+        config: config(),
+        method: "refund",
+        args: [],
+        timeoutMs: 10_000,
+      });
+      const [a, b] = await Promise.all([refund, other]);
+      expect(a.pid).not.toBe(b.pid);
+    } finally {
+      sandbox.dispose(0);
+    }
+  }, 20_000);
+
+  it("a retired sandbox still serves connectors built before the switch (#193)", async () => {
+    const sandbox = sandboxFor({
+      "index.mjs": `
+        export function createConnector() {
+          return { code: "testplug", version: "1.0.0", processResult() {}, verifySignature() { return true; },
+            refund() {}, getStatus() {}, getConfigSchema() { return []; }, createTransaction() {},
+            async healthCheck() { return { healthy: true, latencyMs: 1, message: "ok" }; } };
+        }`,
+    });
+    const call = () =>
+      sandbox.call<{ healthy: boolean }>("invoke", { config: config(), method: "healthCheck" });
+    expect((await call()).healthy).toBe(true);
+    sandbox.dispose(1500);
+    expect((await call()).healthy).toBe(true);
+    await new Promise((r) => setTimeout(r, 2500));
+    await expect(call()).rejects.toMatchObject({ kind: "unavailable" });
+    expect(sandbox.running).toBe(false);
   }, 20_000);
 
   it("validates what a plugin returns", async () => {

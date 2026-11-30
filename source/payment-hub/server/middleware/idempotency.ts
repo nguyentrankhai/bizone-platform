@@ -75,6 +75,20 @@ export async function completeIdempotency(
   await getRedis().set(redisKey(scope, merchantId, key), JSON.stringify(entry), "EX", TTL_SECONDS);
 }
 
+/**
+ * `completeIdempotency` / `releaseIdempotency` after the side effects are decided: a Redis failure
+ * here must not change the answer of the request (QA-6 #183, #191). Uncompleted claims lapse after
+ * PROCESSING_TTL_SECONDS; what stops a second execution then is the database (refunds:
+ * `idempotency_hash`; transactions: unique merchant_txn_id).
+ */
+export async function settleIdempotency(op: () => Promise<void>): Promise<void> {
+  try {
+    await op();
+  } catch (e) {
+    console.warn(`[idempotency] not updated: ${e instanceof Error ? e.message : e}`);
+  }
+}
+
 /** Drop a claim when the request failed before creating anything, so a retry can proceed */
 export async function releaseIdempotency(
   scope: string,

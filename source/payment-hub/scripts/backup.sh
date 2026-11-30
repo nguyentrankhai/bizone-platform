@@ -50,6 +50,10 @@ ENC=""
 if [ -n "${BACKUP_ENCRYPTION_KEY_FILE:-}" ] && [ ! -r "$BACKUP_ENCRYPTION_KEY_FILE" ]; then
   die "BACKUP_ENCRYPTION_KEY_FILE not readable: $BACKUP_ENCRYPTION_KEY_FILE"
 fi
+# an empty key file (compose: BACKUP_KEY_HOST_FILE not set) would "encrypt" with no passphrase
+if [ -n "${BACKUP_ENCRYPTION_KEY_FILE:-}" ] && [ -z "$(head -c 1 "$BACKUP_ENCRYPTION_KEY_FILE")" ]; then
+  die "BACKUP_ENCRYPTION_KEY_FILE is empty: $BACKUP_ENCRYPTION_KEY_FILE"
+fi
 
 DONE=false
 on_exit() {
@@ -85,7 +89,7 @@ sql "$DB_NAME" -e "SELECT migration_name FROM _prisma_migrations WHERE finished_
 
 # ── database dump ──
 step "dumping database"
-"$DUMP_BIN" --defaults-extra-file="$DEFAULTS_FILE" --single-transaction --quick --routines \
+"$DUMP_BIN" --defaults-file="$DEFAULTS_FILE" --single-transaction --quick --routines \
   --triggers --events --hex-blob --no-tablespaces "$DB_NAME" |
   gzip -6 | encrypt_stream >"$WORK/db.sql.gz$ENC"
 # a dump that stopped half-way has no completion line

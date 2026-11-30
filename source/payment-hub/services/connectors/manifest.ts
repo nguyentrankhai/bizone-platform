@@ -101,7 +101,7 @@ const hostPattern = z
 
 const callbackResponse = z.object({
   status: z.number().int().min(200).max(599),
-  /** JSON value (sent as application/json) or text */
+  /** JSON value (sent as application/json) or text; ignored for 204 / 205 / 304 (no body) */
   body: z.union([z.string().max(2000), z.record(z.string(), z.unknown())]),
 });
 
@@ -144,7 +144,13 @@ export const manifestSchema = z
       .min(1)
       .max(20),
     config: z.object({
-      merchantCode: fieldSpec,
+      // Stored and shown in clear (lists, audit log): a secret belongs in apiKey / secretKey (#194)
+      merchantCode: fieldSpec.extend({
+        secret: z.literal(
+          false,
+          "merchantCode không được là trường bí mật — dùng apiKey / secretKey",
+        ),
+      }),
       apiKey: fieldSpec,
       secretKey: fieldSpec,
       usesEndpoints: z.boolean().default(true),

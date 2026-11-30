@@ -23,7 +23,7 @@ Trình duyệt ◀── /pay/plugin/{code}/return  (core kiểm chữ ký, hỏ
 
 - Plugin chỉ **dịch** giữa DTO chuẩn của core và định dạng của PSP. Mọi quyết định nghiệp vụ (trạng thái giao dịch, chống trùng IPN, kiểm số tiền, hoàn tiền giữ chỗ, webhook cho merchant, đối soát) do core làm.
 - Plugin chạy trong **sandbox**: process riêng, bật permission model của Node; chỉ import được `node:crypto`, `buffer`, `url`, `querystring`, `util`, `events`, `string_decoder`, `zlib`, `timers`, `assert` và tệp trong gói; không `eval`; `fetch` chỉ tới `network.allowedHosts` + host của endpoint trong cấu hình đối tác; không có `WebSocket`. Môi trường không chứa bí mật của Hub — cấu hình đối tác (đã giải mã) được truyền theo từng lần gọi.
-- Lỗi / treo / tràn bộ nhớ chỉ làm sập process của plugin đó; lần gọi sau khởi động process mới. Gọi quá hạn (`timeout` của cấu hình + 2 s) → process bị dừng. Sập 5 lần / 60 s → tạm ngắt 30 s.
+- Lỗi / treo / tràn bộ nhớ chỉ làm sập process của plugin đó; lần gọi sau khởi động process mới. Gọi quá hạn (`timeout` của cấu hình + 2 s) → process bị dừng. Sập 5 lần / 60 s → tạm ngắt 30 s. Từ QA-6: process có lệnh quá hạn không nhận lệnh mới và chỉ bị dừng khi các lệnh khác của nó xong; `process.kill`, `getBuiltinModule`, `binding`… bị chặn và mọi kết nối TCP phải tới host được phép.
 
 ## 2. Cấu trúc gói
 

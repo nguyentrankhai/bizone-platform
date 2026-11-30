@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { ConnectorUnavailableError } from "@/services/connectors/registry";
-import { applyPaymentResult, resolveConnectorByCode } from "@/server/services/payment.service";
+import { applyPaymentResult, matchPspMessage } from "@/server/services/payment.service";
 
 /**
  * GET /api/ipn/vnpay — VNPay Instant Payment Notification.
@@ -31,20 +31,24 @@ export async function handleVnpayIpn(req: NextRequest): Promise<Response> {
 
     const txn = await getPrisma().transaction.findUnique({
       where: { txnCode },
-      select: { partnerConfigId: true },
+      select: { id: true, partnerConfigId: true, paymentMethod: true },
     });
 
-    const { connector } = await resolveConnectorByCode("vnpay", txn?.partnerConfigId);
-    if (!(await connector.verifySignature(params, signature))) {
+    const match = await matchPspMessage("vnpay", txn, (c) => c.verifySignature(params, signature));
+    if (match.kind === "invalid_signature") {
       console.warn(`[vnpay-ipn] invalid signature txn=${txnCode}`);
       return reply({ RspCode: "97", Message: "Invalid signature" });
     }
-    if (!txn) return reply({ RspCode: "01", Message: "Order not found" });
+    if (!txn || match.kind === "not_routed") {
+      return reply({ RspCode: "01", Message: "Order not found" });
+    }
 
-    const result = await connector.processResult(params);
+    const result = await match.connector.processResult(params);
     const applied = await applyPaymentResult(result, {
       endpoint: "/api/ipn/vnpay",
       createdBy: "partner:vnpay-ipn",
+      partnerConfigId: match.partnerConfigId,
+      paymentMethod: match.paymentMethod,
     });
 
     const ms = Date.now() - started;

@@ -212,14 +212,15 @@ export async function getTransactionLog(id: bigint) {
 export async function auditOptions() {
   const prisma = getPrisma();
   const [actions, entities, events] = await Promise.all([
-    prisma.auditLog.findMany({ distinct: ["action"], select: { action: true }, take: 200 }),
-    prisma.auditLog.findMany({ distinct: ["entityType"], select: { entityType: true }, take: 100 }),
-    prisma.transactionLog.findMany({ distinct: ["event"], select: { event: true }, take: 200 }),
+    // GROUP BY on the indexed column: Prisma's `distinct` reads the whole table into memory (#188)
+    prisma.auditLog.groupBy({ by: ["action"], orderBy: { action: "asc" }, take: 200 }),
+    prisma.auditLog.groupBy({ by: ["entityType"], orderBy: { entityType: "asc" }, take: 100 }),
+    prisma.transactionLog.groupBy({ by: ["event"], orderBy: { event: "asc" }, take: 200 }),
   ]);
   return {
-    actions: actions.map((a) => a.action).sort(),
-    entityTypes: entities.map((e) => e.entityType).sort(),
-    events: events.map((e) => e.event).sort(),
+    actions: actions.map((a) => a.action),
+    entityTypes: entities.map((e) => e.entityType),
+    events: events.map((e) => e.event),
   };
 }
 

@@ -59,13 +59,22 @@ describe("health status", () => {
     expect(view.checks.database).toEqual({ status: "ok", latencyMs: 2 });
   });
 
-  it("flags interval jobs that stopped running (cron jobs ignored)", () => {
+  it("flags interval jobs that stopped running", () => {
     const now = Date.parse("2026-11-21T10:00:00Z");
-    const fresh = { "webhook-outbox": String(now - 30_000), expiry: String(now - 60_000) };
+    const fresh = {
+      "webhook-outbox": String(now - 30_000),
+      "webhook-recover": String(now - 30_000),
+      expiry: String(now - 60_000),
+    };
     const stale = staleTasks({ ...fresh, "connector-health": String(now - 400_000) }, now);
     expect(stale).toEqual([]);
     const s = staleTasks({ expiry: String(now - 10 * 60_000) }, now);
-    expect(s.map((x) => x.task).sort()).toEqual(["connector-health", "expiry", "webhook-outbox"]);
+    expect(s.map((x) => x.task).sort()).toEqual([
+      "connector-health",
+      "expiry",
+      "webhook-outbox",
+      "webhook-recover",
+    ]);
     expect(s.find((x) => x.task === "expiry")?.ageS).toBe(600);
     expect(s.find((x) => x.task === "webhook-outbox")?.ageS).toBeNull();
     expect(s.some((x) => x.task === "retention" || x.task === "archive")).toBe(false);
@@ -110,10 +119,11 @@ describe("redis retry options", () => {
     expect(redisRetryOptions("command", {})).toEqual({
       maxRetriesPerRequest: 1,
       commandTimeout: 2000,
+      connectTimeout: 2000,
     });
     expect(
       redisRetryOptions("command", { REDIS_MAX_RETRIES: "0", REDIS_COMMAND_TIMEOUT_MS: "500" }),
-    ).toEqual({ maxRetriesPerRequest: 0, commandTimeout: 500 });
+    ).toEqual({ maxRetriesPerRequest: 0, commandTimeout: 500, connectTimeout: 500 });
   });
 });
 

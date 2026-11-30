@@ -8,6 +8,7 @@ import {
   completeIdempotency,
   idempotencyKeyOf,
   releaseIdempotency,
+  settleIdempotency,
   requestFingerprint,
 } from "@/server/middleware/idempotency";
 import { requireAdmin } from "@/server/middleware/adminAuth";
@@ -28,6 +29,7 @@ import {
   PaymentError,
   initiatePayment,
   type InitiatedPayment,
+  hostedPaymentUrl,
 } from "@/server/services/payment.service";
 import {
   listRefundsForMerchant,
@@ -161,20 +163,24 @@ export async function handleCreateTransaction(req: NextRequest): Promise<Respons
       return err("CONFLICT", "Idempotency-Key was already used for a different request", 409);
   }
 
+  let result: CreateResult;
   try {
-    const result = await createAndInitiate(req, input, merchant, idempotencyKey);
-    if (idempotencyKey) {
-      if (result.ok) {
-        await completeIdempotency("txn", merchant.merchantId, idempotencyKey, fp, 201, result.data);
-      } else {
-        await releaseIdempotency("txn", merchant.merchantId, idempotencyKey);
-      }
-    }
-    return result.ok ? ok(result.data, 201) : result.response;
+    result = await createAndInitiate(req, input, merchant, idempotencyKey);
   } catch (e) {
-    if (idempotencyKey) await releaseIdempotency("txn", merchant.merchantId, idempotencyKey);
+    if (idempotencyKey) {
+      await settleIdempotency(() => releaseIdempotency("txn", merchant.merchantId, idempotencyKey));
+    }
     throw e;
   }
+  if (idempotencyKey) {
+    const r = result;
+    await settleIdempotency(() =>
+      r.ok
+        ? completeIdempotency("txn", merchant.merchantId, idempotencyKey, fp, 201, r.data)
+        : releaseIdempotency("txn", merchant.merchantId, idempotencyKey),
+    );
+  }
+  return result.ok ? ok(result.data, 201) : result.response;
 }
 
 async function createUnguarded(
@@ -275,11 +281,20 @@ async function createAndInitiate(
       paymentUrl = initiated.paymentUrl;
       status = "Pending";
     } catch (e) {
-      if (!(e instanceof PaymentError)) throw e;
-      // Every partner failed between the check above and now. The transaction exists and
-      // stays Created: the customer can still pick another method on the hosted page.
-      console.error(`[transactions] initiatePayment failed for ${txn.txnCode}: ${e.message}`);
-      paymentError = { code: e.code, message: e.message, details: e.details };
+      // Every partner failed between the check above and now — or Redis / the database did
+      // (#191). The transaction exists: answer 201 with its hosted page, where the customer can
+      // still pay, instead of an error that makes the merchant create it again.
+      if (e instanceof PaymentError) {
+        paymentError = { code: e.code, message: e.message, details: e.details };
+      } else if (isInfraError(e)) {
+        paymentError = {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Payment could not be started — use payment_url",
+        };
+      } else throw e;
+      console.error(
+        `[transactions] initiatePayment failed for ${txn.txnCode}: ${e instanceof Error ? e.message : e}`,
+      );
     }
   }
 
@@ -358,6 +373,8 @@ function duplicateTxn(merchantTxnId: string, txnCode?: string): Response {
   return err("CONFLICT", "merchant_txn_id already exists for this merchant", 409, {
     merchant_txn_id: merchantTxnId,
     txn_code: txnCode ?? null,
+    // Lets a merchant that never got the 201 (timeout, outage) continue the same payment (#191)
+    payment_url: txnCode ? hostedPaymentUrl(txnCode) : null,
   });
 }
 

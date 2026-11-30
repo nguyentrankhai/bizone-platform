@@ -44,7 +44,6 @@ services:
       <<: *app-env
       # P7.5: /api/v1/health reports the age of the last backup of the "backup" service
       BACKUP_MONITOR: ${BACKUP_MONITOR:-true}
-      HEALTH_TOKEN: ${HEALTH_TOKEN:-}
     depends_on:
       <<: *depends
       migrate:
@@ -139,10 +138,14 @@ services:
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
       BACKUP_ON_START: ${BACKUP_ON_START:-false}
       BACKUP_VERIFY: ${BACKUP_VERIFY:-true}
-      BACKUP_UPLOAD_CMD: ${BACKUP_UPLOAD_CMD:-}
-      BACKUP_ENCRYPTION_KEY_FILE: ${BACKUP_ENCRYPTION_KEY_FILE:-}
+      # QA-6 #198: BACKUP_UPLOAD_CMD, BACKUP_ENCRYPTION_KEY_FILE and the off-site credentials come
+      # from .env.local only. Listing them here as "${VAR:-}" replaced the value of .env.local with
+      # an empty string: plain-text backups, no off-site copy, still "success".
     volumes:
       - ${BACKUP_HOST_DIR:-backups}:/backups
+      # Encryption: BACKUP_KEY_HOST_FILE=/path/on/host (compose env) is mounted here and .env.local
+      # says BACKUP_ENCRYPTION_KEY_FILE=/run/secrets/backup_key (empty file = backup refuses to run)
+      - ${BACKUP_KEY_HOST_FILE:-/dev/null}:/run/secrets/backup_key:ro
       - storage:/app/storage
     depends_on:
       db:
@@ -177,11 +180,7 @@ services:
     environment:
       MONITOR_TARGETS: ${MONITOR_TARGETS:-app=http://app:4000/api/v1/health,realtime=http://realtime:4001/health}
       MONITOR_STATE_FILE: /app/monitor/monitor-state.json
-      HEALTH_TOKEN: ${HEALTH_TOKEN:-}
-      PAGERDUTY_ROUTING_KEY: ${PAGERDUTY_ROUTING_KEY:-}
-      PAGERDUTY_EVENTS_URL: ${PAGERDUTY_EVENTS_URL:-https://events.pagerduty.com/v2/enqueue}
-      MONITOR_ALERT_EMAILS: ${MONITOR_ALERT_EMAILS:-}
-      MONITOR_INTERVAL_S: ${MONITOR_INTERVAL_S:-30}
+      # HEALTH_TOKEN, PAGERDUTY_*, MONITOR_ALERT_EMAILS, MONITOR_INTERVAL_S: .env.local (#198)
     ports:
       - "${MONITOR_HOST_PORT:-4002}:4002"
     volumes:

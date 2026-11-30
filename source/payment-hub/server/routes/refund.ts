@@ -9,6 +9,7 @@ import {
   idempotencyKeyOf,
   releaseIdempotency,
   requestFingerprint,
+  settleIdempotency,
 } from "@/server/middleware/idempotency";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp as trustedClientIp } from "@/lib/client-ip";
@@ -38,7 +39,9 @@ import {
  * merchant-side unique id, so a blind retry would refund twice); the admin UI sends one per form.
  * The key is released only when nothing was reserved (RefundError / failure before the reservation)
  * or the PSP refused. Once a refund is reserved the claim is kept, even if recording the PSP answer
- * failed (RefundReservedError → 202 Processing, replayed for 24 h).
+ * failed (RefundReservedError → 202 Processing, replayed for 24 h). The Redis key is only the fast
+ * path: the refund row also stores the key (`idempotency_hash`, QA-6 #183), so losing the Redis
+ * claim after the reservation makes a retry replay the same refund, never pay a second one.
  */
 
 /** Refund API: 30 requests / minute (API-Design §3.3) — per API key / admin user. */
@@ -68,6 +71,8 @@ const resolveSchema = z.object({
   partner_refund_id: z.string().trim().max(255).optional(),
 });
 
+const REPLAYED = { "Idempotent-Replayed": "true" };
+
 function ok(data: unknown, status = 200, headers?: HeadersInit): Response {
   return Response.json({ success: true, data }, { status, headers });
 }
@@ -94,7 +99,8 @@ function outcomeStatus(o: RefundOutcomeView): number {
   return 202;
 }
 
-function outcomeResponse(o: RefundOutcomeView, headers?: HeadersInit): Response {
+function outcomeResponse(view: RefundOutcomeView, headers?: HeadersInit): Response {
+  const o: RefundOutcomeView = { refund: view.refund, transaction: view.transaction }; // no `replayed`
   const status = outcomeStatus(o);
   if (status === 502) {
     return Response.json(
@@ -174,9 +180,7 @@ export async function handleMerchantRefund(req: NextRequest, id: string): Promis
   {
     const claim = await claimIdempotency("refund", merchant.merchantId, key, fp);
     if (claim.kind === "replay") {
-      return outcomeResponse(claim.response as RefundOutcomeView, {
-        "Idempotent-Replayed": "true",
-      });
+      return outcomeResponse(claim.response as RefundOutcomeView, REPLAYED);
     }
     if (claim.kind === "in_progress")
       return err("CONFLICT", "A request with this Idempotency-Key is still being processed", 409);
@@ -193,30 +197,33 @@ export async function handleMerchantRefund(req: NextRequest, id: string): Promis
         requestedBy: `merchant:${merchant.merchantId}`,
         merchantId: merchant.merchantId,
         ipAddress: clientIp(req),
+        idempotency: { key, fp },
       },
     );
     // A refused refund moved no money — the merchant may retry with the same key.
-    if (outcome.refund.status === "Failed") {
-      await releaseIdempotency("refund", merchant.merchantId, key);
-    } else {
-      await completeIdempotency(
-        "refund",
-        merchant.merchantId,
-        key,
-        fp,
-        outcomeStatus(outcome),
-        outcome,
-      );
-    }
-    return outcomeResponse(outcome);
+    await settleIdempotency(() =>
+      outcome.refund.status === "Failed"
+        ? releaseIdempotency("refund", merchant.merchantId, key)
+        : completeIdempotency(
+            "refund",
+            merchant.merchantId,
+            key,
+            fp,
+            outcomeStatus(outcome),
+            outcome,
+          ),
+    );
+    return outcomeResponse(outcome, outcome.replayed ? REPLAYED : undefined);
   } catch (e) {
     if (e instanceof RefundReservedError) {
       // Money may have moved: keep the key so a retry replays this answer instead of refunding again
       const view = reservedOutcome(e);
-      await completeIdempotency("refund", merchant.merchantId, key, fp, 202, view).catch(() => {});
+      await settleIdempotency(() =>
+        completeIdempotency("refund", merchant.merchantId, key, fp, 202, view),
+      );
       return outcomeResponse(view);
     }
-    await releaseIdempotency("refund", merchant.merchantId, key);
+    await settleIdempotency(() => releaseIdempotency("refund", merchant.merchantId, key));
     if (e instanceof RefundError) return refundErrorResponse(e);
     throw e;
   }
@@ -254,9 +261,7 @@ export async function handleAdminRefund(req: NextRequest, id: string): Promise<R
   if (key) {
     const claim = await claimIdempotency("refund-admin", 0, key, fp);
     if (claim.kind === "replay") {
-      return outcomeResponse(claim.response as RefundOutcomeView, {
-        "Idempotent-Replayed": "true",
-      });
+      return outcomeResponse(claim.response as RefundOutcomeView, REPLAYED);
     }
     if (claim.kind === "in_progress")
       return err("CONFLICT", "Yêu cầu hoàn tiền này đang được xử lý", 409);
@@ -273,20 +278,26 @@ export async function handleAdminRefund(req: NextRequest, id: string): Promise<R
         requestedBy: adminUsername(req, auth.userId),
         merchantId: auth.merchantId,
         ipAddress: clientIp(req),
+        ...(key ? { idempotency: { key, fp } } : {}),
       },
     );
     if (key) {
-      if (outcome.refund.status === "Failed") await releaseIdempotency("refund-admin", 0, key);
-      else await completeIdempotency("refund-admin", 0, key, fp, outcomeStatus(outcome), outcome);
+      await settleIdempotency(() =>
+        outcome.refund.status === "Failed"
+          ? releaseIdempotency("refund-admin", 0, key)
+          : completeIdempotency("refund-admin", 0, key, fp, outcomeStatus(outcome), outcome),
+      );
     }
-    return outcomeResponse(outcome);
+    return outcomeResponse(outcome, outcome.replayed ? REPLAYED : undefined);
   } catch (e) {
     if (e instanceof RefundReservedError) {
       const view = reservedOutcome(e);
-      if (key) await completeIdempotency("refund-admin", 0, key, fp, 202, view).catch(() => {});
+      if (key) {
+        await settleIdempotency(() => completeIdempotency("refund-admin", 0, key, fp, 202, view));
+      }
       return outcomeResponse(view);
     }
-    if (key) await releaseIdempotency("refund-admin", 0, key);
+    if (key) await settleIdempotency(() => releaseIdempotency("refund-admin", 0, key));
     if (e instanceof RefundError) return refundErrorResponse(e);
     throw e;
   }

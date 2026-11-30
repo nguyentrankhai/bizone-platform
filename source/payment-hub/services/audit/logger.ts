@@ -147,7 +147,25 @@ export async function withAudit(
   const body = logBody ? await jsonOf(req.clone()) : undefined;
   const before = spec.before ? await spec.before().catch(() => null) : undefined;
 
-  const res = await run();
+  let res: Response;
+  try {
+    res = await run();
+  } catch (e) {
+    // QA-6 #195: part of the change may be committed (e.g. saved, then the reload failed)
+    await recordAudit({
+      ...requestContext(req),
+      action: spec.action,
+      entityType: spec.entityType,
+      entityId: spec.entityId ?? null,
+      result: "failure",
+      oldData: before ?? undefined,
+      newData: { request: body ?? undefined },
+      description: `Lỗi hệ thống khi xử lý — thay đổi có thể đã được lưu một phần: ${
+        e instanceof Error ? e.message : String(e)
+      }`.slice(0, 500),
+    });
+    throw e;
+  }
   if (res.status === 401) return res;
 
   const json = (await jsonOf(res.clone())) as {

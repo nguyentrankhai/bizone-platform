@@ -2,7 +2,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import type { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { resolveConnectorByCode, syncPaymentStatus } from "@/server/services/payment.service";
+import { matchPspMessage, syncPaymentStatus } from "@/server/services/payment.service";
 import { renderPayPage } from "@/server/routes/pay-page";
 
 /** Upper bound for the status query made while the customer waits on the redirect. */
@@ -69,8 +69,8 @@ export async function handleWalletRedirect(
   const prisma = getPrisma();
   let txn = await prisma.transaction.findUnique({ where: { txnCode } });
 
-  const { connector } = await resolveConnectorByCode(spec.code, txn?.partnerConfigId);
-  if (!(await connector.verifySignature(params, signature))) {
+  const match = await matchPspMessage(spec.code, txn, (c) => c.verifySignature(params, signature));
+  if (match.kind === "invalid_signature") {
     return renderPayPage(
       {
         title: "Chữ ký không hợp lệ",
@@ -80,7 +80,9 @@ export async function handleWalletRedirect(
       400,
     );
   }
-  if (!txn) return renderPayPage({ title: "Không tìm thấy giao dịch", tone: "error" }, 404);
+  if (!txn || match.kind === "not_routed") {
+    return renderPayPage({ title: "Không tìm thấy giao dịch", tone: "error" }, 404);
+  }
 
   // A signed return URL stays valid: reloading / replaying it must not grow transaction_raw_data
   // or hammer the PSP (QA-4 #125) — beyond a few hits per minute only the page is rendered.
@@ -119,7 +121,7 @@ export async function handleWalletRedirect(
     }
   }
 
-  const result = await connector.processResult(params);
+  const result = await match.connector.processResult(params);
   const resultText =
     result.outcome === "Success" ? "success" : result.outcome === "Failed" ? "failed" : "pending";
 

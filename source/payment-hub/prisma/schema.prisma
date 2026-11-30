@@ -429,6 +429,7 @@ model Transaction {
   @@index([createdAt], map: "idx_txn_created")
   @@index([paidAt], map: "idx_txn_paid")
   @@index([expiredAt], map: "idx_txn_expired")
+  @@index([notifyWebhook, webhookSentAt], map: "idx_txn_outbox")
   @@map("transactions")
 }
 
@@ -532,6 +533,10 @@ model Refund {
   /// Merchant API key (`merchant:{id}`) or admin token username (P5.3)
   requestedBy      String?       @map("requested_by") @db.VarChar(100)
   channel          RefundChannel @default(Admin)
+  /// QA-6 #183: SHA-256 of channel + Idempotency-Key, and of the request — a retry whose Redis claim
+  /// was lost finds the refund it already made
+  idempotencyHash  String?       @map("idempotency_hash") @db.Char(64)
+  idempotencyFp    String?       @map("idempotency_fp") @db.Char(64)
   processedAt      DateTime?     @map("processed_at") @db.DateTime(0)
   /// Transactional outbox for the refund.completed webhook (P5.3)
   notifyWebhook    Boolean       @default(false) @map("notify_webhook") @db.TinyInt
@@ -543,6 +548,7 @@ model Refund {
   processor   User?       @relation("RefundProcessor", fields: [processedBy], references: [id], onDelete: SetNull, map: "fk_refund_processor")
 
   @@index([transactionId], map: "idx_refund_txn")
+  @@index([transactionId, idempotencyHash], map: "idx_refund_idempotency")
   @@index([refundCode], map: "idx_refund_code")
   @@index([status], map: "idx_refund_status")
   @@index([notifyWebhook, webhookSentAt], map: "idx_refund_outbox")

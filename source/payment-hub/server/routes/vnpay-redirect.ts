@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { resolveConnectorByCode } from "@/server/services/payment.service";
+import { matchPspMessage } from "@/server/services/payment.service";
 import { renderPayPage } from "@/server/routes/pay-page";
 
 /**
@@ -23,8 +23,8 @@ export async function handleVnpayRedirect(req: NextRequest): Promise<Response> {
   const prisma = getPrisma();
   const txn = await prisma.transaction.findUnique({ where: { txnCode } });
 
-  const { connector } = await resolveConnectorByCode("vnpay", txn?.partnerConfigId);
-  if (!(await connector.verifySignature(params, signature))) {
+  const match = await matchPspMessage("vnpay", txn, (c) => c.verifySignature(params, signature));
+  if (match.kind === "invalid_signature") {
     return renderPayPage(
       {
         title: "Chữ ký không hợp lệ",
@@ -34,7 +34,7 @@ export async function handleVnpayRedirect(req: NextRequest): Promise<Response> {
       400,
     );
   }
-  if (!txn) {
+  if (!txn || match.kind === "not_routed") {
     return renderPayPage({ title: "Không tìm thấy giao dịch", tone: "error" }, 404);
   }
 
@@ -48,7 +48,7 @@ export async function handleVnpayRedirect(req: NextRequest): Promise<Response> {
     },
   });
 
-  const result = await connector.processResult(params);
+  const result = await match.connector.processResult(params);
   const resultText = result.outcome === "Success" ? "success" : "failed";
 
   if (txn.returnUrl) {

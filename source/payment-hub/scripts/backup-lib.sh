@@ -30,8 +30,8 @@ load_env_file() {
 }
 
 urldecode() {
-  local s="${1//+/ }"
-  printf '%b' "${s//%/\\x}"
+  # like decodeURIComponent in the app: "+" is a plus sign in a URL's user info
+  printf '%b' "${1//%/\\x}"
 }
 
 # DATABASE_URL (mysql://user:pass@host:port/db?…) → DB_USER DB_PASS DB_HOST DB_PORT DB_NAME
@@ -91,7 +91,9 @@ write_defaults() {
   } >"$DEFAULTS_FILE"
 }
 
-sql() { "$MYSQL_BIN" --defaults-extra-file="$DEFAULTS_FILE" --batch --skip-column-names "$@"; }
+# --defaults-file (not -extra-file): ~/.my.cnf is read after an extra file and would silently
+# replace the host / user of DATABASE_URL — a restore could drop the wrong server (QA-6 #187)
+sql() { "$MYSQL_BIN" --defaults-file="$DEFAULTS_FILE" --batch --skip-column-names "$@"; }
 
 # Encryption of backup files: AES-256-CBC + PBKDF2 (200 000 iterations), passphrase in a file
 encrypt_stream() {
@@ -155,6 +157,26 @@ latest_set() {
 
 verify_checksums() { # set dir
   (cd "$1" && sha256 -c SHA256SUMS >/dev/null) || die "checksum mismatch in $1"
+}
+
+# Read a set to the end without touching any database (QA-6 #186): the key decrypts it, gzip is
+# intact and the dump is complete. Must pass before anything is dropped.
+preflight_set() { # set dir, with files (true|false)
+  local set="$1" dump archive
+  dump="$(ls "$set"/db.sql.gz* 2>/dev/null | head -1)"
+  [ -n "$dump" ] || die "no db.sql.gz in $set"
+  case "$dump" in *.enc) [ -n "${BACKUP_ENCRYPTION_KEY_FILE:-}" ] ||
+    die "$dump is encrypted — set BACKUP_ENCRYPTION_KEY_FILE" ;; esac
+  local trailer
+  trailer="$(decrypt_file "$dump" 2>/dev/null | gzip -dc 2>/dev/null | tail -n 3)" ||
+    die "cannot read $dump (wrong BACKUP_ENCRYPTION_KEY_FILE or damaged file)"
+  case "$trailer" in *"Dump completed"*) ;; *) die "$dump is incomplete (no 'Dump completed' line)" ;; esac
+  if [ "$2" = "true" ]; then
+    archive="$(ls "$set"/files.tar.gz* 2>/dev/null | head -1 || true)"
+    if [ -n "$archive" ]; then
+      decrypt_file "$archive" 2>/dev/null | tar -tzf - >/dev/null 2>&1 || die "cannot read $archive"
+    fi
+  fi
 }
 
 # Restore the DB dump of a set into database $2 (must exist and be empty, or --force by caller)
