@@ -6,6 +6,8 @@
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "loginTheme": "bizone",
   "editUsernameAllowed": false,
   "bruteForceProtected": true,
   "bruteForceStrategy": "MULTIPLE",

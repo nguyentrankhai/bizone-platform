@@ -119,6 +119,7 @@ bizone/                              # repo root (git: nguyentrankhai/bizone-pla
 ├── .env.example                     # template env toàn hệ thống (commit)
 ├── docker-compose.keycloak.yml      # Keycloak 26.8.1 (port 8080, DB keycloakdb trên MariaDB 10.11), compose project "bizone"; P6.6: secret từ env — `docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d`
 ├── keycloak/realms/                 # realm import: bizone / payment-hub / partners
+├── keycloak/themes/                  # login theme: bizone/ (kế thừa keycloak.v2, chỉ CSS + messages + footer.ftl, không copy template), payment-hub/ (kế thừa bizone) — hướng dẫn: keycloak/themes/README.md
 ├── database/                        # SQL schema gốc (schema.sql, schema_paymenthub.sql, migrations)
 ├── documents/                       # BRD, SRS, URD, API design, OpenAPI YAML, OAuth2/Keycloak spec, env.txt
 ├── mockups-bizone/                  # 8 màn hình HTML BizOne

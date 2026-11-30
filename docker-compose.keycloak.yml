@@ -29,6 +29,7 @@ services:
       - "8080:8080"
     volumes:
       - ./keycloak/realms:/opt/keycloak/data/import
+      - ./keycloak/themes:/opt/keycloak/themes:ro
     # Health endpoints live on the management port 9000 (not published: MinIO uses 9000 on the host)
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000; echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; cat <&3 | grep -q '\"status\": \"UP\"'"]

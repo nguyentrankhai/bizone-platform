@@ -1,0 +1,6 @@
+/* Payment Hub Admin: tokens only, everything else comes from bizone.css. */
+:root {
+  --bz-mark: url("../img/payment-hub-mark.svg");
+  /* same slate as the admin sidebar */
+  --bz-panel-bg: linear-gradient(150deg, #0f172a 35%, var(--bz-primary-deep));
+}
