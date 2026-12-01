@@ -36,7 +36,8 @@ info:
     name: BizOne Payment Team
     email: payment@bizone.vn
   license:
-    name: Proprietary
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
 
 servers:
   - url: http://localhost:4000/api

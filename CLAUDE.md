@@ -118,6 +118,7 @@ bizone/                              # repo root (git: nguyentrankhai/bizone-pla
 ├── .env.development                 # credentials dev toàn hệ thống (gitignored)
 ├── .env.example                     # template env toàn hệ thống (commit)
 ├── docker-compose.keycloak.yml      # Keycloak 26.8.1 (port 8080, DB keycloakdb trên MariaDB 10.11), compose project "bizone"; P6.6: secret từ env — `docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d`
+├── LICENSE, NOTICE                   # Apache-2.0 + thông báo bên thứ ba
 ├── keycloak/realms/                 # realm import: bizone / payment-hub / partners — secret client + mật khẩu user dev là placeholder ${REALM_*}, compose lấy từ .env.development
 ├── keycloak/themes/                  # login theme: bizone/ (kế thừa keycloak.v2, chỉ CSS + messages + footer.ftl, không copy template), payment-hub/ (kế thừa bizone) — hướng dẫn: keycloak/themes/README.md
 ├── database/                        # SQL schema gốc (schema.sql, schema_paymenthub.sql, migrations)
@@ -128,7 +129,7 @@ bizone/                              # repo root (git: nguyentrankhai/bizone-pla
 ├── mockups-paymenthub/              # mockup HTML Payment Hub Admin
 ├── graphify-out/                    # knowledge graph (graph.html, graph.json, GRAPH_REPORT.md)
 ├── .github/workflows/ci.yml          # CI: quét secret toàn lịch sử (gitleaks, .gitleaks.toml); format, lint, typecheck, test, build, build:jobs cho 2 app + storefront (không build:jobs)
-├── .agents/skills/                  # skills: software-architecture-design, frontend-design
+├── .agents/skills/                  # skills: frontend-design
 └── source/                          # MÃ NGUỒN ỨNG DỤNG
     ├── bizone/                      # P1.1 — BizOne Core (NextJS 16)
     │   ├── app/                     # App Router: pages, layouts, route handlers
@@ -593,5 +594,4 @@ POS UI: button tối thiểu 44×44px, font 16px+, numeric keypad lớn.
 
 | Skill | Path | Dùng khi |
 |-------|------|----------|
-| software-architecture-design | `.agents/skills/software-architecture-design/` | Thiết kế kiến trúc, ADR |
 | frontend-design | `.agents/skills/frontend-design/` | Thiết kế UI/UX |

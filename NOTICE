@@ -1,0 +1,14 @@
+BizOne & Payment Hub
+Copyright 2026 The BizOne Authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository also contains third-party material under its own license:
+
+- Inter typeface (keycloak/themes/bizone/login/resources/fonts/)
+  Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  SIL Open Font License 1.1 — see OFL.txt in that folder
+- "frontend-design" agent skill (.agents/skills/frontend-design/)
+  From https://github.com/anthropics/skills, Apache License 2.0 — see LICENSE.txt in that folder
+
+npm dependencies are not part of this repository and keep their own licenses.

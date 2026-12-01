@@ -2,6 +2,15 @@
   "name": "bizone-storefront",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nguyentrankhai/bizone-platform.git",
+    "directory": "source/storefront"
+  },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev -p 3100",
     "build": "next build",

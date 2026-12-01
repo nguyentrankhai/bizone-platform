@@ -362,6 +362,7 @@ Dự án được chia thành 6 giai đoạn (xem [PLAN.md](PLAN.md)):
 ```
 bizone/
 ├── README.md                           # Tài liệu này / This file
+├── LICENSE, NOTICE                     # Apache-2.0
 ├── CLAUDE.md                           # AI assistant context
 ├── PLAN.md                             # Build roadmap (6 phases)
 ├── PROGRESS.md                         # Task progress & test results
@@ -400,4 +401,6 @@ bizone/
 
 ---
 
-*© 2026 BizOne. All rights reserved.*
+## 📄 License / Giấy phép
+
+[Apache License 2.0](LICENSE) — © 2026 The BizOne Authors. Third-party material / Thành phần bên thứ ba: [NOTICE](NOTICE).

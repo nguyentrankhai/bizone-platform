@@ -42,4 +42,4 @@ bzBrandPanel=false
 
 ## Giấy phép
 
-Font Inter (`login/resources/fonts/`): SIL Open Font License 1.1, Copyright 2016 The Inter Project Authors — https://github.com/rsms/inter, toàn văn: https://openfontlicense.org.
+Font Inter (`login/resources/fonts/`): SIL Open Font License 1.1, Copyright 2016 The Inter Project Authors — https://github.com/rsms/inter, toàn văn: `login/resources/fonts/OFL.txt`.

@@ -2,6 +2,15 @@
   "name": "bizone",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nguyentrankhai/bizone-platform.git",
+    "directory": "source/bizone"
+  },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev",
     "dev:realtime": "tsx watch --env-file=.env.local server/ws/pos.ts",
