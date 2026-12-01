@@ -1,0 +1,24 @@
+# Website storefront on Docker Desktop. Every value is read at run time; STORE_KEYS comes from
+# docker/local/.env.storefront (gitignored) — BizOne → Omni Channel → Website → "Tạo khoá".
+name: bizone-storefront
+
+services:
+  storefront:
+    build:
+      context: ../../source/storefront
+      dockerfile: ../../docker/local/storefront.Dockerfile
+    image: bizone-storefront
+    container_name: bizone-storefront
+    ports:
+      - "${STOREFRONT_PORT:-3100}:3100"
+    env_file:
+      - path: .env.storefront
+        required: false
+    environment:
+      BIZONE_API_URL: http://host.docker.internal:3000/api/store/v1
+      DEFAULT_STORE: ${DEFAULT_STORE:-demo}
+      STOREFRONT_URL: http://localhost:3100
+      STORE_ROOT_DOMAIN: bizone.vn
+      PAYMENT_HUB_URL: http://localhost:4000
+      COOKIE_INSECURE: "true"
+    restart: unless-stopped

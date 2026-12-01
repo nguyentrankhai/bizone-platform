@@ -1,0 +1,44 @@
+# Local Docker Desktop overlay for source/payment-hub/docker-compose.yml (see docker/local/up.sh).
+
+x-build-args: &build-args
+  NEXT_PUBLIC_WS_URL: ws://localhost:${WS_HOST_PORT:-4001}/ws
+
+x-keycloak-forward: &keycloak-forward
+  image: alpine/socat:1.8.0.3
+  command: ["TCP6-LISTEN:8080,ipv6only=0,fork,reuseaddr", "TCP:host.docker.internal:8080"]
+  restart: unless-stopped
+
+services:
+  migrate:
+    build:
+      args: *build-args
+
+  # One-off: docker compose … run --rm seed
+  seed:
+    image: bizone-payhub-migrate
+    pull_policy: never
+    profiles: ["seed"]
+    command: ["npm", "run", "db:seed"]
+    env_file: [.env.local]
+    environment:
+      DATABASE_URL: mysql://root:${DB_PASSWORD:?set DB_PASSWORD}@db:3306/paymentdb
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD}@cache:6379
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  app:
+    build:
+      args: *build-args
+
+  backup:
+    build:
+      args: *build-args
+
+  app-keycloak:
+    <<: *keycloak-forward
+    network_mode: service:app
+
+  realtime-keycloak:
+    <<: *keycloak-forward
+    network_mode: service:realtime

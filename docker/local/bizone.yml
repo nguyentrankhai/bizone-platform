@@ -1,0 +1,101 @@
+# Local Docker Desktop overlay for source/bizone/docker-compose.yml (see docker/local/up.sh).
+# Adds what the base file does not have: migrate, seed, worker, realtime — and a forwarder so
+# `localhost:8080` (the issuer in every token) reaches Keycloak from inside the containers.
+
+x-runtime-env: &runtime-env
+  DATABASE_URL: mysql://root:${DB_PASSWORD:?set DB_PASSWORD}@db:3306/bizonedb
+  TENANT_DATABASES: ${TENANT_DATABASES:-tenant_demo=bizonedb}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD}@cache:6379
+  MINIO_ENDPOINT: host.docker.internal
+  PAYHUB_API_URL: http://host.docker.internal:4000/api
+  POS_WS_PORT: "3002"
+
+x-depends: &depends
+  db:
+    condition: service_healthy
+  cache:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
+
+x-keycloak-forward: &keycloak-forward
+  image: alpine/socat:1.8.0.3
+  command: ["TCP6-LISTEN:8080,ipv6only=0,fork,reuseaddr", "TCP:host.docker.internal:8080"]
+  restart: unless-stopped
+
+services:
+  migrate:
+    build:
+      context: .
+      target: builder
+    image: bizone-core-migrate
+    container_name: bizone-migrate
+    command: ["npm", "run", "db:migrate"]
+    environment:
+      DATABASE_URL: mysql://root:${DB_PASSWORD:?set DB_PASSWORD}@db:3306/bizonedb
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # One-off: docker compose … run --rm seed
+  seed:
+    image: bizone-core-migrate
+    pull_policy: never
+    profiles: ["seed"]
+    command: ["npm", "run", "db:seed"]
+    env_file: [.env.local]
+    environment:
+      <<: *runtime-env
+      SEED_TENANT_ID: ${SEED_TENANT_ID:-tenant_demo}
+    depends_on: *depends
+
+  app:
+    environment: *runtime-env
+    depends_on: *depends
+
+  # worker and realtime share one image; only worker builds it
+  worker:
+    build:
+      context: .
+      additional_contexts:
+        builder: service:migrate
+      dockerfile_inline: |
+        FROM builder
+        RUN npm run build:jobs
+    image: bizone-core-jobs
+    command: ["node", "dist/worker.mjs"]
+    env_file: [.env.local]
+    environment:
+      <<: *runtime-env
+      NODE_ENV: production
+    depends_on: *depends
+    restart: unless-stopped
+
+  realtime:
+    image: bizone-core-jobs
+    pull_policy: never
+    container_name: bizone-realtime
+    command: ["node", "dist/pos.mjs"]
+    ports:
+      - "${POS_WS_HOST_PORT:-3002}:3002"
+    env_file: [.env.local]
+    environment:
+      <<: *runtime-env
+      NODE_ENV: production
+    depends_on: *depends
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
+
+  app-keycloak:
+    <<: *keycloak-forward
+    network_mode: service:app
+
+  realtime-keycloak:
+    <<: *keycloak-forward
+    network_mode: service:realtime
