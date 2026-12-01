@@ -184,7 +184,7 @@ describe("sentry reporter", () => {
   });
 
   it("scrubs credentials and secrets from free text", () => {
-    expect(scrubText("connect mysql://root:***REMOVED***@db:3306/paymentdb failed")).toBe(
+    expect(scrubText("connect mysql://root:s3cret-pw@db:3306/paymentdb failed")).toBe(
       "connect mysql://root:••••@db:3306/paymentdb failed",
     );
     expect(scrubText("bad api_key=sk_live_123 and secret: abc, ok")).toBe(

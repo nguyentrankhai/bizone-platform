@@ -60,5 +60,8 @@ graphify-out/.graphify_*
 
 # ─── Misc ────────────────────────────────────────────────────
 *.pem
+.secrets/
+# dev credentials, local only (removed from the repository)
+documents/technical/env.txt
 .vercel
 .turbo

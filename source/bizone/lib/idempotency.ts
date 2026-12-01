@@ -4,7 +4,7 @@ let _redis: Redis | null = null;
 
 function getRedis(): Redis {
   if (!_redis) {
-    _redis = new Redis(process.env.REDIS_URL ?? "redis://:***REMOVED***@localhost:6379");
+    _redis = new Redis(process.env.REDIS_URL ?? "redis://localhost:6379");
     _redis.on("error", () => {});
   }
   return _redis;

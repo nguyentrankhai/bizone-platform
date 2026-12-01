@@ -18,7 +18,7 @@ Khi hai phần khác nhau, tài liệu bàn giao là bản đúng.
 | Thiết kế API | [API-Design-BizOne.md](technical/API-Design-BizOne.md) | [API-Design-PaymentHub.md](technical/API-Design-PaymentHub.md) |
 | OpenAPI | [OpenAPI-BizOne.yaml](technical/OpenAPI-BizOne.yaml) | [OpenAPI-PaymentHub.yaml](technical/OpenAPI-PaymentHub.yaml) |
 
-Dùng chung: [OAuth2-Keycloak-Spec.md](technical/OAuth2-Keycloak-Spec.md) (xác thực) · [env.txt](technical/env.txt) (thông số môi trường dev — không dùng ở production, không giao cho bên nhận, xem S-1 / H-07).
+Dùng chung: [OAuth2-Keycloak-Spec.md](technical/OAuth2-Keycloak-Spec.md) (xác thực).
 
 ## 2. Tài liệu bàn giao
 

@@ -50,7 +50,7 @@
       "publicClient": false,
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "secret": "***REMOVED***",
+      "secret": "${REALM_PAYHUB_API_SECRET}",
       "redirectUris": [],
       "webOrigins": []
     },
@@ -137,7 +137,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "***REMOVED***",
+          "value": "${REALM_PAYHUB_ADMIN_PASSWORD}",
           "temporary": false
         }
       ],
@@ -153,7 +153,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "***REMOVED***",
+          "value": "${REALM_PAYHUB_VIEWER_PASSWORD}",
           "temporary": false
         }
       ],

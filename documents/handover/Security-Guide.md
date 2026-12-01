@@ -47,8 +47,8 @@ Lưu trong secret manager (Vault, KMS…). Không gửi qua email / chat, không
 
 | # | Rủi ro | Việc phải làm |
 |---|---|---|
-| S-1 | `documents/technical/env.txt` **được commit** và chứa mật khẩu dev, mật khẩu admin Keycloak, secret client mặc định, tài khoản demo | Coi mọi giá trị trong tệp là đã lộ: không dùng lại ở bất kỳ môi trường nào khác. Nên bỏ tệp khỏi repo |
-| S-2 | `keycloak/realms/*.json` chứa user dev kèm mật khẩu và secret client `…-change-in-prod` | Làm sạch trước khi import (Installation-Guide §4.2) |
+| S-1 | `documents/technical/env.txt` (mật khẩu dev, admin Keycloak, secret client, tài khoản demo) **từng được commit**; đã gỡ 01/12/2026; lịch sử git đã viết lại 01/12/2026 nhưng bản clone / cache cũ vẫn có thể còn | Coi mọi giá trị trong tệp là đã lộ: không dùng lại ở bất kỳ môi trường nào khác; đổi ở nơi đang dùng |
+| S-2 | `keycloak/realms/*.json` chứa user dev (mật khẩu, secret client lấy từ env; giá trị cũ `…-change-in-prod` coi như đã lộ) | Làm sạch trước khi import (Installation-Guide §4.2) |
 | S-3 | Keycloak compose chạy `start-dev`, HTTP | Chế độ production + TLS |
 | S-4 | Dịch vụ dev dùng `root` MariaDB | User quyền tối thiểu (Installation-Guide §3.1) |
 | S-5 | Token ở `localStorage`, cookie `ph_session` không `HttpOnly` (PROGRESS #145) | Giữ CSP chặt, không thêm script bên thứ ba; cân nhắc BFF về sau |
@@ -97,7 +97,7 @@ Hệ thống lưu họ tên, SĐT, email, địa chỉ, lịch sử mua của kh
 ## 8. Bảng kiểm trước khi chạy thật
 
 - [ ] Không còn user dev trong 3 realm; secret client mặc định đã đổi
-- [ ] Không giá trị nào của `documents/technical/env.txt` còn dùng
+- [ ] Không giá trị nào từng nằm trong `documents/technical/env.txt` (lịch sử git) còn dùng
 - [ ] MFA cho mọi quản trị viên
 - [ ] `FORCE_HTTPS=true`, `TRUST_PROXY=true`, không có `WEBHOOK_ALLOW_PRIVATE_NETWORKS`, `STORE_OTP_DEV_ECHO`, `COOKIE_INSECURE`
 - [ ] DB, Redis, MinIO, cổng ứng dụng không mở ra Internet

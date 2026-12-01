@@ -21,7 +21,7 @@ export interface ReportExportJob {
 
 export function connection(): ConnectionOptions {
   return {
-    url: process.env.REDIS_URL ?? "redis://:***REMOVED***@localhost:6379",
+    url: process.env.REDIS_URL ?? "redis://localhost:6379",
     maxRetriesPerRequest: null,
   };
 }

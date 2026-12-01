@@ -37,7 +37,7 @@
       "publicClient": false,
       "standardFlowEnabled": true,
       "consentRequired": true,
-      "secret": "***REMOVED***",
+      "secret": "${REALM_SHOPEE_CONNECTOR_SECRET}",
       "redirectUris": [
         "http://localhost:3000/api/omni/callbacks/shopee",
         "https://app.bizone.vn/api/omni/callbacks/shopee"
@@ -62,7 +62,7 @@
       "publicClient": false,
       "standardFlowEnabled": true,
       "consentRequired": true,
-      "secret": "***REMOVED***",
+      "secret": "${REALM_LAZADA_CONNECTOR_SECRET}",
       "redirectUris": [
         "http://localhost:3000/api/omni/callbacks/lazada",
         "https://app.bizone.vn/api/omni/callbacks/lazada"

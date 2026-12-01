@@ -9,9 +9,21 @@ services:
       #   docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?set KEYCLOAK_ADMIN_USERNAME}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
-      # Database: local MariaDB 10.11 (container mariadbtest, on default bridge network)
+      # ${…} placeholders of keycloak/realms/*.json (client secrets, dev users), resolved when a realm is
+      # first imported. Required: an unset one would be imported as the literal placeholder text.
+      REALM_BIZONE_API_SECRET: ${KEYCLOAK_CLIENT_SECRET:?set KEYCLOAK_CLIENT_SECRET}
+      REALM_BIZONE_PUBLIC_SECRET: ${BIZONE_PUBLIC_CLIENT_SECRET:?set BIZONE_PUBLIC_CLIENT_SECRET}
+      REALM_PAYHUB_API_SECRET: ${PAYHUB_KEYCLOAK_CLIENT_SECRET:?set PAYHUB_KEYCLOAK_CLIENT_SECRET}
+      REALM_SHOPEE_CONNECTOR_SECRET: ${SHOPEE_KEYCLOAK_CLIENT_SECRET:?set SHOPEE_KEYCLOAK_CLIENT_SECRET}
+      REALM_LAZADA_CONNECTOR_SECRET: ${LAZADA_KEYCLOAK_CLIENT_SECRET:?set LAZADA_KEYCLOAK_CLIENT_SECRET}
+      REALM_BIZONE_ADMIN_PASSWORD: ${DEV_BIZONE_ADMIN_PASSWORD:?set DEV_BIZONE_ADMIN_PASSWORD}
+      REALM_BIZONE_MANAGER_PASSWORD: ${DEV_BIZONE_MANAGER_PASSWORD:?set DEV_BIZONE_MANAGER_PASSWORD}
+      REALM_BIZONE_SELLER_PASSWORD: ${DEV_BIZONE_SELLER_PASSWORD:?set DEV_BIZONE_SELLER_PASSWORD}
+      REALM_PAYHUB_ADMIN_PASSWORD: ${DEV_PAYHUB_ADMIN_PASSWORD:?set DEV_PAYHUB_ADMIN_PASSWORD}
+      REALM_PAYHUB_VIEWER_PASSWORD: ${DEV_PAYHUB_VIEWER_PASSWORD:?set DEV_PAYHUB_VIEWER_PASSWORD}
+      # Database: container mariadbtest by default; KC_DB_HOST=host.docker.internal for a MariaDB on the host
       KC_DB: mariadb
-      KC_DB_URL: jdbc:mariadb://mariadbtest:3306/keycloakdb?characterEncoding=UTF-8&useUnicode=true
+      KC_DB_URL: jdbc:mariadb://${KC_DB_HOST:-mariadbtest}:3306/keycloakdb?characterEncoding=UTF-8&useUnicode=true
       KC_DB_USERNAME: ${DB_USER:-root}
       KC_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       KC_DB_SCHEMA: keycloakdb
@@ -25,6 +37,9 @@ services:
       # Legacy token exchange (v1, deprecated in 26) kept until P1.5 moves to Standard Token
       # Exchange v2, which is on by default. Fine-grained admin permissions v2 is also on by default.
       KC_FEATURES: "token-exchange"
+    # Linux has no host.docker.internal by default (KC_DB_HOST, back-channel logout URLs of the realms)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8080:8080"
     volumes:

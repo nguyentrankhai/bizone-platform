@@ -82,7 +82,7 @@
 | ~~50~~ | ~~`npm audit --omit=dev`: `shadcn` CLI nằm trong dependencies (BizOne còn `exceljs → uuid` moderate)~~ | ~~QA-2~~ | ✅ QA-2 fix |
 | ~~51~~ | ~~`.env.example` thiếu biến code đang dùng (cả 2 app)~~ | ~~QA-2~~ | ✅ QA-2 fix |
 | 52 | API list không thống nhất: product/inventory trả `{ items, meta }` + `pageSize`; order/audit trả `{ items, total, page, limit }`; không tìm đơn theo mã vận đơn | QA-2 | QA-5: chưa đổi (chưa có client ngoài BizOne) — khi mở API cho bên thứ 3 |
-| ~~53~~ | ~~Hardening trước production: compose dùng mật khẩu mặc định (`***REMOVED***`, `123456`), `docker-compose.keycloak.yml` ghi cứng `KC_DB_PASSWORD`, realm JSON chứa mật khẩu user dev~~ | ~~QA-2~~ | ✅ P6.6 (compose 3 file lấy mật khẩu từ env, không mặc định — `--env-file`; phần realm JSON chuyển #150) |
+| ~~53~~ | ~~Hardening trước production: compose dùng mật khẩu mặc định, `docker-compose.keycloak.yml` ghi cứng `KC_DB_PASSWORD`, realm JSON chứa mật khẩu user dev~~ | ~~QA-2~~ | ✅ P6.6 (compose 3 file lấy mật khẩu từ env, không mặc định — `--env-file`; phần realm JSON chuyển #150) |
 | ~~54~~ | ~~Layout BizOne (`Sidebar`) chưa responsive: ở 375 px sidebar mở sẵn che nội dung (giống #27 bên Payment Hub; P4.2: `main` chỉ còn 151 px); sidebar còn link tới trang chưa có (`/staff` ✅ P4.1, `/reports` ✅ P4.2, `/suppliers` ✅ P4.3, `/omni`, `/marketing` ✅ P4.4, `/accounting`, `/settings` → 404 khi prefetch)~~ | ~~QA-2 fix (kiểm UI)~~ | ✅ P6.4 (sidebar thành drawer < 768 px, nút menu ở thanh trên; mọi link sidebar đã có trang) |
 | 55 | API tra cứu GD merchant (`GET /api/v1/transactions/{id}`, `/merchant/{merchant_txn_id}`) trả object Prisma camelCase (`txnCode`, `merchantTxnId`) trong khi `POST` và OpenAPI dùng snake_case (`txn_code`…) — đổi sẽ ảnh hưởng hợp đồng API | QA-2 fix | Trước khi có merchant tích hợp thật — QA-4: GĐ 5 chưa đổi; BizOne (merchant duy nhất) chỉ dùng `POST` + webhook |
 | 56 | Lần tải lại thứ 2 **cùng URL trong cùng tab** của một số trang client (`/audit-log`, `/staff`, `/staff/shifts`, `/staff/commissions`, `/warehouse`) kẹt ở fallback Suspense "Đang tải..." (component bên trong không render, không gọi API) — P4.0 (2026-11-09) xác nhận xảy ra **cả với `next start`** và cả bản HEAD trước P4.0 (tab mới / điều hướng từ sidebar thì bình thường); có từ trước P4.1 | P4.1 (kiểm UI) | Theo dõi khi nâng Next / task auth UI (#7) |
@@ -407,6 +407,7 @@
 | 2026-11-10 | **QA-3** — Rà soát cuối Giai đoạn 4 (tiêu chí P4.0–P4.8, chất lượng, bảo mật / cô lập chi nhánh) — phát hiện #93–#99, sửa #93–#97, #99 — xem [chi tiết](#qa-3--rà-soát-cuối-giai-đoạn-4-2026-11-10) | `88e21c9` (rà soát), `69b4d85` (sửa) |
 | 2026-11-14 | **QA-4** — Rà soát cuối Giai đoạn 4 + 5 (tiêu chí P5.1–P5.6, hồi quy POS → MoMo qua Payment Hub, Docker compose) — phát hiện #123–#128, sửa cả 6 — xem [chi tiết](#qa-4--rà-soát-cuối-giai-đoạn-4--5-2026-11-14) | `c8f3f46` (rà soát), `c94fff7` (sửa) |
 | 2026-11-20 | **QA-5** — Rà soát cuối Giai đoạn 6 (tiêu chí P6.1–P6.7, chất lượng 3 app, rà code GĐ 6) — phát hiện #152–#165, sửa cả 14 — xem [chi tiết](#qa-5--rà-soát-cuối-giai-đoạn-6-2026-11-20) và [QA-5 fix](#qa-5-fix--sửa-lỗi-rà-soát-gđ-6-2026-11-20) | `02a1a5b` (rà soát), `095aa72` (sửa) |
+| 2026-12-01 | **SEC-1** — Xử lý cảnh báo GitGuardian (mật khẩu trong `keycloak/realms/*.json`, `documents/technical/env.txt`): gỡ secret khỏi repo, xoay Keycloak dev, quét secret trong CI, viết lại lịch sử git — xem [chi tiết](#sec-1--secret-lộ-trên-github-2026-12-01) | `SEC1HASH` |
 
 ---
 
@@ -614,7 +615,7 @@ Ngoài plan, theo yêu cầu người dùng.
 - **Vấn đề / lưu ý:**
   - ⚠️ **Keycloak SSL**: sau khi đổi DB URL từ `host.docker.internal` sang hostname `mariadbtest`, Keycloak kết nối DB thành công nhưng trả `{"error":"invalid_request","error_description":"HTTPS required"}` cho tất cả token endpoint. Nguyên nhân: cột `SSL_REQUIRED` trong bảng `REALM` của `keycloakdb` có giá trị `EXTERNAL`. Cần sửa thủ công:
     ```bash
-    docker exec mariadbtest mariadb -u root -p***REMOVED*** keycloakdb \
+    docker exec mariadbtest mariadb -u root -p"$DB_PASSWORD" keycloakdb \
       -e "UPDATE REALM SET SSL_REQUIRED='NONE' WHERE NAME IN ('master','bizone','payment-hub','partners');"
     docker restart bizone-keycloak
     ```
@@ -3252,3 +3253,24 @@ Ngoài plan, theo yêu cầu người dùng.
 - **Khác biệt so với plan:** 4 chữ số (`0000_`) thay vì 2; bước đổi tên là SQL `prisma/rename-migrations.sql` chạy bằng `prisma db execute` (cùng kết nối / cấu hình với `migrate deploy`, không cần driver) thay vì script. Không xoá dòng nào. Tên lạ không thuộc mẫu `số_tên` để nguyên — `prisma migrate status` báo.
 - **Còn lại để đóng P8.1:** sửa `onUpdate` trong `schema.prisma` của Payment Hub (hoặc migration) cho diff rỗng rồi thêm vào CI; CI xanh; chạy trên bản khôi phục DB dev.
 - **Dọn dẹp:** xoá container `migfix-db`, stack compose `migfix` (kèm volume, image); image `bizone-payhub-migrate` đã build lại còn trên máy.
+
+### SEC-1 — Secret lộ trên GitHub (2026-12-01)
+
+- **Hoàn thành:** 2026-12-01 · **Commit:** `SEC1HASH` · **Vị trí:** `keycloak/realms/`, `docker-compose.keycloak.yml`, `.gitleaks.toml`, `.github/workflows/ci.yml`, tài liệu
+- **Bối cảnh:** GitGuardian báo mật khẩu user dev trong `bizone-realm.json`; repo đang public. Rà thêm: `env.txt` chứa mật khẩu admin Keycloak, 5 client secret, mật khẩu DB / Redis / MinIO dev.
+- **Đã làm:**
+  - Realm JSON dùng placeholder `${REALM_*}`; compose bắt buộc có biến (`:?`). `env.txt` bỏ khỏi git, giữ ở máy (gitignored). Giá trị trong tài liệu, script, fallback Redis trong code thay bằng tên biến / bỏ mật khẩu.
+  - Xoay trên Keycloak local: admin, 5 user dev, 5 client secret (đặt mật khẩu ngẫu nhiên, không xoá user dev); cập nhật `.env.development`, `.env.local`, `env.txt`. `bizone-public` hạ session idle 30 ngày → 8 giờ (Keycloak từ chối cập nhật khi vượt mức realm).
+  - CI job `secrets` (gitleaks 8.30.1, quét toàn bộ lịch sử). Rule mặc định **không** bắt được lỗi này nên thêm `keycloak-realm-credential`, `env-file`, `private-key-file`.
+  - Viết lại lịch sử git (`git filter-repo`): xoá `env.txt`, thay giá trị cũ. Mọi mã commit từ `5eefade` (mã cũ) đã đổi; mã trong tài liệu này đã cập nhật theo.
+- **Kiểm thử:**
+
+  | Tiêu chí | Kết quả |
+  |----------|---------|
+  | Giá trị mới dùng được, giá trị cũ bị từ chối | ✅ admin, 5 user (đăng nhập PKCE), 5 client (introspect 200 / 401) |
+  | Env local không còn giá trị Keycloak cũ | ✅ `.env.development`, 2 `.env.local`, `env.txt` |
+  | gitleaks bắt được lỗi trên lịch sử cũ | ✅ 18 phát hiện (realm JSON, `env.txt`) |
+  | Import realm với placeholder (Keycloak 26.8.1, DB trống) | ✅ đã thử ở phiên rà soát open source cùng ngày |
+  | format / lint / typecheck / test | ✅ BizOne 276, Payment Hub 265 |
+
+- **Vấn đề / lưu ý:** mật khẩu DB / Redis / MinIO dev **chưa xoay** (`mariadbtest` dùng chung dự án khác). Viết lại lịch sử không thu hồi bản đã clone và cache commit của GitHub. Người có bản clone cũ phải clone lại, không merge / push nhánh cũ. Container app đã tạo trước đó cần `up -d` lại để nhận secret mới. #150 (realm production không có user dev) vẫn thuộc P8.6.

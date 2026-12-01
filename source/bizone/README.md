@@ -5,7 +5,7 @@ NextJS 16 (App Router) + TypeScript + Tailwind v4 + shadcn/ui. Scaffolded per `P
 ## Setup
 
 ```bash
-cp .env.example .env.local   # fill values from ../../documents/technical/env.txt
+cp .env.example .env.local   # fill in your own values
 npm install
 npm run dev                  # http://localhost:3000 (use `npx next dev -p 3010` if 3000 is taken)
 ```
@@ -41,7 +41,7 @@ Inside the compose network the app reaches the DB at `db:3306` and Redis at `cac
 npm run db:push      # sync schema to DATABASE_URL (or: npm run db:migrate to apply prisma/migrations — also on an empty DB; always use it rather than `npx prisma migrate deploy`)
 npm run db:seed      # reference data (roles, permissions, categories, config…); safe to re-run
 npm run db:studio    # browse data
-DATABASE_URL="mysql://root:***REMOVED***@localhost:3307/bizonedb" npx prisma db push   # target another DB
+DATABASE_URL="mysql://root:PASSWORD@localhost:3307/bizonedb" npx prisma db push   # target another DB
 ```
 
 In code, use `getPrisma()` from `lib/prisma.ts`. The client is generated into `generated/prisma` (gitignored) by `build`, `typecheck` and `db:generate`.

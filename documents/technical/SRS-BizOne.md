@@ -56,7 +56,7 @@ Hệ thống BizOne bao gồm 12 module chính:
 | BRD-BizOne.md | Business Requirements Document |
 | URD-BizOne.md | User Requirements Document |
 | bizone.txt | Danh sách tính năng tổng quan |
-| env.txt | Biến môi trường và cấu hình hệ thống |
+| `.env.example` | Biến môi trường và cấu hình hệ thống (giá trị thật không nằm trong repo) |
 
 ---
 
@@ -162,19 +162,19 @@ address: localhost
 port: 3306
 schema: bizonedb
 username: root
-password: ***REMOVED***
+password: <DB_PASSWORD>
 collate: utf8_general_ci
 
 # redis
 address: localhost
 port: 6379
-password: ***REMOVED***
+password: <REDIS_PASSWORD>
 
 # minio
 address: localhost
 port: 9000 / 9001
 username: admin
-password: ***REMOVED***
+password: <MINIO_SECRET_KEY>
 bucket: bizone
 ```
 

@@ -196,7 +196,7 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "authorizationServicesEnabled": false,
-      "secret": "***REMOVED***",
+      "secret": "${REALM_BIZONE_API_SECRET}",
       "redirectUris": [],
       "webOrigins": [],
       "attributes": {
@@ -232,13 +232,13 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "consentRequired": true,
-      "secret": "***REMOVED***",
+      "secret": "${REALM_BIZONE_PUBLIC_SECRET}",
       "redirectUris": ["http://localhost:*/*", "https://*.example.com/*"],
       "webOrigins": ["+"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "access.token.lifespan": "3600",
-        "client.session.idle.timeout": "2592000"
+        "client.session.idle.timeout": "28800"
       },
       "defaultClientScopes": ["openid", "profile", "email"],
       "optionalClientScopes": [
@@ -347,7 +347,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "***REMOVED***",
+          "value": "${REALM_BIZONE_ADMIN_PASSWORD}",
           "temporary": false
         }
       ],
@@ -367,7 +367,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "***REMOVED***",
+          "value": "${REALM_BIZONE_SELLER_PASSWORD}",
           "temporary": false
         }
       ],
@@ -387,7 +387,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "***REMOVED***",
+          "value": "${REALM_BIZONE_MANAGER_PASSWORD}",
           "temporary": false
         }
       ],

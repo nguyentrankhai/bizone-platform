@@ -111,7 +111,7 @@ async function call(proc, input) {
 const pct = (sorted, p) =>
   sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
 
-const redis = new Redis(process.env.REDIS_URL ?? "redis://:***REMOVED***@localhost:6379");
+const redis = new Redis(process.env.REDIS_URL ?? "redis://localhost:6379");
 async function clearRateLimit() {
   const keys = await redis.keys(`rl:*:${TENANT}:*`);
   if (keys.length) await redis.del(...keys);

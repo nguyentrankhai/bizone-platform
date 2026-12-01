@@ -174,15 +174,24 @@ BizOne hiện không ghi tệp lên MinIO: ảnh sản phẩm là URL do ngườ
 
 ### 4.1 Môi trường thử nghiệm
 
-Tệp `docker-compose.keycloak.yml` ở gốc repo chạy Keycloak chế độ dev (HTTP). Compose này giả định có container MariaDB tên `mariadbtest` trên mạng mặc định; sửa `KC_DB_URL` nếu khác.
+Tệp `docker-compose.keycloak.yml` ở gốc repo chạy Keycloak chế độ dev (HTTP). Mặc định dùng container MariaDB tên `mariadbtest` cùng mạng; MariaDB chạy trên máy thì đặt `KC_DB_HOST=host.docker.internal`.
 
 ```bash
 docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d
 ```
 
-Biến bắt buộc trong tệp env: `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD`, `DB_PASSWORD` (và `DB_USER`, mặc định `root`).
+Biến bắt buộc trong tệp env: `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD`, `DB_PASSWORD` (và `DB_USER`, mặc định `root`), secret các client (`KEYCLOAK_CLIENT_SECRET`, `PAYHUB_KEYCLOAK_CLIENT_SECRET`, `BIZONE_PUBLIC_CLIENT_SECRET`, `SHOPEE_KEYCLOAK_CLIENT_SECRET`, `LAZADA_KEYCLOAK_CLIENT_SECRET`) và mật khẩu user dev (`DEV_*_PASSWORD`). Realm JSON chỉ chứa placeholder `${REALM_…}`, Keycloak thay bằng giá trị trên khi import lần đầu.
 
 Realm (`bizone`, `payment-hub`, `partners`) được import từ `keycloak/realms/` khi **chưa tồn tại**. Sửa JSON sau đó không có tác dụng với realm đã có; phải sửa trong Admin Console.
+
+Token endpoint trả `HTTPS required` ở môi trường dev: realm đặt `sslRequired: external`, và một số máy Docker Desktop chuyển request tới container với IP nguồn ngoài dải nội bộ (đã gặp `172.66.x.x`). Admin Console cũng bị chặn nên đổi bằng `kcadm` trong container — **chỉ ở máy dev**:
+
+```bash
+docker exec -it bizone-keycloak /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user admin --config /tmp/kcadm
+for r in master bizone payment-hub partners; do
+  docker exec bizone-keycloak /opt/keycloak/bin/kcadm.sh update realms/$r -s sslRequired=NONE --config /tmp/kcadm
+done
+```
 
 ### 4.2 Production
 
@@ -190,7 +199,7 @@ Bản compose hiện tại **không dùng cho production** (`start-dev`, HTTP, h
 
 1. **Làm sạch realm trước khi import.** Sao chép `keycloak/realms/*.json`, rồi:
    - Xoá các user dev trong mảng `users` (`admin@bizone.vn`, `demo.*`, `payhub.*`). **Giữ lại** `service-account-bizone-api` cùng `clientRoles` của nó.
-   - Đổi `secret` của mọi client confidential: `bizone-api`, `payhub-api`, `bizone-public`, `shopee-connector`, `lazada-connector`. Ba client cuối không được luồng hiện tại dùng tới (sàn TMĐT kết nối trực tiếp) → đặt `"enabled": false` hoặc bỏ.
+   - Đặt `secret` mới (biến `REALM_*_SECRET`) cho mọi client confidential: `bizone-api`, `payhub-api`, `bizone-public`, `shopee-connector`, `lazada-connector`. Ba client cuối không được luồng hiện tại dùng tới (sàn TMĐT kết nối trực tiếp) → đặt `"enabled": false` hoặc bỏ.
    - `bizone-frontend` / `payhub-admin-console`: chỉ giữ tên miền thật trong `redirectUris`, `webOrigins`; bỏ `localhost`.
    - Đổi `backchannel.logout.url` (đang trỏ `host.docker.internal`) thành `https://app.bizone.vn/api/auth/backchannel-logout` và `https://admin-payment.bizone.vn/api/auth/backchannel-logout`.
    - Khai `smtpServer` cho mỗi realm. Realm `bizone` bật **Quên mật khẩu** nhưng chưa có SMTP nên email sẽ không gửi được.
@@ -637,7 +646,7 @@ Compose chỉ có `app`, `db`, `cache`. Tạo schema từ máy chủ (cổng 330
 
 ## 14. Cài môi trường phát triển
 
-Yêu cầu MariaDB, Redis, Keycloak chạy ở máy (cổng 3306, 6379, 8080). Các thông số dev nằm trong `documents/technical/env.txt`.
+Yêu cầu MariaDB, Redis, Keycloak chạy ở máy (cổng 3306, 6379, 8080). Thông số dev: `.env.example` ở gốc repo và trong từng app — tự đặt giá trị, chép thành `.env.development` / `.env.local`.
 
 | Ứng dụng | Lệnh (mỗi lệnh một cửa sổ) |
 |---|---|

@@ -19,7 +19,7 @@ BizOne is a SaaS platform that helps Vietnamese SMEs manage their sales operatio
 │                                                          │
 │  ┌─────────────────────┐   ┌────────────────────────┐   │
 │  │   BizOne Core API    │   │    Payment Hub API      │   │
-│  │   (NextJS App Router)│   │   (Express / Node.js)   │   │
+│  │   (NextJS App Router)│   │  (NextJS 16 + BullMQ)   │   │
 │  │   Port: 3000        │   │   Port: 4000            │   │
 │  └──────────┬──────────┘   └───────────┬────────────┘   │
 │             │                          │                  │
@@ -73,7 +73,7 @@ BizOne is a SaaS platform that helps Vietnamese SMEs manage their sales operatio
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend / API | NextJS 14+ App Router |
+| Frontend / API | NextJS 16 App Router |
 | Internal API | tRPC (type-safe, no schema drift) |
 | External API | REST / OpenAPI 3.0 |
 | ORM | Prisma |
@@ -106,33 +106,60 @@ All documents: [documents/README.md](documents/README.md) — `technical/` (requ
 | [API-Design-BizOne.md](documents/technical/API-Design-BizOne.md) | BizOne API design guidelines |
 | [API-Design-PaymentHub.md](documents/technical/API-Design-PaymentHub.md) | Payment Hub API design guidelines |
 
-### Getting Started
+### Getting Started (development)
 
-**Prerequisites**: Node.js 24+, MariaDB 10.11, Redis 7+, Docker (Keycloak 26.8.1 runs in Docker)
+**Prerequisites**: Node.js 24+, Docker, OpenSSL. MariaDB 10.11 and Redis 7 run in Docker below; use your own if you have them.
+
+The repository contains no passwords: you choose them. Full guide (production included): [Installation-Guide.md](documents/handover/Installation-Guide.md) (Vietnamese).
+
+**1. Clone and create the environment files**
 
 ```bash
-# Clone repository
-git clone https://github.com/your-org/bizone.git
-cd bizone
-
-# Copy environment config
-cp documents/technical/env.txt .env.local
-# Edit .env.local with your values
-
-# Start infrastructure
-docker compose up -d mariadb redis minio keycloak
-# Keycloak — secrets come from the env file (P6.6, no passwords in compose files)
-docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d
-
-# Install dependencies
-npm install
-
-# Run database migrations
-npx prisma migrate dev
-
-# Start development server
-npm run dev
+git clone https://github.com/nguyentrankhai/bizone-platform.git
+cd bizone-platform
+cp .env.example .env.development
+cp source/bizone/.env.example source/bizone/.env.local
+cp source/payment-hub/.env.example source/payment-hub/.env.local
+cp source/storefront/.env.example source/storefront/.env.local
 ```
+
+Fill in:
+
+| File | Variables |
+|------|-----------|
+| `.env.development` | `DB_USER=root`, `DB_PASSWORD`, `REDIS_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD`, every `*CLIENT_SECRET` (`openssl rand -hex 32`), every `DEV_*_PASSWORD` (8+ characters) |
+| `source/bizone/.env.local` | `DATABASE_URL`, `REDIS_URL`, `KEYCLOAK_CLIENT_SECRET` (same as `.env.development`), `OMNI_TOKEN_KEY` (`openssl rand -base64 32`) |
+| `source/payment-hub/.env.local` | `DATABASE_URL`, `REDIS_URL`, `KEYCLOAK_CLIENT_SECRET` (= `PAYHUB_KEYCLOAK_CLIENT_SECRET`), `PARTNER_ENCRYPTION_KEY` (`openssl rand -base64 32`), `WEBHOOK_ALLOW_PRIVATE_NETWORKS=true` |
+
+**2. Start MariaDB, Redis and Keycloak**
+
+```bash
+set -a; . ./.env.development; set +a
+docker run -d --name bizone-mariadb -p 3306:3306 -e MARIADB_ROOT_PASSWORD="$DB_PASSWORD" mariadb:10.11
+docker run -d --name bizone-redis -p 6379:6379 redis:7 redis-server --requirepass "$REDIS_PASSWORD"
+# once MariaDB is ready
+docker exec bizone-mariadb mariadb -uroot -p"$DB_PASSWORD" -e "CREATE DATABASE bizonedb; CREATE DATABASE paymentdb; CREATE DATABASE keycloakdb"
+docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d
+```
+
+**3. Install, migrate and seed** — in `source/bizone`, then in `source/payment-hub`:
+
+```bash
+npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+**4. Run** (one terminal each)
+
+| App | Folder | Commands |
+|-----|--------|----------|
+| BizOne | `source/bizone` | `npm run dev` · `npm run dev:worker` · `npm run dev:realtime` |
+| Payment Hub | `source/payment-hub` | `npm run dev` · `npm run dev:worker` · `npm run dev:realtime` |
+| Online store | `source/storefront` | `npm ci`, then `npm run dev` |
+
+Sign in at http://localhost:3000 as `admin@bizone.vn` with your `DEV_BIZONE_ADMIN_PASSWORD`, and at http://localhost:4000 as `payhub.admin@bizone.vn` with `DEV_PAYHUB_ADMIN_PASSWORD`.
 
 **Default ports:**
 - BizOne: http://localhost:3000 (POS + notification WebSocket `ws://localhost:3002/ws/pos/{sessionId}`, `/ws/notifications` — `npm run dev:realtime`; BullMQ worker incl. email/SMS/push and scheduled reminders — `npm run dev:worker`). Email (`SMTP_*`), SMS gateway (`SMS_*`) and Web Push (`VAPID_*`) default to log / off when not configured. One database per tenant: set `TENANT_DATABASES` (e.g. `tenant_demo=bizonedb`).
@@ -155,12 +182,12 @@ The project is organized in 6 phases (see [PLAN.md](PLAN.md)):
 
 | Phase | Focus |
 |-------|-------|
-| P1 | Foundation: Auth, multi-tenant, core DB schema |
-| P2 | POS & Products: Core selling functionality |
-| P3 | Inventory & CRM: Warehouse and customer management |
-| P4 | Payment Hub: Centralized payment gateway |
-| P5 | Reporting & Marketing: Analytics and promotions |
-| P6 | Omni Channel: E-commerce platform integrations |
+| P1 | Foundation: Docker, DB schema, auth, API core, UI library |
+| P2 | BizOne core MVP: POS, products, inventory, orders, CRM |
+| P3 | Payment Hub MVP: transactions, VNPay, VietQR, webhooks |
+| P4 | BizOne extensions: staff, reports, suppliers, marketing, accounting |
+| P5 | Payment Hub extensions: MoMo, ZaloPay, refunds, reconciliation, disputes |
+| P6 | Omni channel, PWA, performance, security hardening |
 
 ---
 
@@ -209,7 +236,7 @@ Xem sơ đồ bên trên (phần tiếng Anh).
 
 | Tầng | Công nghệ |
 |------|-----------|
-| Frontend / API | NextJS 14+ App Router |
+| Frontend / API | NextJS 16 App Router |
 | API nội bộ | tRPC (type-safe, không lệch schema) |
 | API công khai | REST / OpenAPI 3.0 |
 | ORM | Prisma |
@@ -245,33 +272,60 @@ Toàn bộ tài liệu: [documents/README.md](documents/README.md) — `technica
 | [SRS-PaymentHub.md](documents/technical/SRS-PaymentHub.md) | Đặc tả yêu cầu phần mềm Payment Hub |
 | [BRD-BizOne.md](documents/technical/BRD-BizOne.md) | Yêu cầu kinh doanh |
 
-### Cài đặt nhanh
+### Cài đặt nhanh (môi trường dev)
 
-**Yêu cầu**: Node.js 24+, MariaDB 10.11, Redis 7+, Docker (Keycloak 26.8.1 chạy trong Docker)
+**Yêu cầu**: Node.js 24+, Docker, OpenSSL. MariaDB 10.11 và Redis 7 chạy bằng Docker như dưới; có sẵn thì dùng bản của bạn.
+
+Repo không chứa mật khẩu nào: bạn tự đặt. Hướng dẫn đầy đủ, gồm production: [Installation-Guide.md](documents/handover/Installation-Guide.md).
+
+**1. Clone và tạo tệp môi trường**
 
 ```bash
-# Clone repository
-git clone https://github.com/your-org/bizone.git
-cd bizone
-
-# Sao chép cấu hình môi trường
-cp documents/technical/env.txt .env.local
-# Chỉnh sửa .env.local theo môi trường của bạn
-
-# Khởi động hạ tầng
-docker compose up -d mariadb redis minio keycloak
-# Keycloak — secret lấy từ env file (P6.6, compose không chứa mật khẩu)
-docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d
-
-# Cài đặt dependencies
-npm install
-
-# Chạy database migrations
-npx prisma migrate dev
-
-# Khởi động development server
-npm run dev
+git clone https://github.com/nguyentrankhai/bizone-platform.git
+cd bizone-platform
+cp .env.example .env.development
+cp source/bizone/.env.example source/bizone/.env.local
+cp source/payment-hub/.env.example source/payment-hub/.env.local
+cp source/storefront/.env.example source/storefront/.env.local
 ```
+
+Điền:
+
+| Tệp | Biến |
+|-----|------|
+| `.env.development` | `DB_USER=root`, `DB_PASSWORD`, `REDIS_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD`, mọi `*CLIENT_SECRET` (`openssl rand -hex 32`), mọi `DEV_*_PASSWORD` (từ 8 ký tự) |
+| `source/bizone/.env.local` | `DATABASE_URL`, `REDIS_URL`, `KEYCLOAK_CLIENT_SECRET` (giống `.env.development`), `OMNI_TOKEN_KEY` (`openssl rand -base64 32`) |
+| `source/payment-hub/.env.local` | `DATABASE_URL`, `REDIS_URL`, `KEYCLOAK_CLIENT_SECRET` (= `PAYHUB_KEYCLOAK_CLIENT_SECRET`), `PARTNER_ENCRYPTION_KEY` (`openssl rand -base64 32`), `WEBHOOK_ALLOW_PRIVATE_NETWORKS=true` |
+
+**2. Chạy MariaDB, Redis, Keycloak**
+
+```bash
+set -a; . ./.env.development; set +a
+docker run -d --name bizone-mariadb -p 3306:3306 -e MARIADB_ROOT_PASSWORD="$DB_PASSWORD" mariadb:10.11
+docker run -d --name bizone-redis -p 6379:6379 redis:7 redis-server --requirepass "$REDIS_PASSWORD"
+# khi MariaDB đã sẵn sàng
+docker exec bizone-mariadb mariadb -uroot -p"$DB_PASSWORD" -e "CREATE DATABASE bizonedb; CREATE DATABASE paymentdb; CREATE DATABASE keycloakdb"
+docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d
+```
+
+**3. Cài đặt, migrate, seed** — trong `source/bizone`, rồi trong `source/payment-hub`:
+
+```bash
+npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+**4. Chạy** (mỗi lệnh một cửa sổ)
+
+| Ứng dụng | Thư mục | Lệnh |
+|----------|---------|------|
+| BizOne | `source/bizone` | `npm run dev` · `npm run dev:worker` · `npm run dev:realtime` |
+| Payment Hub | `source/payment-hub` | `npm run dev` · `npm run dev:worker` · `npm run dev:realtime` |
+| Website bán hàng | `source/storefront` | `npm ci`, rồi `npm run dev` |
+
+Đăng nhập http://localhost:3000 bằng `admin@bizone.vn` với `DEV_BIZONE_ADMIN_PASSWORD`, http://localhost:4000 bằng `payhub.admin@bizone.vn` với `DEV_PAYHUB_ADMIN_PASSWORD`.
 
 **Cổng mặc định:**
 - BizOne: http://localhost:3000 (POS WebSocket `ws://localhost:3002/ws/pos/{sessionId}` — `npm run dev:realtime`; worker BullMQ — `npm run dev:worker`). Mỗi tenant một database: khai báo `TENANT_DATABASES` (vd. `tenant_demo=bizonedb`).
@@ -294,12 +348,12 @@ Dự án được chia thành 6 giai đoạn (xem [PLAN.md](PLAN.md)):
 
 | Giai đoạn | Nội dung |
 |-----------|----------|
-| P1 | Nền tảng: Auth, multi-tenant, DB schema cốt lõi |
-| P2 | POS & Sản phẩm: Chức năng bán hàng cơ bản |
-| P3 | Kho hàng & CRM: Quản lý kho và khách hàng |
-| P4 | Payment Hub: Cổng thanh toán tập trung |
-| P5 | Báo cáo & Marketing: Phân tích và khuyến mãi |
-| P6 | Đa kênh: Tích hợp sàn TMĐT |
+| P1 | Nền tảng: Docker, DB schema, xác thực, API core, thư viện UI |
+| P2 | BizOne MVP: POS, sản phẩm, kho, đơn hàng, CRM |
+| P3 | Payment Hub MVP: giao dịch, VNPay, VietQR, webhook |
+| P4 | BizOne mở rộng: nhân viên, báo cáo, NCC, marketing, kế toán |
+| P5 | Payment Hub mở rộng: MoMo, ZaloPay, hoàn tiền, đối soát, tra soát |
+| P6 | Đa kênh, PWA, hiệu năng, bảo mật |
 
 ---
 
@@ -336,7 +390,7 @@ bizone/
 │       └── docker-compose.yml          # app + worker + realtime + MariaDB + Redis
 ├── documents/
 │   ├── README.md                       # Document index
-│   ├── technical/                      # Requirements, specs, API design, OpenAPI, Keycloak spec, env.txt
+│   ├── technical/                      # Requirements, specs, API design, OpenAPI, Keycloak spec
 │   └── handover/                       # Handover package: install, config, user/admin, operations, security, UAT
 └── graphify-out/
     ├── graph.html                       # Interactive knowledge graph

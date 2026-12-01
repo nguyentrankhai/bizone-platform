@@ -1,0 +1,30 @@
+# Secret scan (CI job "secrets"): gitleaks default rules + what they miss in this repository.
+title = "BizOne"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "keycloak-realm-credential"
+description = "Keycloak realm JSON: literal password / client secret (use a ${REALM_*} placeholder)"
+path = '''keycloak/realms/.*\.json$'''
+regex = '''"(?:secret|value)"\s*:\s*"([^"$][^"]{5,})"'''
+secretGroup = 1
+
+[[rules]]
+id = "env-file"
+description = "Environment file with real values must stay out of git"
+path = '''(?:^|/)(?:env\.txt|\.env(?:\.(?:local|development|production|staging))?(?:\.local)?)$'''
+
+[[rules]]
+id = "private-key-file"
+description = "Private key / keystore file"
+path = '''\.(?:pem|p12|pfx|jks|keystore)$'''
+
+[allowlist]
+description = "Sample values in docs and unit tests"
+paths = [
+  '''(?:^|/)documents/(?:technical/)?API-Design-PaymentHub\.md$''',
+  '''^source/bizone/tests/marketplace\.test\.ts$''',
+  '''^graphify-out/cache/''',
+]

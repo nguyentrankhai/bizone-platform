@@ -17,7 +17,7 @@ Next.js Route Handlers can't hold WebSocket connections, so realtime runs as its
 ## Setup
 
 ```bash
-cp .env.example .env.local   # fill values from ../../documents/technical/env.txt
+cp .env.example .env.local   # fill in your own values
 npm install
 npm run dev                  # app      → http://localhost:4000
 npm run dev:worker           # worker   (separate terminal)

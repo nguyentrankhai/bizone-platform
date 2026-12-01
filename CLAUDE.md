@@ -118,16 +118,16 @@ bizone/                              # repo root (git: nguyentrankhai/bizone-pla
 ├── .env.development                 # credentials dev toàn hệ thống (gitignored)
 ├── .env.example                     # template env toàn hệ thống (commit)
 ├── docker-compose.keycloak.yml      # Keycloak 26.8.1 (port 8080, DB keycloakdb trên MariaDB 10.11), compose project "bizone"; P6.6: secret từ env — `docker compose --env-file .env.development -f docker-compose.keycloak.yml up -d`
-├── keycloak/realms/                 # realm import: bizone / payment-hub / partners
+├── keycloak/realms/                 # realm import: bizone / payment-hub / partners — secret client + mật khẩu user dev là placeholder ${REALM_*}, compose lấy từ .env.development
 ├── keycloak/themes/                  # login theme: bizone/ (kế thừa keycloak.v2, chỉ CSS + messages + footer.ftl, không copy template), payment-hub/ (kế thừa bizone) — hướng dẫn: keycloak/themes/README.md
 ├── database/                        # SQL schema gốc (schema.sql, schema_paymenthub.sql, migrations)
 ├── documents/                       # mục lục: documents/README.md
-│   ├── technical/                   # tài liệu kỹ thuật: BRD, SRS, URD, API design, OpenAPI YAML, OAuth2/Keycloak spec, env.txt
+│   ├── technical/                   # tài liệu kỹ thuật: BRD, SRS, URD, API design, OpenAPI YAML, OAuth2/Keycloak spec
 │   └── handover/                    # hồ sơ bàn giao: Handover-README, cài đặt, cấu hình, sử dụng, quản trị, vận hành, DR runbook, bảo mật, UAT, Known-Issues…
 ├── mockups-bizone/                  # 8 màn hình HTML BizOne
 ├── mockups-paymenthub/              # mockup HTML Payment Hub Admin
 ├── graphify-out/                    # knowledge graph (graph.html, graph.json, GRAPH_REPORT.md)
-├── .github/workflows/ci.yml          # CI: format, lint, typecheck, test, build, build:jobs cho 2 app + storefront (không build:jobs)
+├── .github/workflows/ci.yml          # CI: quét secret toàn lịch sử (gitleaks, .gitleaks.toml); format, lint, typecheck, test, build, build:jobs cho 2 app + storefront (không build:jobs)
 ├── .agents/skills/                  # skills: software-architecture-design, frontend-design
 └── source/                          # MÃ NGUỒN ỨNG DỤNG
     ├── bizone/                      # P1.1 — BizOne Core (NextJS 16)
@@ -440,15 +440,17 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 
 ---
 
-## Cấu hình môi trường (env.txt)
+## Cấu hình môi trường
+
+Giá trị thật nằm trong `.env.development` và `source/*/.env.local` (gitignored); repo chỉ có `.env.example`.
 
 | Service | Host | Port | Credentials |
 |---------|------|------|-------------|
-| MariaDB BizOne | localhost | 3306 | root/***REMOVED*** → bizonedb |
-| MariaDB PayHub | localhost | 3306 | root/***REMOVED*** → paymentdb |
-| Redis | localhost | 6379 | password: ***REMOVED*** |
-| MinIO | localhost | 9000/9001 | admin/***REMOVED*** → bucket: bizone |
-| Keycloak | localhost | 8080 | admin console: xem `documents/technical/env.txt` / `.env.development` |
+| MariaDB BizOne | localhost | 3306 | `DB_USER` / `DB_PASSWORD` → bizonedb |
+| MariaDB PayHub | localhost | 3306 | `DB_USER` / `DB_PASSWORD` → paymentdb |
+| Redis | localhost | 6379 | `REDIS_PASSWORD` |
+| MinIO | localhost | 9000/9001 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` → bucket: bizone |
+| Keycloak | localhost | 8080 | admin console: `KEYCLOAK_ADMIN_*`; user dev: `DEV_*_PASSWORD` trong `.env.development` |
 
 ---
 
@@ -513,7 +515,6 @@ Env (`.env.example`): `BIZONE_API_URL` (Store API), `STORE_KEYS="slug=bzs.…"`,
 | `PLAN.md` | Kế hoạch xây dựng chi tiết 6 giai đoạn với prompts AI agent |
 | `mockups-bizone/` | UI mockups 8 màn hình BizOne (HTML) |
 | `mockups-paymenthub/` | UI mockup Payment Hub Admin (HTML) |
-| `documents/technical/env.txt` | Biến môi trường và cấu hình |
 | `documents/handover/Connector-Plugin-Guide.md` | P7.1 — hướng dẫn bên thứ ba viết / ký / tải connector plugin Payment Hub |
 | `documents/handover/DR-Runbook-PaymentHub.md` | P7.5 — backup / restore, giám sát, cảnh báo, suy giảm có kiểm soát, kế hoạch kiểm thử khôi phục, checklist production |
 
@@ -544,10 +545,10 @@ Chưa có trong graph: bảng / cột của file `.sql` (cần cài `graphifyy[s
 ### Cập nhật graph
 Trong Claude Code: `/graphify . --update` (không cần API key — Claude trích tài liệu). Chạy CLI trong terminal thì cần API key LLM khi có tài liệu / ảnh thay đổi; chỉ mã nguồn thay đổi thì không cần:
 ```bash
-cd /Users/steve/Data/working/bizone
+# ở thư mục gốc repo
 graphify update .    # chỉ cập nhật mã nguồn (AST)
 ```
-Tài liệu nguồn có mật khẩu dev (`documents/technical/env.txt`, `SRS-BizOne.md` §3.3): graph được commit nên không được chép giá trị bí mật vào node.
+Graph được commit nên không được chép giá trị bí mật vào node.
 
 ---
 

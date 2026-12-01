@@ -19,8 +19,8 @@ Cột *Kiểm*: **Chạy** = đã tái hiện · **Code** = xác nhận bằng �
 | H-04 | Cao | Keycloak chưa có bản production; realm có user dev; không SMTP nên "Quên mật khẩu" không gửi được email (#150) | Installation-Guide §4.2 | Code |
 | H-05 | TB | `bizonedb`, `keycloakdb` chưa có lịch backup tự động | Operations-Guide §5.3 | Code |
 | H-06 | TB | Không có health check / Sentry cho worker BizOne | Giám sát bằng systemd và hàng đợi | Code |
-| H-07 | TB | `documents/technical/env.txt` (mật khẩu dev) nằm trong repo | Coi là đã lộ, gỡ khỏi repo | Code |
-| H-08 | Thấp | Mục "Cài đặt nhanh" của `README.md` là bản cũ (npm ở gốc repo, compose `mariadb redis minio`); "Express", "NextJS 14+" không đúng | Dùng Installation-Guide | Code |
+| H-07 | TB | Mật khẩu dev từng nằm trong `documents/technical/env.txt` và realm JSON: đã gỡ và xoay Keycloak dev 01/12/2026, lịch sử git đã viết lại 01/12/2026 nhưng bản clone / cache cũ vẫn có thể còn | Coi là đã lộ, đổi ở mọi nơi đang dùng | Code |
+| ~~H-08~~ | — | ✅ **Đã sửa 01/12/2026**: mục "Cài đặt nhanh" của `README.md` là bản cũ (npm ở gốc repo, compose `mariadb redis minio`); "Express", "NextJS 14+" không đúng | Cài đầy đủ: Installation-Guide | Code |
 | — | TB | Tạo tenant thủ công (#20); mọi tenant chung một merchant Payment Hub (#30) | Installation-Guide §15 | |
 | — | TB | RPO 24 giờ, MariaDB chưa HA, uptime 99,9 % chưa đo (#178, #179) | Hạ tầng | |
 
