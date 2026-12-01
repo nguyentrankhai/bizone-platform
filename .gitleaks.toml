@@ -8,7 +8,7 @@ useDefault = true
 id = "keycloak-realm-credential"
 description = "Keycloak realm JSON: literal password / client secret (use a ${REALM_*} placeholder)"
 path = '''keycloak/realms/.*\.json$'''
-regex = '''"(?:secret|value)"\s*:\s*"([^"$][^"]{5,})"'''
+regex = '''"(?:secret|value)"\s*:\s*"([^"$*][^"]{5,})"'''
 secretGroup = 1
 
 [[rules]]

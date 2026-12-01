@@ -283,90 +283,90 @@
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P1.1 | BizOne Scaffolding | ✅ | `c75c9c5` | Xem [kết quả P1.1](#p11--bizone-scaffolding) |
-| P1.2 | Payment Hub Scaffolding | ✅ | `2f6be74` | Xem [kết quả P1.2](#p12--payment-hub-scaffolding) |
-| P1.3 | BizOne Database Schema | ✅ | `4eab67f` | Xem [kết quả P1.3](#p13--bizone-database-schema) — DB dev local đã reset theo schema (2026-11-03) |
-| P1.4 | Payment Hub Database Schema | ✅ | `c88f056` | Xử lý vấn đề mở #4, #5 |
-| P1.5 | Authentication System | ✅ | `4a5f17f` | JWKS verify qua jose; middleware JWT+tenant; vấn đề #1 (WS auth) xử lý P1.5; vấn đề #2 (Token Exchange) → dùng client_credentials trực tiếp |
-| P1.6 | API Core Infrastructure | ✅ | `221a42d` | tRPC 11.23 + middleware chain (auth/tenant/rbac/rate-limit); idempotency Redis; REST helpers cho Payment Hub |
-| P1.7 | Shared UI Component Library | ✅ | `a7285a9` | Sidebar, TopBar, AppLayout, StatCard, DataTable, Modal, Toast, Input, Select, NumericKeypad; trang demo /ui-kit |
-| P1.8 | Payment Hub Admin Layout | ✅ | `b520eb1` | PHSidebar (dark), PHHeader (breadcrumb), StatusBadge (6 trạng thái), 9 module pages |
+| P1.1 | BizOne Scaffolding | ✅ | `33e4d92` | Xem [kết quả P1.1](#p11--bizone-scaffolding) |
+| P1.2 | Payment Hub Scaffolding | ✅ | `a881c33` | Xem [kết quả P1.2](#p12--payment-hub-scaffolding) |
+| P1.3 | BizOne Database Schema | ✅ | `04a1d92` | Xem [kết quả P1.3](#p13--bizone-database-schema) — DB dev local đã reset theo schema (2026-11-03) |
+| P1.4 | Payment Hub Database Schema | ✅ | `6e40f16` | Xử lý vấn đề mở #4, #5 |
+| P1.5 | Authentication System | ✅ | `d86d41a` | JWKS verify qua jose; middleware JWT+tenant; vấn đề #1 (WS auth) xử lý P1.5; vấn đề #2 (Token Exchange) → dùng client_credentials trực tiếp |
+| P1.6 | API Core Infrastructure | ✅ | `59019cf` | tRPC 11.23 + middleware chain (auth/tenant/rbac/rate-limit); idempotency Redis; REST helpers cho Payment Hub |
+| P1.7 | Shared UI Component Library | ✅ | `108a3bc` | Sidebar, TopBar, AppLayout, StatCard, DataTable, Modal, Toast, Input, Select, NumericKeypad; trang demo /ui-kit |
+| P1.8 | Payment Hub Admin Layout | ✅ | `ee1b27b` | PHSidebar (dark), PHHeader (breadcrumb), StatusBadge (6 trạng thái), 9 module pages |
 
 ## Giai đoạn 2 — BizOne Core MVP (Tuần 4–8)
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P2.1 | Product Module — API | ✅ | `c55a06e` | tRPC CRUD + category tree + Redis search cache + Excel import/export |
-| P2.2 | Product Module — UI | ✅ | `488dbbd` | CategoryTree, ProductTable, ProductForm (tabs), ImportDialog, ProductsClient, pages |
-| P2.3 | Inventory Module — API | ✅ | `a2b729f` | Xem [kết quả P2.3](#p23--inventory-module--api) |
-| P2.4 | Inventory Module — UI | ✅ | `f41f1a0` | Xem [kết quả P2.4](#p24--inventory-module--ui) |
-| P2.5 | POS Module — API & WebSocket | ✅ | `6b88230` | Xem [kết quả P2.5](#p25--pos-module--api--websocket) |
-| P2.6 | POS Module — UI | ✅ | `49147ea` | Xem [kết quả P2.6](#p26--pos-module--ui) |
+| P2.1 | Product Module — API | ✅ | `dc42aec` | tRPC CRUD + category tree + Redis search cache + Excel import/export |
+| P2.2 | Product Module — UI | ✅ | `aafcf96` | CategoryTree, ProductTable, ProductForm (tabs), ImportDialog, ProductsClient, pages |
+| P2.3 | Inventory Module — API | ✅ | `caff981` | Xem [kết quả P2.3](#p23--inventory-module--api) |
+| P2.4 | Inventory Module — UI | ✅ | `777b24d` | Xem [kết quả P2.4](#p24--inventory-module--ui) |
+| P2.5 | POS Module — API & WebSocket | ✅ | `75f658e` | Xem [kết quả P2.5](#p25--pos-module--api--websocket) |
+| P2.6 | POS Module — UI | ✅ | `a14f6e5` | Xem [kết quả P2.6](#p26--pos-module--ui) |
 | P2.7 | Order Module — API & UI | ✅ | 862000e | Xem [kết quả P2.7](#p27--order-module--api--ui) |
 | P2.8 | CRM Module — API & UI | ✅ | 3866a5f | Xem [kết quả P2.8](#p28--crm-module--api--ui) |
-| P2.9 | Dashboard — API & UI | ✅ | `1fa131f` | Xem [kết quả P2.9](#p29--dashboard--api--ui) |
-| P2.10 | Audit Log — API & UI | ✅ | `412f39a` | Xem [kết quả P2.10](#p210--audit-log--api--ui) |
+| P2.9 | Dashboard — API & UI | ✅ | `8ea1dba` | Xem [kết quả P2.9](#p29--dashboard--api--ui) |
+| P2.10 | Audit Log — API & UI | ✅ | `9bb1940` | Xem [kết quả P2.10](#p210--audit-log--api--ui) |
 
 
 ## Giai đoạn 3 — Payment Hub MVP (Tuần 4–8)
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P3.1 | Transaction Engine — Core API | ✅ | `0e47fcd` | Xem [kết quả P3.1](#p31--transaction-engine--core-api) |
-| P3.2 | Transaction UI — Danh sách & Chi tiết | ✅ | `9e5bf92` | Xem [kết quả P3.2](#p32--transaction-ui--danh-sách--chi-tiết) |
-| P3.3 | VNPay Connector | 🟡 | `c83a1e2` | Code + kiểm thử local xong; chờ TMN/HashSecret sandbox thật để nghiệm thu redirect thanh toán & refund. Xem [kết quả P3.3](#p33--vnpay-connector) |
-| P3.4 | VietQR Generator | 🟡 | `9d7da3b` | Code + kiểm thử xong (payload trùng khớp img.vietqr.io); chờ quét thử bằng app ngân hàng. Xem [kết quả P3.4](#p34--vietqr-generator) |
-| P3.5 | Partner Config UI | 🟡 | `619bfd1` | Code + kiểm thử xong; VietQR: thêm → test → kích hoạt OK. VNPay: test chạy thật nhưng bị từ chối vì credential placeholder (#16) → chưa kích hoạt được. Xem [kết quả P3.5](#p35--partner-config-ui) |
-| P3.6 | Webhook Engine | ✅ | `ba87a4a` | Xem [kết quả P3.6](#p36--webhook-engine) |
-| P3.7 | Payment Hub Dashboard | ✅ | `7bfeefa` | Xem [kết quả P3.7](#p37--payment-hub-dashboard) |
-| P3.8 | Route Engine — Partner Selection | ✅ | `6c9c435` | Xem [kết quả P3.8](#p38--route-engine--partner-selection) |
+| P3.1 | Transaction Engine — Core API | ✅ | `f9e4e5b` | Xem [kết quả P3.1](#p31--transaction-engine--core-api) |
+| P3.2 | Transaction UI — Danh sách & Chi tiết | ✅ | `51b5c46` | Xem [kết quả P3.2](#p32--transaction-ui--danh-sách--chi-tiết) |
+| P3.3 | VNPay Connector | 🟡 | `e463e5c` | Code + kiểm thử local xong; chờ TMN/HashSecret sandbox thật để nghiệm thu redirect thanh toán & refund. Xem [kết quả P3.3](#p33--vnpay-connector) |
+| P3.4 | VietQR Generator | 🟡 | `ef636c2` | Code + kiểm thử xong (payload trùng khớp img.vietqr.io); chờ quét thử bằng app ngân hàng. Xem [kết quả P3.4](#p34--vietqr-generator) |
+| P3.5 | Partner Config UI | 🟡 | `8757739` | Code + kiểm thử xong; VietQR: thêm → test → kích hoạt OK. VNPay: test chạy thật nhưng bị từ chối vì credential placeholder (#16) → chưa kích hoạt được. Xem [kết quả P3.5](#p35--partner-config-ui) |
+| P3.6 | Webhook Engine | ✅ | `7a8563d` | Xem [kết quả P3.6](#p36--webhook-engine) |
+| P3.7 | Payment Hub Dashboard | ✅ | `2d58d47` | Xem [kết quả P3.7](#p37--payment-hub-dashboard) |
+| P3.8 | Route Engine — Partner Selection | ✅ | `d9839e4` | Xem [kết quả P3.8](#p38--route-engine--partner-selection) |
 
 ## Giai đoạn 4 — BizOne Mở rộng (Tuần 9–12)
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P4.0 | Bypass xác thực Keycloak cho dev/test | ✅ | `97aae2f` | Xem [kết quả P4.0](#p40--bypass-xác-thực-keycloak-cho-devtest) — gỡ ở P6.7 |
-| P4.1 | Staff Module — API & UI | ✅ | `fdb36cd` | Xem [kết quả P4.1](#p41--staff-module--api--ui) |
-| P4.2 | Reports Module — API & UI | ✅ | `335d41d` | Xem [kết quả P4.2](#p42--reports-module--api--ui) |
-| P4.3 | Supplier Module — API & UI | ✅ | `b784329` | Xem [kết quả P4.3](#p43--supplier-module--api--ui) |
-| P4.4 | Marketing Module — API & UI | ✅ | `524fb15` | Xem [kết quả P4.4](#p44--marketing-module--api--ui) |
-| P4.5 | POS Advanced Features | ✅ | `e0488e5` | Xem [kết quả P4.5](#p45--pos-advanced-features) |
-| P4.6 | Multi-Store Support | ✅ | `b735f80` | Xem [kết quả P4.6](#p46--multi-store-support) |
-| P4.7 | Thông báo — Hệ thống + Email + SMS | ✅ | `99cd07f` | Xem [kết quả P4.7](#p47--thông-báo--hệ-thống--email--sms) |
-| P4.8 | Kế toán & Tài chính — API & UI | ✅ | `af2bbab` | Xem [kết quả P4.8](#p48--kế-toán--tài-chính--api--ui) |
+| P4.0 | Bypass xác thực Keycloak cho dev/test | ✅ | `f1cc8cc` | Xem [kết quả P4.0](#p40--bypass-xác-thực-keycloak-cho-devtest) — gỡ ở P6.7 |
+| P4.1 | Staff Module — API & UI | ✅ | `5b16dcd` | Xem [kết quả P4.1](#p41--staff-module--api--ui) |
+| P4.2 | Reports Module — API & UI | ✅ | `03fc08f` | Xem [kết quả P4.2](#p42--reports-module--api--ui) |
+| P4.3 | Supplier Module — API & UI | ✅ | `4a7ee15` | Xem [kết quả P4.3](#p43--supplier-module--api--ui) |
+| P4.4 | Marketing Module — API & UI | ✅ | `b8ef12d` | Xem [kết quả P4.4](#p44--marketing-module--api--ui) |
+| P4.5 | POS Advanced Features | ✅ | `17d6ac4` | Xem [kết quả P4.5](#p45--pos-advanced-features) |
+| P4.6 | Multi-Store Support | ✅ | `3ad45b2` | Xem [kết quả P4.6](#p46--multi-store-support) |
+| P4.7 | Thông báo — Hệ thống + Email + SMS | ✅ | `abdd730` | Xem [kết quả P4.7](#p47--thông-báo--hệ-thống--email--sms) |
+| P4.8 | Kế toán & Tài chính — API & UI | ✅ | `3e5d356` | Xem [kết quả P4.8](#p48--kế-toán--tài-chính--api--ui) |
 
 ## Giai đoạn 5 — Payment Hub Mở rộng (Tuần 9–12)
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P5.1 | MoMo Connector | 🟡 | `07ce9dd` | Code + kiểm thử với mock MoMo cục bộ xong (e2e 43/43); chờ credential / truy cập MoMo sandbox thật (#100). Xem [kết quả P5.1](#p51--momo-connector) |
-| P5.2 | ZaloPay Connector | 🟡 | `741106a` | Code + kiểm thử với mock ZaloPay cục bộ xong (e2e 54/54); chờ credential ZaloPay sandbox (#104). Xem [kết quả P5.2](#p52--zalopay-connector) |
-| P5.3 | Refund Module — API & UI | ✅ | `3fd8665` | Hoàn tiền kiểm bằng mock VNPay / MoMo / ZaloPay (e2e 57/58 — 1 kỳ vọng sai trong script); hoàn tiền thật trên sandbox chờ credential (#16, #100, #104). Xem [kết quả P5.3](#p53--refund-module--api--ui) |
-| P5.4 | Reconciliation Module — API & UI | ✅ | `0215457` | Kiểm bằng mock tra cứu VNPay / MoMo / ZaloPay + file sao kê mẫu (e2e 41/41, 10 000 GD: API 4 s, file 1,7 s); file đối soát thật của đối tác chờ credential (#113). Xem [kết quả P5.4](#p54--reconciliation-module--api--ui) |
-| P5.5 | Payment Hub Reports | ✅ | `4464c47` | 3 báo cáo + xuất Excel/PDF/CSV; e2e 48/48 trên 20 479 GD test (số liệu khớp tính độc lập). Xem [kết quả P5.5](#p55--payment-hub-reports) |
-| P5.6 | Dispute Module — API & UI | ✅ | `7bb1868` | Tạo / đính kèm (MinIO) / gửi đối tác qua email / cập nhật kết quả / thông báo (email + webhook + realtime); e2e 65/65 + phân quyền + UI. Chưa đối tác nào có API tra soát → email / thủ công (#120). Xem [kết quả P5.6](#p56--dispute-module--api--ui) |
+| P5.1 | MoMo Connector | 🟡 | `210bbbd` | Code + kiểm thử với mock MoMo cục bộ xong (e2e 43/43); chờ credential / truy cập MoMo sandbox thật (#100). Xem [kết quả P5.1](#p51--momo-connector) |
+| P5.2 | ZaloPay Connector | 🟡 | `deabd16` | Code + kiểm thử với mock ZaloPay cục bộ xong (e2e 54/54); chờ credential ZaloPay sandbox (#104). Xem [kết quả P5.2](#p52--zalopay-connector) |
+| P5.3 | Refund Module — API & UI | ✅ | `e0424b2` | Hoàn tiền kiểm bằng mock VNPay / MoMo / ZaloPay (e2e 57/58 — 1 kỳ vọng sai trong script); hoàn tiền thật trên sandbox chờ credential (#16, #100, #104). Xem [kết quả P5.3](#p53--refund-module--api--ui) |
+| P5.4 | Reconciliation Module — API & UI | ✅ | `226cead` | Kiểm bằng mock tra cứu VNPay / MoMo / ZaloPay + file sao kê mẫu (e2e 41/41, 10 000 GD: API 4 s, file 1,7 s); file đối soát thật của đối tác chờ credential (#113). Xem [kết quả P5.4](#p54--reconciliation-module--api--ui) |
+| P5.5 | Payment Hub Reports | ✅ | `d9930ff` | 3 báo cáo + xuất Excel/PDF/CSV; e2e 48/48 trên 20 479 GD test (số liệu khớp tính độc lập). Xem [kết quả P5.5](#p55--payment-hub-reports) |
+| P5.6 | Dispute Module — API & UI | ✅ | `fd5f9e3` | Tạo / đính kèm (MinIO) / gửi đối tác qua email / cập nhật kết quả / thông báo (email + webhook + realtime); e2e 65/65 + phân quyền + UI. Chưa đối tác nào có API tra soát → email / thủ công (#120). Xem [kết quả P5.6](#p56--dispute-module--api--ui) |
 
 ## Giai đoạn 6 — BizOne Nâng cao (Tuần 13–16)
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P6.1 | Omni Channel — Website | ✅ | `de63028` | Xem [kết quả P6.1](#p61--omni-channel--website) — app `source/storefront` (:3100) |
-| P6.2 | Omni Channel — Shopee/Lazada Connector | 🟡 | `43b7806` | Code + kiểm thử với máy chủ giả Shopee / Lazada theo đặc tả xong (e2e 87/89, 2 ca sai do kịch bản); chờ app Shopee / Lazada thật để nghiệm thu (#135). Xem [kết quả P6.2](#p62--omni-channel--shopeelazada-connector) |
-| P6.3 | Omni Channel — TikTok Shop + Facebook/Instagram | 🟡 | `b9624f1` | Code + kiểm thử với máy chủ giả TikTok Shop / Graph API theo đặc tả xong (e2e 55/55 + đặt hàng thật qua storefront); Zalo OA Mini App chưa làm (chờ tài khoản, #85); chờ app TikTok / Meta thật để nghiệm thu (#139). Xem [kết quả P6.3](#p63--omni-channel--tiktok-shop--facebookinstagram) |
-| P6.4 | PWA Mobile App | ✅ | `9e8a0c4` | Xem [kết quả P6.4](#p64--pwa-mobile-app) — app `/mobile`, `public/sw.js`, `app/manifest.ts`; Lighthouse PWA thay bằng kiểm installability của Chrome (#141) |
-| P6.5 | Performance Optimization | ✅ | `79f42ca` | Xem [kết quả P6.5](#p65--performance-optimization) — 23/23 API P95 < 200 ms trên 200k HĐ, JS mỗi trang ≤ 197 KB gzip; Lighthouse chưa đo được (#143) |
-| P6.6 | Security Hardening | ✅ | `b4f6fbc` | Xem [kết quả P6.6](#p66--security-hardening) — pentest 61/61 (SQLi, XSS, CSRF, rate limit, upload, header); CSP BizOne / Payment Hub giữ `unsafe-inline` script (PPR — #145) |
-| P6.7 | Đăng nhập Keycloak trên trình duyệt (BizOne + Payment Hub Admin) | ✅ | `ce8babd` | Làm trước P6.6 (PLAN: P6.7 phải xong trước khi nghiệm thu P6.6). Xem [kết quả P6.7](#p67--đăng-nhập-keycloak-trên-trình-duyệt-bizone--payment-hub-admin) — gỡ `AUTH_DEV_BYPASS` |
+| P6.1 | Omni Channel — Website | ✅ | `bd76c4a` | Xem [kết quả P6.1](#p61--omni-channel--website) — app `source/storefront` (:3100) |
+| P6.2 | Omni Channel — Shopee/Lazada Connector | 🟡 | `c800d50` | Code + kiểm thử với máy chủ giả Shopee / Lazada theo đặc tả xong (e2e 87/89, 2 ca sai do kịch bản); chờ app Shopee / Lazada thật để nghiệm thu (#135). Xem [kết quả P6.2](#p62--omni-channel--shopeelazada-connector) |
+| P6.3 | Omni Channel — TikTok Shop + Facebook/Instagram | 🟡 | `5603637` | Code + kiểm thử với máy chủ giả TikTok Shop / Graph API theo đặc tả xong (e2e 55/55 + đặt hàng thật qua storefront); Zalo OA Mini App chưa làm (chờ tài khoản, #85); chờ app TikTok / Meta thật để nghiệm thu (#139). Xem [kết quả P6.3](#p63--omni-channel--tiktok-shop--facebookinstagram) |
+| P6.4 | PWA Mobile App | ✅ | `5edb8be` | Xem [kết quả P6.4](#p64--pwa-mobile-app) — app `/mobile`, `public/sw.js`, `app/manifest.ts`; Lighthouse PWA thay bằng kiểm installability của Chrome (#141) |
+| P6.5 | Performance Optimization | ✅ | `653bf9b` | Xem [kết quả P6.5](#p65--performance-optimization) — 23/23 API P95 < 200 ms trên 200k HĐ, JS mỗi trang ≤ 197 KB gzip; Lighthouse chưa đo được (#143) |
+| P6.6 | Security Hardening | ✅ | `f128dc6` | Xem [kết quả P6.6](#p66--security-hardening) — pentest 61/61 (SQLi, XSS, CSRF, rate limit, upload, header); CSP BizOne / Payment Hub giữ `unsafe-inline` script (PPR — #145) |
+| P6.7 | Đăng nhập Keycloak trên trình duyệt (BizOne + Payment Hub Admin) | ✅ | `586a67d` | Làm trước P6.6 (PLAN: P6.7 phải xong trước khi nghiệm thu P6.6). Xem [kết quả P6.7](#p67--đăng-nhập-keycloak-trên-trình-duyệt-bizone--payment-hub-admin) — gỡ `AUTH_DEV_BYPASS` |
 
 ## Giai đoạn 7 — Payment Hub Nâng cao (Tuần 13–16)
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P7.1 | Connector Plugin Architecture | ✅ | `cfd3959` | Xem [kết quả P7.1](#p71--connector-plugin-architecture) — gói ký Ed25519 (`CONNECTOR_TRUSTED_KEYS`), sandbox tiến trình riêng, `/connectors`, hướng dẫn `documents/handover/Connector-Plugin-Guide.md` |
-| P7.2 | Audit Log — Payment Hub | ✅ | `d8b3f68` | Xem [kết quả P7.2](#p72--audit-log--payment-hub) — `audit_logs` + `transaction_logs` append-only (trigger DB), `/audit-log` |
-| P7.3 | Notification System | ✅ | `350b43f` | Xem [kết quả P7.3](#p73--notification-system) — `/notifications`, chuông realtime, email qua hàng đợi `payhub-notification` |
-| P7.4 | Scale & Performance | ✅ | `a7525a7` | Xem [kết quả P7.4](#p74--scale--performance) — 500 đồng thời P95 < 1 s (2 instance), 10 000 webhook / 2 worker, đối soát 10 000 GD 107 s; `transactions` không partition được (unique + FK) → archive partition theo tháng |
-| P7.5 | Disaster Recovery & Monitoring | ✅ | `1a3cf6f` | Xem [kết quả P7.5](#p75--disaster-recovery--monitoring) — `/api/v1/health`, backup + restore test (`scripts/backup*.sh`, service `backup`), uptime monitor (`dist/monitor.mjs`), Sentry, runbook `documents/handover/DR-Runbook-PaymentHub.md` |
+| P7.1 | Connector Plugin Architecture | ✅ | `a4062f4` | Xem [kết quả P7.1](#p71--connector-plugin-architecture) — gói ký Ed25519 (`CONNECTOR_TRUSTED_KEYS`), sandbox tiến trình riêng, `/connectors`, hướng dẫn `documents/handover/Connector-Plugin-Guide.md` |
+| P7.2 | Audit Log — Payment Hub | ✅ | `44f375a` | Xem [kết quả P7.2](#p72--audit-log--payment-hub) — `audit_logs` + `transaction_logs` append-only (trigger DB), `/audit-log` |
+| P7.3 | Notification System | ✅ | `edb1808` | Xem [kết quả P7.3](#p73--notification-system) — `/notifications`, chuông realtime, email qua hàng đợi `payhub-notification` |
+| P7.4 | Scale & Performance | ✅ | `4303856` | Xem [kết quả P7.4](#p74--scale--performance) — 500 đồng thời P95 < 1 s (2 instance), 10 000 webhook / 2 worker, đối soát 10 000 GD 107 s; `transactions` không partition được (unique + FK) → archive partition theo tháng |
+| P7.5 | Disaster Recovery & Monitoring | ✅ | `db542d9` | Xem [kết quả P7.5](#p75--disaster-recovery--monitoring) — `/api/v1/health`, backup + restore test (`scripts/backup*.sh`, service `backup`), uptime monitor (`dist/monitor.mjs`), Sentry, runbook `documents/handover/DR-Runbook-PaymentHub.md` |
 
 ---
 
@@ -376,7 +376,7 @@
 
 | ID | Task | Trạng thái | Commit | Ghi chú |
 |----|------|------------|--------|---------|
-| P8.1 | Migration trên DB trống | 🟡 | `25ac409` | #203 — code + kiểm trên DB tạm xong; còn: CI xanh sau khi push, `migrate diff` Payment Hub (`ON UPDATE CASCADE` của khoá ngoại), thử trên bản khôi phục DB dev |
+| P8.1 | Migration trên DB trống | 🟡 | `1dde734` | #203 — code + kiểm trên DB tạm xong; còn: CI xanh sau khi push, `migrate diff` Payment Hub (`ON UPDATE CASCADE` của khoá ngoại), thử trên bản khôi phục DB dev |
 | P8.2 | Image theo môi trường — URL build-time | ⬜ | — | #37, #204 — không phụ thuộc |
 | P8.3 | BizOne Docker đủ process | ⬜ | — | #12, #206 — cần P8.1, P8.2 |
 | P8.4 | BizOne POS WebSocket nhiều instance | ⬜ | — | #13 — cần P8.3 |
@@ -398,16 +398,16 @@
 
 | Ngày | Công việc | Commit |
 |------|-----------|--------|
-| 2026-11-02 | Đặc tả OpenAPI 3.0 (BizOne, Payment Hub), OAuth2/Keycloak spec, README song ngữ | `df7a323` |
-| 2026-11-02 | Dựng Keycloak 23 (Docker, port 8080) với 3 realm: `bizone`, `payment-hub`, `partners` _(đã nâng lên 26.8.1 ngày 2026-11-03)_ | `5eefade` |
-| 2026-11-02 | `.gitignore`, `.env.example`; credentials dev trong `.env.development` (gitignored) | `a7ce8cf` |
-| 2026-11-03 | Nâng MariaDB local 10.3 → **10.11** và Keycloak 23.0.7 → **26.8.1** — xem [chi tiết](#nâng-cấp-mariadb-1011--keycloak-26-2026-11-03) | `35ed560` |
-| 2026-11-04 | **QA-1** — Rà soát chất lượng & sửa toàn bộ lỗi phát hiện (bảo mật Payment Hub, cô lập tenant BizOne, test + CI) — xem [chi tiết](#qa-1--rà-soát-chất-lượng--sửa-lỗi-2026-11-04) | `f5c0236`, `06998b9`, `a117bf9` |
-| 2026-11-07 | **QA-2** — Rà soát cuối Giai đoạn 2 + 3 và sửa lỗi phát hiện (#39–#47, #49–#51) — xem [chi tiết](#qa-2--rà-soát-cuối-giai-đoạn-2--3-2026-11-07) | `3a1e7cd` (rà soát), `6931cb8` (BizOne), `bb59ff9` (Payment Hub) |
-| 2026-11-10 | **QA-3** — Rà soát cuối Giai đoạn 4 (tiêu chí P4.0–P4.8, chất lượng, bảo mật / cô lập chi nhánh) — phát hiện #93–#99, sửa #93–#97, #99 — xem [chi tiết](#qa-3--rà-soát-cuối-giai-đoạn-4-2026-11-10) | `88e21c9` (rà soát), `69b4d85` (sửa) |
-| 2026-11-14 | **QA-4** — Rà soát cuối Giai đoạn 4 + 5 (tiêu chí P5.1–P5.6, hồi quy POS → MoMo qua Payment Hub, Docker compose) — phát hiện #123–#128, sửa cả 6 — xem [chi tiết](#qa-4--rà-soát-cuối-giai-đoạn-4--5-2026-11-14) | `c8f3f46` (rà soát), `c94fff7` (sửa) |
-| 2026-11-20 | **QA-5** — Rà soát cuối Giai đoạn 6 (tiêu chí P6.1–P6.7, chất lượng 3 app, rà code GĐ 6) — phát hiện #152–#165, sửa cả 14 — xem [chi tiết](#qa-5--rà-soát-cuối-giai-đoạn-6-2026-11-20) và [QA-5 fix](#qa-5-fix--sửa-lỗi-rà-soát-gđ-6-2026-11-20) | `02a1a5b` (rà soát), `095aa72` (sửa) |
-| 2026-12-01 | **SEC-1** — Xử lý cảnh báo GitGuardian (mật khẩu trong `keycloak/realms/*.json`, `documents/technical/env.txt`): gỡ secret khỏi repo, xoay Keycloak dev, quét secret trong CI, viết lại lịch sử git — xem [chi tiết](#sec-1--secret-lộ-trên-github-2026-12-01) | `SEC1HASH` |
+| 2026-11-02 | Đặc tả OpenAPI 3.0 (BizOne, Payment Hub), OAuth2/Keycloak spec, README song ngữ | `d5c8a9f` |
+| 2026-11-02 | Dựng Keycloak 23 (Docker, port 8080) với 3 realm: `bizone`, `payment-hub`, `partners` _(đã nâng lên 26.8.1 ngày 2026-11-03)_ | `91cb517` |
+| 2026-11-02 | `.gitignore`, `.env.example`; credentials dev trong `.env.development` (gitignored) | `ebc9c7d` |
+| 2026-11-03 | Nâng MariaDB local 10.3 → **10.11** và Keycloak 23.0.7 → **26.8.1** — xem [chi tiết](#nâng-cấp-mariadb-1011--keycloak-26-2026-11-03) | `234b633` |
+| 2026-11-04 | **QA-1** — Rà soát chất lượng & sửa toàn bộ lỗi phát hiện (bảo mật Payment Hub, cô lập tenant BizOne, test + CI) — xem [chi tiết](#qa-1--rà-soát-chất-lượng--sửa-lỗi-2026-11-04) | `3a99ef3`, `5ef12d8`, `e870582` |
+| 2026-11-07 | **QA-2** — Rà soát cuối Giai đoạn 2 + 3 và sửa lỗi phát hiện (#39–#47, #49–#51) — xem [chi tiết](#qa-2--rà-soát-cuối-giai-đoạn-2--3-2026-11-07) | `53e1cf7` (rà soát), `76bc340` (BizOne), `5c4e903` (Payment Hub) |
+| 2026-11-10 | **QA-3** — Rà soát cuối Giai đoạn 4 (tiêu chí P4.0–P4.8, chất lượng, bảo mật / cô lập chi nhánh) — phát hiện #93–#99, sửa #93–#97, #99 — xem [chi tiết](#qa-3--rà-soát-cuối-giai-đoạn-4-2026-11-10) | `555694c` (rà soát), `0258104` (sửa) |
+| 2026-11-14 | **QA-4** — Rà soát cuối Giai đoạn 4 + 5 (tiêu chí P5.1–P5.6, hồi quy POS → MoMo qua Payment Hub, Docker compose) — phát hiện #123–#128, sửa cả 6 — xem [chi tiết](#qa-4--rà-soát-cuối-giai-đoạn-4--5-2026-11-14) | `40cd2a4` (rà soát), `70ad7a3` (sửa) |
+| 2026-11-20 | **QA-5** — Rà soát cuối Giai đoạn 6 (tiêu chí P6.1–P6.7, chất lượng 3 app, rà code GĐ 6) — phát hiện #152–#165, sửa cả 14 — xem [chi tiết](#qa-5--rà-soát-cuối-giai-đoạn-6-2026-11-20) và [QA-5 fix](#qa-5-fix--sửa-lỗi-rà-soát-gđ-6-2026-11-20) | `af3d1fc` (rà soát), `8ec662d` (sửa) |
+| 2026-12-01 | **SEC-1** — Xử lý cảnh báo GitGuardian (mật khẩu trong `keycloak/realms/*.json`, `documents/technical/env.txt`): gỡ secret khỏi repo, xoay Keycloak dev, quét secret trong CI, viết lại lịch sử git — xem [chi tiết](#sec-1--secret-lộ-trên-github-2026-12-01) | `9923562` |
 
 ---
 
@@ -415,7 +415,7 @@
 
 ### P1.1 — BizOne Scaffolding
 
-- **Hoàn thành:** 2026-11-02 · **Commit:** `c75c9c5` · **Vị trí:** `source/bizone`
+- **Hoàn thành:** 2026-11-02 · **Commit:** `33e4d92` · **Vị trí:** `source/bizone`
 - **Đã làm:**
   - NextJS 16.4 App Router + React 19 + TypeScript + Tailwind v4 + shadcn/ui (style base-nova)
   - Theme BizOne: primary `#2563EB`, success `#10B981`, warning `#F59E0B`, error `#EF4444`, font Inter, `lang="vi"`
@@ -443,7 +443,7 @@
 
 ### P1.2 — Payment Hub Scaffolding
 
-- **Hoàn thành:** 2026-11-02 · **Commit:** `2f6be74` · **Vị trí:** `source/payment-hub`
+- **Hoàn thành:** 2026-11-02 · **Commit:** `a881c33` · **Vị trí:** `source/payment-hub`
 - **Đã làm:**
   - NextJS 16.4 + TypeScript + Tailwind v4 + shadcn/ui, cùng tooling và theme như P1.1; app chạy port **4000**
   - **3 process, 1 Docker image:**
@@ -479,7 +479,7 @@
 
 ### P1.3 — BizOne Database Schema
 
-- **Hoàn thành:** 2026-11-02 · **Commit:** `4eab67f` · **Vị trí:** `source/bizone/prisma`
+- **Hoàn thành:** 2026-11-02 · **Commit:** `04a1d92` · **Vị trí:** `source/bizone/prisma`
 - **Đã làm:**
   - Prisma **7.10.1** (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb`); `prisma.config.ts` đọc `DATABASE_URL` từ `.env.local` (biến shell được ưu tiên)
   - `prisma/schema.prisma`: **70 models, 29 enums, 127 quan hệ** — sinh bằng introspection từ DB tạo bởi `database/schema.sql`, rồi đổi sang tên chuẩn Prisma:
@@ -540,7 +540,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P1.4 — Payment Hub Database Schema
 
-- **Hoàn thành:** 2026-11-03 · **Commit:** `c88f056` · **Vị trí:** `source/payment-hub/prisma`
+- **Hoàn thành:** 2026-11-03 · **Commit:** `6e40f16` · **Vị trí:** `source/payment-hub/prisma`
 - **Đã làm:**
   - Cài Prisma **7.10.1** (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb`) vào payment-hub
   - `prisma.config.ts` — đọc `DATABASE_URL` từ `.env.local` (cùng pattern BizOne)
@@ -580,7 +580,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P1.5 — Authentication System
 
-- **Hoàn thành:** 2026-11-03 · **Commit:** `4a5f17f` · **Vị trí:** `source/bizone/`, `source/payment-hub/`
+- **Hoàn thành:** 2026-11-03 · **Commit:** `d86d41a` · **Vị trí:** `source/bizone/`, `source/payment-hub/`
 - **Đã làm:**
   - **BizOne** (`source/bizone/`):
     - `types/auth.ts` — `KeycloakToken`, `AuthUser`, `TenantContext`, `Permission` enum
@@ -624,7 +624,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P1.7 — Shared UI Component Library
 
-- **Hoàn thành:** 2026-11-03 · **Commit:** `a7285a9` · **Vị trí:** `source/bizone/components/`
+- **Hoàn thành:** 2026-11-03 · **Commit:** `108a3bc` · **Vị trí:** `source/bizone/components/`
 - **Đã làm:**
   - `components/layout/`: `Sidebar.tsx` (collapsible, active state, section separator), `TopBar.tsx` (search + branch selector + notif + avatar), `AppLayout.tsx` (flex h-screen wrapper)
   - `components/ui/`: `StatCard.tsx` (value + trend ↑↓ + icon), `Card.tsx` (header/body/action slot), `DataTable.tsx` (generic T, sort toggle 3 trạng thái, search, phân trang), `Modal.tsx` (4 size, backdrop click, ESC key, footer slot), `Toast.tsx` (context + useToast hook, 4 loại, auto-dismiss 4s)
@@ -644,7 +644,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P1.8 — Payment Hub Admin Layout
 
-- **Hoàn thành:** 2026-11-03 · **Commit:** `b520eb1` · **Vị trí:** `source/payment-hub/components/ph/`, `app/*/`
+- **Hoàn thành:** 2026-11-03 · **Commit:** `ee1b27b` · **Vị trí:** `source/payment-hub/components/ph/`, `app/*/`
 - **Đã làm:**
   - `PHSidebar.tsx`: sidebar tối (slate-900), 9 nav items chia 4 nhóm (TỔNG QUAN / QUẢN LÝ / BÁO CÁO / HỆ THỐNG), collapse toggle, active highlight màu blue-600/20
   - `PHHeader.tsx`: breadcrumb tự động từ pathname, search input, bell notification, avatar
@@ -669,7 +669,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.1 — Product Module — API
 
-- **Hoàn thành:** 2026-11-03 · **Commit:** `c55a06e` · **Vị trí:** `source/bizone/server/routers/`, `source/bizone/server/services/`, `source/bizone/lib/`
+- **Hoàn thành:** 2026-11-03 · **Commit:** `dc42aec` · **Vị trí:** `source/bizone/server/routers/`, `source/bizone/server/services/`, `source/bizone/lib/`
 - **Đã làm:**
   - `lib/validators/product.ts`: Zod schemas đầy đủ cho Product CRUD, Category, Unit, Variant, Search, Import
   - `lib/redis.ts`: singleton Redis dùng chung (rate-limit.ts refactor dùng lại)
@@ -699,7 +699,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.2 — Product Module UI
 
-- **Hoàn thành** 2026-11-03 · **Commit** `488dbbd` · **Vị trí** `source/bizone/app/products/`, `source/bizone/components/products/`
+- **Hoàn thành** 2026-11-03 · **Commit** `aafcf96` · **Vị trí** `source/bizone/app/products/`, `source/bizone/components/products/`
 
 - **Đã làm:**
   - `CategoryTree.tsx` — tree view tối đa 5 cấp, expand/collapse, đếm sản phẩm, highlight active filter
@@ -738,7 +738,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.3 — Inventory Module — API
 
-- **Hoàn thành:** 2026-11-03 · **Commit:** `a2b729f` · **Vị trí:** `source/bizone/lib/validators/inventory.ts`, `source/bizone/server/services/inventory.service.ts`, `source/bizone/server/routers/warehouse.ts`, `source/bizone/server/routers/inventory.ts`, `source/bizone/server/routers/stockTake.ts`, `source/bizone/server/routers/transfer.ts`
+- **Hoàn thành:** 2026-11-03 · **Commit:** `caff981` · **Vị trí:** `source/bizone/lib/validators/inventory.ts`, `source/bizone/server/services/inventory.service.ts`, `source/bizone/server/routers/warehouse.ts`, `source/bizone/server/routers/inventory.ts`, `source/bizone/server/routers/stockTake.ts`, `source/bizone/server/routers/transfer.ts`
 
 - **Đã làm:**
   - `lib/validators/inventory.ts`: Zod schemas — createWarehouseSchema, updateWarehouseSchema, listInventorySchema, createTransactionSchema (items + batch tracking), listTransactionsSchema, createStockTakeSchema, updateStockTakeItemsSchema, completeStockTakeSchema, listBatchesSchema
@@ -783,7 +783,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.4 — Inventory Module — UI
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `f41f1a0` · **Vị trí:** `source/bizone/app/warehouse/`, `source/bizone/components/inventory/`, `source/bizone/hooks/useLowStockAlerts.ts`, `source/bizone/app/api/inventory/alerts/route.ts`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `777b24d` · **Vị trí:** `source/bizone/app/warehouse/`, `source/bizone/components/inventory/`, `source/bizone/hooks/useLowStockAlerts.ts`, `source/bizone/app/api/inventory/alerts/route.ts`
 
 - **Đã làm:**
   - **Trang** (theo `mockups-bizone/04-warehouse.html`):
@@ -841,7 +841,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.5 — POS Module — API & WebSocket
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `6b88230` · **Vị trí:** `source/bizone/server/routers/pos.ts`, `source/bizone/server/services/{cashSession,invoice,payment,pricing,posCart,posEvents}.ts`, `source/bizone/server/ws/pos.ts`, `source/bizone/server/queue/inventory.ts`, `source/bizone/server/worker.ts`, `source/bizone/lib/pos/`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `75f658e` · **Vị trí:** `source/bizone/server/routers/pos.ts`, `source/bizone/server/services/{cashSession,invoice,payment,pricing,posCart,posEvents}.ts`, `source/bizone/server/ws/pos.ts`, `source/bizone/server/queue/inventory.ts`, `source/bizone/server/worker.ts`, `source/bizone/lib/pos/`
 
 - **Đã làm:**
   - **tRPC `pos`** (`posPermissionProcedure`: rate limit POS 300/phút + RBAC `pos:read`/`pos:write`): `openSession`, `currentSession`, `closeSession`, `sessions`, `session`, `sessionSummary`, `scan`, `quote`, `createInvoice`, `invoices`, `invoice`, `print`, `cancelInvoice`, `refundInvoice`
@@ -896,7 +896,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.6 — POS Module — UI
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `49147ea` · **Vị trí:** `source/bizone/app/pos/`, `source/bizone/components/pos/`, `source/bizone/hooks/usePosWebSocket.ts`, `source/bizone/hooks/useBarcodeScan.ts`, `source/bizone/lib/pos/vietqr.ts`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `a14f6e5` · **Vị trí:** `source/bizone/app/pos/`, `source/bizone/components/pos/`, `source/bizone/hooks/usePosWebSocket.ts`, `source/bizone/hooks/useBarcodeScan.ts`, `source/bizone/lib/pos/vietqr.ts`
 
 - **Đã làm** (theo `mockups-bizone/02-pos.html`):
   - **`/pos`** (`PosClient`): 2 panel — `ProductGrid` (ô tìm/quét auto-focus, chip danh mục, thẻ SP có giá + tồn tại kho chi nhánh, chọn biến thể, hết hàng bị khóa) và `CartPanel` (±SL nút 44px, xóa, chọn khách theo SĐT/tên, mã giảm giá, tạm tính / giảm theo dòng / ưu đãi hạng / coupon / VAT đã gồm, nút "Thanh toán" lớn + CK/Thẻ/Ví/QR); thanh trên: ca, trạng thái đồng bộ (Trực tuyến/Cục bộ), Màn hình khách, In lại, Khóa ca, Phím tắt; toast khi thêm SP
@@ -940,7 +940,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.7 — Order Module — API & UI
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `862000e` · **Vị trí:** `source/bizone/`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `e7f4084` · **Vị trí:** `source/bizone/`
 - **Đã làm:**
   - `lib/validators/order.ts` — Zod schemas: listOrdersSchema (filter channel/status/payment/date/branch), createOrderSchema (items + shipping + payment), updateOrderStatusSchema, cancelOrderSchema, createRefundSchema
   - `server/services/order.service.ts`:
@@ -987,7 +987,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.8 — CRM Module — API & UI
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `3866a5f` · **Vị trí:** `source/bizone/`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `a96a2d4` · **Vị trí:** `source/bizone/`
 - **Đã làm:**
   - `lib/validators/customer.ts` — Zod schemas: listCustomers, createCustomer, updateCustomer, adjustPoints (earn/redeem/adjust), createDebt, payDebt, mergeCustomers
   - `types/auth.ts` — thêm `crm:manage_points` và `crm:manage_debt` vào Permission type
@@ -1036,7 +1036,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.9 — Dashboard — API & UI
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `1fa131f` · **Vị trí:** `source/bizone/`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `8ea1dba` · **Vị trí:** `source/bizone/`
 - **Đã làm:**
   - `server/services/dashboard.service.ts`:
     - `cached<T>(key, fn)` — helper Redis cache 5 phút (TTL 300s), đọc từ `getRedis()`
@@ -1087,7 +1087,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P2.10 — Audit Log — API & UI
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `412f39a` · **Vị trí:** `source/bizone/`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `9bb1940` · **Vị trí:** `source/bizone/`
 
 - **Đã làm:**
   - `lib/validators/auditLog.ts`: Zod schemas `listAuditLogsSchema`, `createAuditLogSchema`
@@ -1129,7 +1129,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.1 — Transaction Engine — Core API
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `0e47fcd` · **Vị trí:** `source/payment-hub`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `f9e4e5b` · **Vị trí:** `source/payment-hub`
 - **Đã làm:**
   - `server/middleware/apiAuth.ts` — xác thực API Key + HMAC-SHA256 (X-Api-Key, X-Timestamp, X-Signature); timestamp drift ±300s; rate limit Redis (1 phút window); cập nhật `lastUsedAt` fire-and-forget
   - `server/middleware/idempotency.ts` — check/save idempotency key Redis TTL 24h (`idempotency:payhub:{merchantId}:{key}`)
@@ -1171,7 +1171,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.2 — Transaction UI — Danh sách & Chi tiết
 
-- **Hoàn thành** 2026-11-04 · **Commit** `9e5bf92` · **Vị trí** `source/payment-hub/app/transactions/`, `source/payment-hub/components/ph/`
+- **Hoàn thành** 2026-11-04 · **Commit** `51b5c46` · **Vị trí** `source/payment-hub/app/transactions/`, `source/payment-hub/components/ph/`
 
 **Đã làm:**
 - API internal route `/api/internal/transactions` (GET list, không cần HMAC) và `/api/internal/transactions/[id]`
@@ -1210,7 +1210,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.3 — VNPay Connector
 
-- **Trạng thái:** 🟡 (2026-11-04) · **Commit:** `c83a1e2` · **Vị trí:** `source/payment-hub/services/connectors/`, `server/routes/vnpay-*.ts`, `server/services/payment.service.ts`
+- **Trạng thái:** 🟡 (2026-11-04) · **Commit:** `e463e5c` · **Vị trí:** `source/payment-hub/services/connectors/`, `server/routes/vnpay-*.ts`, `server/services/payment.service.ts`
 - **Đã làm:**
   - `services/connectors/types.ts` — interface `PaymentConnector` theo SRS §3.3.2 (`createTransaction`, `processResult`, `verifySignature`, `refund`, `getStatus`, `getConfigSchema`, `healthCheck`) + Core DTO (`PaymentRequest`, `PaymentResult`, `RefundRequest`…)
   - `services/connectors/vnpay/vnpay.util.ts` — chuẩn hoá tham số VNPay 2.1.0 (sort key, `encodeURIComponent` + `%20→+`), HMAC-SHA512, checksum `|` cho merchant_webapi, ngày `yyyyMMddHHmmss` GMT+7, bỏ dấu `vnp_OrderInfo`, map `vnpay_qr/atm/card` → `vnp_BankCode`
@@ -1257,7 +1257,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.4 — VietQR Generator
 
-- **Trạng thái:** 🟡 (2026-11-04) — còn tiêu chí "app ngân hàng quét được" chờ người dùng quét thử · **Commit:** `9d7da3b` · **Vị trí:** `source/payment-hub/services/qr/`, `server/services/qr.service.ts`, `server/routes/qr.ts`, `app/api/v1/qr/`, `app/qr/[file]/`
+- **Trạng thái:** 🟡 (2026-11-04) — còn tiêu chí "app ngân hàng quét được" chờ người dùng quét thử · **Commit:** `ef636c2` · **Vị trí:** `source/payment-hub/services/qr/`, `server/services/qr.service.ts`, `server/routes/qr.ts`, `app/api/v1/qr/`, `app/qr/[file]/`
 - **Đã làm:**
   - `services/qr/vietqr.ts` — payload EMVCo/VietQR (NAPAS 247, dịch vụ `QRIBFTTA` chuyển đến tài khoản, QR động `01=12`, VND `704`, số tiền tag 54, nội dung tag 62-08), CRC-16/CCITT-FALSE, chuẩn hoá nội dung (bỏ dấu, A–Z/0–9/space, ≤25 ký tự), `parseVietQrPayload()` để tự kiểm, render PNG đúng 200/300/500 px (lib `qrcode`, ECC M)
   - `server/services/qr.service.ts` — `generateQr()`: GD phải thuộc merchant, `Created`/`Pending`, chưa hết hạn, VND; mỗi (GD, loại, size) **một QR hiện hành** → gọi lại trả QR cũ (Redis → DB), QR hết hạn → sinh QR mới (**auto refresh**), đánh dấu QR cũ `is_expired=1` + xoá ảnh; hạn QR = `min(now + expires_in_seconds, transactions.expired_at)` (mặc định `QR_EXPIRES_SECONDS=900`, 60…86 400 s); khoá dòng `transactions … FOR UPDATE` để request song song không tạo trùng; GD `Created → Pending` (`payment_method = vietqr`, `partner_config_id`), ghi `transaction_logs`, phát event realtime
@@ -1307,7 +1307,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.5 — Partner Config UI
 
-- **Trạng thái:** 🟡 (2026-11-04) — còn bước test + kích hoạt VNPay với credential thật · **Commit:** `619bfd1` · **Vị trí:** `source/payment-hub/app/partners/`, `app/api/internal/partners/`, `components/ph/Partner*.tsx`, `server/services/partner.service.ts`, `server/routes/partners.ts`, `lib/partner-types.ts`
+- **Trạng thái:** 🟡 (2026-11-04) — còn bước test + kích hoạt VNPay với credential thật · **Commit:** `8757739` · **Vị trí:** `source/payment-hub/app/partners/`, `app/api/internal/partners/`, `components/ph/Partner*.tsx`, `server/services/partner.service.ts`, `server/routes/partners.ts`, `lib/partner-types.ts`
 - **Đã làm:**
   - **API admin** (JWT Keycloak qua `proxy.ts`; đọc: `payhub-admin`/`payhub-viewer`, ghi: `payhub-admin`; token gắn `merchant_id` → 403 vì cấu hình đối tác là toàn cục):
     `GET/POST /api/internal/partners`, `GET/PUT /api/internal/partners/{id}`, `POST …/{id}/test`, `PUT …/{id}/status`, `GET …/{id}/logs`
@@ -1360,7 +1360,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.6 — Webhook Engine
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `ba87a4a` · **Vị trí:** `source/payment-hub/services/webhook/` (`sender.ts`, `queue.ts`, `deliver.ts`), `server/services/webhook.service.ts`, `server/routes/webhook-config.ts`, `app/api/internal/webhooks/`, `app/api/internal/webhook-logs/`, `app/webhooks/`, `components/ph/Webhook*.tsx`; BizOne `app/api/webhooks/payhub/`, `lib/payhub/webhook.ts`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `7a8563d` · **Vị trí:** `source/payment-hub/services/webhook/` (`sender.ts`, `queue.ts`, `deliver.ts`), `server/services/webhook.service.ts`, `server/routes/webhook-config.ts`, `app/api/internal/webhooks/`, `app/api/internal/webhook-logs/`, `app/webhooks/`, `components/ph/Webhook*.tsx`; BizOne `app/api/webhooks/payhub/`, `lib/payhub/webhook.ts`
 - **Đã làm:**
   - **Gửi** (`services/webhook/sender.ts`): HTTP POST JSON, header `X-Webhook-Id` (UUID, giữ nguyên qua retry/replay), `X-Webhook-Event`, `X-Timestamp`, `X-Signature` = `hex(HMAC-SHA256(secret, timestamp + "." + body))`; timeout theo endpoint; không theo redirect; ghi lại headers/body/HTTP/thời gian. **Chặn SSRF**: URL phải https và không trỏ vào IP nội bộ/loopback/link-local (169.254.169.254…) — dev bật `WEBHOOK_ALLOW_PRIVATE_NETWORKS=true` vì BizOne chạy localhost
   - **Hàng đợi** (`services/webhook/queue.ts`, BullMQ `webhook-delivery`): job chỉ mang `deliveryId`, `webhookConfigId`, URL, body — **không có secret** (đóng #3); attempts = 1 + `retry_count`; backoff tuỳ biến theo `retry_intervals` của endpoint (mặc định 1ph → 5ph → 15ph → 1h → 6h); `jobId` = delivery + endpoint ⇒ đưa vào hàng đợi lặp lại không gửi trùng
@@ -1411,7 +1411,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.7 — Payment Hub Dashboard
 
-- **Hoàn thành:** 2026-11-05 · **Commit:** `7bfeefa` · **Vị trí:** `source/payment-hub/app/dashboard/`, `app/api/internal/dashboard/`, `server/services/dashboard.service.ts`, `server/ws/dashboard.ts` (+ `server/ws/server.ts`), `lib/dashboard.ts`, `components/ph/{DashboardClient,DashboardStats,RevenueChart,PaymentMethodPie,RecentTransactions,DashboardAlerts,TopMerchants}.tsx`, `components/ph/dashboard-format.ts`, `tests/dashboard.test.ts`
+- **Hoàn thành:** 2026-11-05 · **Commit:** `2d58d47` · **Vị trí:** `source/payment-hub/app/dashboard/`, `app/api/internal/dashboard/`, `server/services/dashboard.service.ts`, `server/ws/dashboard.ts` (+ `server/ws/server.ts`), `lib/dashboard.ts`, `components/ph/{DashboardClient,DashboardStats,RevenueChart,PaymentMethodPie,RecentTransactions,DashboardAlerts,TopMerchants}.tsx`, `components/ph/dashboard-format.ts`, `tests/dashboard.test.ts`
 - **Đã làm:**
   - **API** `GET /api/internal/dashboard?period=today|7days|30days` (API-Design §6.1; JWT qua `proxy.ts`, role `payhub-admin`/`payhub-viewer`, token có `merchant_id` chỉ thấy merchant đó; period sai → 400 `VALIDATION_ERROR`). Trả: `summary` (tổng GD, tổng tiền GD thành công, thành công, thất bại = Failed + Expired, đang chờ, hoàn tiền, tỉ lệ thành công), `previous` + `changes` (% so với kỳ trước cùng độ dài), `chart` (mỗi ngày: số GD, tiền thành công, thành công, thất bại — tối thiểu 7 ngày, 30 ngày khi chọn 30 ngày; ngày trống điền 0), `paymentMethods` (gộp theo `partner_configs.connector_type`, rồi `payment_method`: VNPay / VietQR / MoMo / ZaloPay / "Chưa chọn"), `recentTransactions` (10 GD mới nhất), `topMerchants` (top 5 theo doanh thu, SRS-PH-DASH-01-06), `alerts`, `generatedAt`
   - **Ngày nghiệp vụ theo giờ Việt Nam** (UTC+7) trong khi DB lưu UTC: "Hôm nay" = 00:00 ICT → hiện tại, so với cùng khung giờ hôm qua; biểu đồ nhóm theo `DATE(created_at + INTERVAL 7 HOUR)`
@@ -1454,7 +1454,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P3.8 — Route Engine — Partner Selection
 
-- **Hoàn thành:** 2026-11-06 · **Commit:** `6c9c435` · **Vị trí:** `source/payment-hub/services/routing/` (`routeMap.ts`, `routeEngine.ts`), `server/routes/route-config.ts`, `app/api/internal/routes/`, `server/services/payment.service.ts`, `server/services/qr.service.ts`, `server/routes/transactions.ts`, `server/routes/pay-page.ts`, migration `3_merchant_routes`, `tests/routing.test.ts`
+- **Hoàn thành:** 2026-11-06 · **Commit:** `d9839e4` · **Vị trí:** `source/payment-hub/services/routing/` (`routeMap.ts`, `routeEngine.ts`), `server/routes/route-config.ts`, `app/api/internal/routes/`, `server/services/payment.service.ts`, `server/services/qr.service.ts`, `server/routes/transactions.ts`, `server/routes/pay-page.ts`, migration `3_merchant_routes`, `tests/routing.test.ts`
 - **Đã làm:**
   - **`routeMap.ts`** — bảng `payment_method` → connector theo PLAN: `vnpay_qr`/`vnpay_atm`/`vnpay_card`/`vnpay` → VNPay, `vietqr` → VietQR, `momo_qr` → MoMo, `zalopay_qr` → ZaloPay; mỗi mục có `kind` (`redirect` = connector dựng URL PSP, `qr` = Hub tự sinh VietQR) và nhãn cho trang thanh toán. Thay cho danh sách `methods` cứng trong `registry.ts`
   - **`routeEngine.ts`**:
@@ -1509,7 +1509,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-1 — Rà soát chất lượng & sửa lỗi (2026-11-04)
 
-- **Hoàn thành:** 2026-11-04 · **Commit:** `f5c0236` (Payment Hub), `06998b9` (BizOne), `a117bf9` (CI + tài liệu) · **Vị trí:** `source/bizone`, `source/payment-hub`, `keycloak/realms/payment-hub-realm.json`, `.github/workflows/ci.yml`
+- **Hoàn thành:** 2026-11-04 · **Commit:** `3a99ef3` (Payment Hub), `5ef12d8` (BizOne), `e870582` (CI + tài liệu) · **Vị trí:** `source/bizone`, `source/payment-hub`, `keycloak/realms/payment-hub-realm.json`, `.github/workflows/ci.yml`
 - **Bối cảnh:** rà soát toàn dự án sau P3.2/P3.3 (không thuộc task nào trong PLAN). Kết quả rà soát: build/typecheck qua, nhưng lint lỗi (`AuditTable`), 29 file lệch format, không có test/CI, và các lỗi bảo mật/nghiệp vụ dưới đây. Người dùng yêu cầu sửa toàn bộ.
 
 - **Đã làm:**
@@ -1563,7 +1563,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-2 — Rà soát cuối Giai đoạn 2 + 3 (2026-11-07)
 
-- **Hoàn thành:** 2026-11-07 · **Commit:** `3a1e7cd` (rà soát), `6931cb8` (sửa BizOne), `bb59ff9` (sửa Payment Hub) · **Vị trí:** `source/bizone`, `source/payment-hub`, `database/schema_paymenthub.sql`, `documents/technical/API-Design-PaymentHub.md`
+- **Hoàn thành:** 2026-11-07 · **Commit:** `53e1cf7` (rà soát), `76bc340` (sửa BizOne), `5c4e903` (sửa Payment Hub) · **Vị trí:** `source/bizone`, `source/payment-hub`, `database/schema_paymenthub.sql`, `documents/technical/API-Design-PaymentHub.md`
 - **Bối cảnh:** bước B6 mới của quy trình (`CLAUDE.md`) — GĐ 2 xong 10/10, GĐ 3 không còn task ⬜ (P3.3/P3.4/P3.5 🟡 chỉ chờ credential VNPay / quét QR). Người dùng yêu cầu rà soát trước khi sang P4.1.
 - **Cách làm:** chạy production build (`next start` BizOne :3001 + `dist/pos.mjs` + `dist/worker.mjs`; Payment Hub :4010 + `dist/worker.mjs` + `dist/server.mjs`), token Keycloak thật (PKCE, user dev trong realm JSON), gọi tRPC / REST bằng script; API key merchant tạm cho `BIZONE`. Ưu tiên chạy lại các tiêu chí trước đây chỉ kiểm bằng đọc code (P2.1, P2.3, P2.7–P2.10, P3.1). Chưa chạy lại UI trên trình duyệt: page lấy `DEV_AUTH_TOKEN` "đóng băng" lúc build (#7).
 
@@ -1574,7 +1574,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | `format:check` / `lint` / `typecheck` | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ |
   | `npm test` | ✅ 22/22 | ✅ 49/49 |
   | `build` / `build:jobs` | ✅ / ✅ | ✅ / ✅ |
-  | CI GitHub Actions | ✅ 4 lần chạy gần nhất xanh (`b17c9bb`, `7c9eb4d`, `df88607`, `92824b2`) | |
+  | CI GitHub Actions | ✅ 4 lần chạy gần nhất xanh (`137774d`, `8230897`, `0a81581`, `f395d5b`) | |
   | Prisma: lịch sử migration / lệch schema DB | ✅ 1 migration, không lệch | ✅ 4 migration, không lệch |
   | `npm audit --omit=dev` | ⚠️ 8 (2 low, 6 moderate) — #50 | ⚠️ 6 (2 low, 4 moderate) — #50 |
   | Độ phủ test | ⚠️ 4 file (cart, rbac, tenant…) — chưa có test service kho/đơn/CRM/dashboard/audit | ✅ state machine, HMAC, security, webhook, dashboard, routing, VietQR |
@@ -1650,7 +1650,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.0 — Bypass xác thực Keycloak cho dev/test
 
-- **Hoàn thành:** 2026-11-09 · **Commit:** `97aae2f` · **Vị trí:** `source/bizone/lib/auth.ts`, `lib/dev-auth.ts`, `proxy.ts`, `server/trpc.ts`, `server/ws/pos.ts`, `components/layout/AppLayout.tsx`, `app/products/**/page.tsx`, `tests/dev-auth.test.ts`; `source/payment-hub/lib/auth.ts`, `lib/dev-auth.ts`, `proxy.ts`, `server/ws/server.ts`, `components/ph/PHLayout.tsx`, `tests/dev-auth.test.ts`; `.env.example` 2 app
+- **Hoàn thành:** 2026-11-09 · **Commit:** `f1cc8cc` · **Vị trí:** `source/bizone/lib/auth.ts`, `lib/dev-auth.ts`, `proxy.ts`, `server/trpc.ts`, `server/ws/pos.ts`, `components/layout/AppLayout.tsx`, `app/products/**/page.tsx`, `tests/dev-auth.test.ts`; `source/payment-hub/lib/auth.ts`, `lib/dev-auth.ts`, `proxy.ts`, `server/ws/server.ts`, `components/ph/PHLayout.tsx`, `tests/dev-auth.test.ts`; `.env.example` 2 app
 - **Đã làm:**
   - `authenticateToken(token)` trong `lib/auth.ts` của mỗi app là **điểm xác thực duy nhất**: token thật → `verifyJwt` như cũ; không có token hoặc token giả `dev-bypass` → user dev khi `AUTH_DEV_BYPASS=true`, ngược lại 401 (`missing_token` / `invalid_token`). Log cảnh báo 1 lần/process khi bypass được dùng
   - Dùng ở mọi điểm vào: BizOne `proxy.ts` (route handler + SSE `/api/inventory/alerts`), `server/trpc.ts` (context tRPC), `server/ws/pos.ts` (WebSocket POS); Payment Hub `proxy.ts` (`/api/internal/*`, `/api/v1/*` không có `X-Api-Key`) và `server/ws/server.ts` (realtime :4001). API merchant có `X-Api-Key` (HMAC) và `/api/ipn/*`, `/api/webhooks/*` không đi qua đây → không đổi
@@ -1693,7 +1693,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.1 — Staff Module — API & UI
 
-- **Hoàn thành:** 2026-11-07 · **Commit:** `fdb36cd` · **Vị trí:** `source/bizone/server/routers/staff.ts`, `server/services/{staff,shift,attendance,commission,rbac}.service.ts`, `server/queue/commission.ts`, `lib/{permissions,keycloak-admin}.ts`, `lib/validators/staff.ts`, `app/staff/**`, `components/staff/*`, migration `1_commission_line_unique`, `tests/staff.test.ts`, `keycloak/realms/bizone-realm.json`
+- **Hoàn thành:** 2026-11-07 · **Commit:** `5b16dcd` · **Vị trí:** `source/bizone/server/routers/staff.ts`, `server/services/{staff,shift,attendance,commission,rbac}.service.ts`, `server/queue/commission.ts`, `lib/{permissions,keycloak-admin}.ts`, `lib/validators/staff.ts`, `app/staff/**`, `components/staff/*`, migration `1_commission_line_unique`, `tests/staff.test.ts`, `keycloak/realms/bizone-realm.json`
 - **Đã làm:**
   - **Nhân viên = hồ sơ DB + tài khoản Keycloak** (`staff.service.ts`, `lib/keycloak-admin.ts`): `staff.create` tạo user Keycloak qua service account `bizone-api` (thuộc tính `tenant_id`, `branch_ids`, mật khẩu ban đầu, tuỳ chọn bắt đổi khi đăng nhập lần đầu) rồi tạo `users` + `user_roles` + `user_branches` trong 1 transaction; lỗi DB → xoá lại user Keycloak (bù trừ). `update` (họ tên/email/SĐT, đồng bộ Keycloak), `setRoles` (vai trò × chi nhánh), `setActive` (cho nghỉ việc ⇔ Keycloak `enabled=false`), `resetPassword`, `list` (lọc tên/SĐT/email, vai trò, trạng thái; phân trang `{ items, meta }`), `get` (kèm role Keycloak thực tế). Mọi thao tác trên tài khoản Keycloak có sẵn đều kiểm `tenant_id` trùng tenant hiện tại. Không có xoá cứng (HĐ/hoa hồng tham chiếu `users` — `ON DELETE RESTRICT`) → "nghỉ việc"
   - **RBAC chi tiết** (`lib/permissions.ts`, `rbac.service.ts`, `server/trpc.ts`): danh mục 52 quyền `module.action` (chuyển từ seed sang `lib/permissions.ts`, dùng chung seed + app), mỗi quyền mở một capability API (`grants`). Vai trò hệ thống `admin/manager/seller/warehouse/viewer` ⇔ realm role `bizone-*` (gán vai trò hệ thống → đồng bộ role Keycloak); quyền của chúng sinh từ `ROLE_PERMISSIONS` (seed ghi lại `role_permissions`, không sửa được). Vai trò tuỳ chỉnh: CRUD + ma trận quyền, áp dụng ở mỗi lần kiểm quyền: `enforcePermission` = role token ∪ capability của vai trò tuỳ chỉnh (cache Redis hash `rbac:{tenant}` TTL 60 s, xoá khi đổi vai trò/quyền/trạng thái) và **chặn nhân viên đã nghỉ việc ngay** (token còn hạn vẫn 403). Thêm capability `staff:manage_shift`, `staff:manage_attendance`, `staff:manage_commission`; bổ sung `bizone-warehouse` (trước đây role này không có quyền nào). Chặn admin tự gỡ vai trò Quản trị viên / tự vô hiệu hoá
@@ -1737,7 +1737,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.2 — Reports Module — API & UI
 
-- **Hoàn thành:** 2026-11-07 · **Commit:** `335d41d` · **Vị trí:** `source/bizone/server/routers/reports.ts`, `server/services/report.service.ts`, `server/services/reportExport.service.ts`, `server/queue/reportExport.ts` + `reportExportWorker.ts`, `lib/validators/report.ts`, `app/reports/page.tsx`, `components/reports/*`, `tests/reports.test.ts`
+- **Hoàn thành:** 2026-11-07 · **Commit:** `03fc08f` · **Vị trí:** `source/bizone/server/routers/reports.ts`, `server/services/report.service.ts`, `server/services/reportExport.service.ts`, `server/queue/reportExport.ts` + `reportExportWorker.ts`, `lib/validators/report.ts`, `app/reports/page.tsx`, `components/reports/*`, `tests/reports.test.ts`
 - **Đã làm:**
   - **6 báo cáo** (`report.service.ts`, tRPC `reports.*`, quyền `report:read` — admin/manager/viewer):
     - `revenue` — Doanh thu, chiết khấu, trả hàng, **doanh thu thuần**, số HĐ, TB/HĐ; chuỗi theo ngày (≤ 62 ngày) hoặc theo tháng; so sánh **kỳ trước** (cùng độ dài, liền trước) hoặc **cùng kỳ năm trước** (29/02 → 28/02), % thay đổi từng chỉ số và từng ngày; theo phương thức thanh toán (tiền mặt trừ tiền thối, như dashboard); theo danh mục
@@ -1783,7 +1783,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.3 — Supplier Module — API & UI
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `b784329` · **Vị trí:** `source/bizone/server/routers/supplier.ts` + `purchaseOrder.ts`, `server/services/supplier.service.ts` + `purchaseOrder.service.ts`, `lib/supplier/calc.ts`, `lib/validators/supplier.ts`, `app/suppliers/**`, `app/purchase-orders/**`, `components/suppliers/*`, `tests/supplier.test.ts`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `4a7ee15` · **Vị trí:** `source/bizone/server/routers/supplier.ts` + `purchaseOrder.ts`, `server/services/supplier.service.ts` + `purchaseOrder.service.ts`, `lib/supplier/calc.ts`, `lib/validators/supplier.ts`, `app/suppliers/**`, `app/purchase-orders/**`, `components/suppliers/*`, `tests/supplier.test.ts`
 - **Đã làm:**
   - **Nhà cung cấp** (SRS-SUP-01): tRPC `supplier.list` (tìm tên/mã/SĐT/MST/người liên hệ, lọc đang/ngừng hợp tác, lọc còn nợ / có nợ quá hạn; kèm số đơn, còn nợ, quá hạn), `options`, `get` (thống kê: đơn theo trạng thái, giá trị đã nhập, đã trả, còn nợ, quá hạn, lần nhập gần nhất), `create` (mã tự sinh `NCC0001…` nếu bỏ trống; MST 10 số hoặc 10-3), `update` (gồm ngừng hợp tác), `delete` (chỉ khi chưa có đơn/thanh toán, ngược lại 409 gợi ý "Ngừng hợp tác")
   - **Đơn nhập hàng** (SRS-SUP-02, `purchaseOrder.*`): `create` / `update` (chỉ khi Chờ nhập; thay toàn bộ dòng) với CK % theo dòng, CK đơn, thuế/phí — tổng tính ở `lib/supplier/calc.ts` (dùng chung với form); `receive` nhận đủ hoặc một phần, có số lô + NSX/HSD; `cancel` (Chờ nhập → huỷ; Đã nhập 1 phần → huỷ phần còn lại, giữ hàng + nợ đã nhận); `list` (lọc NCC, kho, trạng thái, ngày giờ VN, tìm mã/tên NCC/ghi chú; kèm tiến độ nhận, còn nợ), `get` (dòng, phiếu nhập kho, công nợ, thanh toán), `productLookup` (giá vốn SP/biến thể + giá NCC này báo lần trước), `warehouseOptions`
@@ -1828,7 +1828,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.4 — Marketing Module — API & UI
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `524fb15` · **Vị trí:** `source/bizone/lib/pos/promotions.ts` (mới) + `lib/pos/cart.ts`, `server/services/pricing.service.ts` + `invoice.service.ts`, `server/services/coupon.service.ts` + `promotion.service.ts`, `server/routers/coupon.ts` + `flashSale.ts` + `promotion.ts`, `lib/validators/marketing.ts`, `prisma/migrations/2_promotion_usage`, `app/marketing/**`, `components/marketing/*`, `components/pos/CartPanel.tsx` + `CustomerDisplay.tsx`, `tests/promotions.test.ts`; `database/schema.sql`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `b8ef12d` · **Vị trí:** `source/bizone/lib/pos/promotions.ts` (mới) + `lib/pos/cart.ts`, `server/services/pricing.service.ts` + `invoice.service.ts`, `server/services/coupon.service.ts` + `promotion.service.ts`, `server/routers/coupon.ts` + `flashSale.ts` + `promotion.ts`, `lib/validators/marketing.ts`, `prisma/migrations/2_promotion_usage`, `app/marketing/**`, `components/marketing/*`, `components/pos/CartPanel.tsx` + `CustomerDisplay.tsx`, `tests/promotions.test.ts`; `database/schema.sql`
 - **Đã làm:**
   - **Engine khuyến mãi tự động tại POS** (`lib/pos/promotions.ts`, thuần, test được): mỗi lần báo giá `quoteCart` nạp khuyến mãi đang chạy (`loadPromoContext`) rồi áp theo thứ tự **flash sale → combo → mua X tặng Y**, mỗi đơn vị hàng chỉ nhận 1 khuyến mãi; kết quả nằm trên dòng giỏ (`promoDiscount`, `promotions[]` nhãn, `isGift`) nên giỏ POS (WebSocket), màn hình khách, hoá đơn và báo cáo dùng chung một con số. Chiết khấu tay của thu ngân áp **sau** khuyến mãi; hạng thành viên + mã giảm giá áp sau cùng như cũ
     - Flash sale: giá flash cho tối đa số suất còn lại / suất mỗi khách (khách lẻ: giới hạn trên 1 HĐ), phần vượt tính giá thường; nhiều đợt cùng SP → lấy giá thấp nhất
@@ -1874,7 +1874,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.5 — POS Advanced Features
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `e0488e5` · **Vị trí:** `source/bizone/server/services/payment/paymentHubClient.ts`, `server/services/{payhubPayment,preorder,posPairing}.service.ts` (mới), `server/services/{invoice,cashSession,payment,posCatalog}.service.ts` + `posCart.ts`, `server/routers/pos.ts`, `server/ws/pos.ts`, `app/api/pos/pair/route.ts`, `app/api/webhooks/payhub/route.ts`, `lib/pos/{held,protocol,sync-client}.ts`, `lib/printing/{escpos,printer}.ts`, `lib/validators/pos.ts`, `prisma/migrations/3_pos_advanced`, `components/pos/{ReturnForm,SplitInvoiceModal,PreOrderForm,PairingScreen,PairDisplayModal,PrinterSettingsModal,PaymentModal,PosClient,CustomerDisplay,SessionClient}.tsx`, `hooks/usePosWebSocket.ts`, `tests/pos-advanced.test.ts`; `database/schema.sql`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `17d6ac4` · **Vị trí:** `source/bizone/server/services/payment/paymentHubClient.ts`, `server/services/{payhubPayment,preorder,posPairing}.service.ts` (mới), `server/services/{invoice,cashSession,payment,posCatalog}.service.ts` + `posCart.ts`, `server/routers/pos.ts`, `server/ws/pos.ts`, `app/api/pos/pair/route.ts`, `app/api/webhooks/payhub/route.ts`, `lib/pos/{held,protocol,sync-client}.ts`, `lib/printing/{escpos,printer}.ts`, `lib/validators/pos.ts`, `prisma/migrations/3_pos_advanced`, `components/pos/{ReturnForm,SplitInvoiceModal,PreOrderForm,PairingScreen,PairDisplayModal,PrinterSettingsModal,PaymentModal,PosClient,CustomerDisplay,SessionClient}.tsx`, `hooks/usePosWebSocket.ts`, `tests/pos-advanced.test.ts`; `database/schema.sql`
 - **Đã làm:**
   - **Thẻ / QR qua Payment Hub** (`paymentHubClient.ts` ký HMAC giống `lib/hmac.ts` của Payment Hub; `payhubPayment.service.ts`): `pos.payhubCreate` tạo bản ghi `pos_payment_intents` + GD Payment Hub `merchant_txn_id = BZ-{tenant}-{id}` (QR → `vietqr`, thẻ → `vnpay_card`, đổi qua `PAYHUB_QR_METHOD` / `PAYHUB_CARD_METHOD`), trả QR VietQR (tự xác nhận) hoặc link trang thanh toán thẻ (hiện thành QR trên màn hình khách để khách quét bằng điện thoại). Kết quả về bằng **webhook** (`/api/webhooks/payhub` giờ áp `payment.success/failed/expired`, theo tenant trong `merchant_txn_id`, chống trùng; lỗi khi áp → xoá khoá chống trùng để Payment Hub gửi lại) **hoặc poll** (`pos.payhubStatus` hỏi `GET /v1/transactions/merchant/{id}` khi webhook chưa tới — dev không có URL public). POS nhận `payhub:updated` qua WS. Intent đã thanh toán là một dòng thanh toán (`intentId`) dùng **đúng một lần** cho hoá đơn / tiền cọc (kiểm ca, phương thức, số tiền; gắn trong transaction bằng cập nhật có điều kiện), mã tham chiếu = mã GD Payment Hub. Huỷ chờ (`pos.payhubCancel`); tiền về sau khi đã huỷ vẫn ghi nhận `success` và hiện cảnh báo "chưa gắn hoá đơn" trong tổng kết ca
   - **Đổi hàng** (`pos.exchangeQuote`, `pos.exchange`): một transaction gồm phiếu trả (hàng cũ, tiền trả theo giá thực trả như P2.5) + hoá đơn mới (giá DB, khuyến mãi, tích điểm, trừ tồn như bán hàng). Giá trị hàng trả cấn vào hoá đơn mới bằng dòng thanh toán `exchange` (tham chiếu mã phiếu trả); khách trả thêm phần chênh lệch (thanh toán như bán hàng, kể cả qua Payment Hub) hoặc được hoàn phần dư theo `refundMethod`. Idempotent. Trả hàng không đổi vẫn là `pos.refundInvoice`. `invoice.service` tách thành `prepareSale` / `writeSale` / `finishSale` và `prepareRefund` / `writeRefund` dùng chung cho bán, đổi, giao đơn đặt; `writeRefund` khoá dòng hoá đơn (`FOR UPDATE`) và kiểm lại số lượng còn trả được → hai lần trả đồng thời không trả vượt
@@ -1924,7 +1924,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.6 — Multi-Store Support
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `b735f80` · **Vị trí:** `source/bizone/server/middleware/branchScope.ts` (mới), `server/trpc.ts`, `server/services/{branch,rbac,dashboard,report,inventory,invoice,posCatalog,preorder,purchaseOrder,posPairing}.service.ts`, `server/routers/{branch (mới),dashboard,reports,pos,warehouse,inventory,stockTake,transfer,order,purchaseOrder,staff}.ts`, `lib/validators/branch.ts`, `lib/branch-client.ts`, `components/branch/{BranchSwitcher,BranchList,BranchForm}.tsx`, `components/reports/BranchSummary.tsx`, `components/layout/{TopBar,AppShell,AppLayout,Sidebar}.tsx`, `components/inventory/{shared.ts,TransferForm.tsx}`, `app/settings/**`, `proxy.ts`, `prisma/migrations/4_branch_config`, `prisma/seed.ts`, `tests/branch.test.ts`; `database/schema.sql`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `3ad45b2` · **Vị trí:** `source/bizone/server/middleware/branchScope.ts` (mới), `server/trpc.ts`, `server/services/{branch,rbac,dashboard,report,inventory,invoice,posCatalog,preorder,purchaseOrder,posPairing}.service.ts`, `server/routers/{branch (mới),dashboard,reports,pos,warehouse,inventory,stockTake,transfer,order,purchaseOrder,staff}.ts`, `lib/validators/branch.ts`, `lib/branch-client.ts`, `components/branch/{BranchSwitcher,BranchList,BranchForm}.tsx`, `components/reports/BranchSummary.tsx`, `components/layout/{TopBar,AppShell,AppLayout,Sidebar}.tsx`, `components/inventory/{shared.ts,TransferForm.tsx}`, `app/settings/**`, `proxy.ts`, `prisma/migrations/4_branch_config`, `prisma/seed.ts`, `tests/branch.test.ts`; `database/schema.sql`
 - **Đã làm:**
   - **Phạm vi chi nhánh** (`server/middleware/branchScope.ts`): mỗi request tRPC có quyền mang `ctx.branch = { current, allowed, canAll }` tính trong `enforcePermission` từ header `X-Branch-ID` (số / `all`) + phân công `user_branches` (thêm vào `StaffAccess`, cache `rbac:{tenant}`) + danh sách chi nhánh đang hoạt động (cache Redis 60 s). Quản trị (`admin:*`) và quản lý chưa được gán: mọi chi nhánh + "Tất cả"; nhân viên: các chi nhánh được gán (chưa gán → chi nhánh mặc định). Chi nhánh không được phép / "all" khi không đủ quyền → 403. Helper `branchFilter`, `assertBranch`, `scopeWarehouseIds`, `assertWarehouse`, `assertInventoryTransaction`, `assertStockTake`
   - **Dữ liệu tách theo `branch_id`**: dashboard (mọi số liệu + cache theo chi nhánh `dashboard:{tenant}:{branch|all}:*`, xoá bằng SCAN), báo cáo (doanh thu/lợi nhuận/SP/nhân viên/khuyến mãi/tồn kho/xuất file — chi nhánh chỉ định phải được phép, mặc định chi nhánh đang chọn; danh sách lọc chỉ chi nhánh được phép), POS (chi nhánh mở ca, lưới SP, danh sách ca / hoá đơn / đơn đặt trước, xem / in hoá đơn), kho (danh sách kho, tồn, tổng hợp, biểu đồ theo kho, phiếu kho, lô, kiểm kê, chuyển kho — phiếu chuyển thấy được từ cả kho nguồn và kho đích), đơn hàng (danh sách, chi tiết, cập nhật/huỷ/hoàn, xuất Excel; tạo đơn mặc định chi nhánh đang chọn), đơn nhập NCC (theo kho nhận), lịch ca làm việc
@@ -1968,7 +1968,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.7 — Thông báo — Hệ thống + Email + SMS
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `99cd07f` · **Vị trí:** `source/bizone/lib/notifications/{events,template,schedule}.ts`, `lib/validators/notification.ts`, `server/services/{notification,notificationDelivery,notificationTemplate,notificationScan,campaign,email,sms,push,reportMail}.service.ts`, `server/queue/{notification,notificationWorker}.ts`, `server/ws/notifications.ts` (+ `ws/pos.ts`, `worker.ts`), `server/routers/{notification,campaign}.ts` (+ `reports.emailReport`), sự kiện trong `order.service` / `inventory.service`, `app/notifications/**`, `app/marketing/campaigns`, `components/notifications/*`, `components/marketing/Campaign{List,Form}.tsx`, `components/reports/EmailReportButton.tsx`, `components/layout/TopBar.tsx`, `hooks/useNotifications.ts`, `public/sw.js`, `prisma/migrations/5_notifications`, `prisma/seed.ts`, `tests/notification.test.ts`; `database/schema.sql`, `.env.example`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `abdd730` · **Vị trí:** `source/bizone/lib/notifications/{events,template,schedule}.ts`, `lib/validators/notification.ts`, `server/services/{notification,notificationDelivery,notificationTemplate,notificationScan,campaign,email,sms,push,reportMail}.service.ts`, `server/queue/{notification,notificationWorker}.ts`, `server/ws/notifications.ts` (+ `ws/pos.ts`, `worker.ts`), `server/routers/{notification,campaign}.ts` (+ `reports.emailReport`), sự kiện trong `order.service` / `inventory.service`, `app/notifications/**`, `app/marketing/campaigns`, `components/notifications/*`, `components/marketing/Campaign{List,Form}.tsx`, `components/reports/EmailReportButton.tsx`, `components/layout/TopBar.tsx`, `hooks/useNotifications.ts`, `public/sw.js`, `prisma/migrations/5_notifications`, `prisma/seed.ts`, `tests/notification.test.ts`; `database/schema.sql`, `.env.example`
 - **Đã làm:**
   - **Danh mục sự kiện** (`lib/notifications/events.ts`, theo SRS §9): đơn hàng mới (online), tồn kho thấp, kiểm kê chênh lệch, công nợ khách quá hạn, công nợ NCC sắp đến hạn / quá hạn (#66), nhắc lịch giao đơn đặt trước (#78), nhắc ca làm việc (gửi riêng nhân viên), báo cáo định kỳ (#62), chiến dịch gửi xong, đồng bộ kênh bán lỗi (chờ P6.1). Mỗi loại có `audience` (capability được xem: `order:read`, `inventory:read`, `crm:manage_debt`, `supplier:manage_po`, `pos:read`, `report:read`, `marketing:campaign`, `admin:*`), kênh mặc định, mẫu email/SMS mặc định, biến mẫu, tuỳ chọn (báo trước N ngày/phút, tần suất báo cáo, nhắn khách)
   - **`notify()`** (`notification.service`): áp cấu hình của cửa hàng → lưu `notifications` (khoá chống trùng `dedupe_key` — VD tồn thấp tối đa 1 lần/ngày mỗi SP + kho) → publish Redis `bizone:notify:{tenant}` → job `deliver` gửi email/SMS/push. Không bao giờ ném lỗi (không làm hỏng nghiệp vụ gốc). Nguồn: `order.service.createOrder` (kênh ≠ `pos`), `publishLowStockAlerts` (bán hàng, xác nhận phiếu kho, nhận hàng NCC), `completeStockTake`, `campaign.service`, job quét
@@ -2022,7 +2022,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P4.8 — Kế toán & Tài chính — API & UI
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `af2bbab` · **Vị trí:** `source/bizone/lib/accounting/calc.ts`, `lib/validators/accounting.ts`, `server/services/{cashFund,ledger,accountingReport}.service.ts`, `server/routers/accounting.ts`, `server/trpc.ts` (`permissionProcedure` nhận mảng quyền), `server/services/{supplier,customer,report}.service.ts` + `server/routers/{supplier,customer}.ts` (phiếu tự động), `app/accounting/**` (7 trang), `components/accounting/*`, `components/suppliers/PaymentModal.tsx`, `components/crm/CustomerDetail.tsx`, `components/layout/Sidebar.tsx`, `lib/{permissions,rbac}.ts`, `types/auth.ts`, `server/middleware/auditLog.ts`, `prisma/migrations/6_accounting`, `prisma/seed.ts`, `tests/accounting.test.ts`; `database/schema.sql`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `3e5d356` · **Vị trí:** `source/bizone/lib/accounting/calc.ts`, `lib/validators/accounting.ts`, `server/services/{cashFund,ledger,accountingReport}.service.ts`, `server/routers/accounting.ts`, `server/trpc.ts` (`permissionProcedure` nhận mảng quyền), `server/services/{supplier,customer,report}.service.ts` + `server/routers/{supplier,customer}.ts` (phiếu tự động), `app/accounting/**` (7 trang), `components/accounting/*`, `components/suppliers/PaymentModal.tsx`, `components/crm/CustomerDetail.tsx`, `components/layout/Sidebar.tsx`, `lib/{permissions,rbac}.ts`, `types/auth.ts`, `server/middleware/auditLog.ts`, `prisma/migrations/6_accounting`, `prisma/seed.ts`, `tests/accounting.test.ts`; `database/schema.sql`
 - **Đã làm:**
   - **Quỹ (SRS-ACC-02)** — `cashFund.service`: nhiều quỹ, loại tiền mặt / ngân hàng (số tài khoản), theo chi nhánh hoặc quỹ chung (`branch_id NULL`), số dư đầu kỳ. Mọi thay đổi số dư qua `postMovement` (khoá `FOR UPDATE`, ghi `fund_transactions` số dư trước / sau, chi vượt số dư → 409). Chuyển quỹ (2 biến động tham chiếu nhau, khoá 2 quỹ theo thứ tự id), kiểm quỹ (nhập số đếm / sao kê → biến động điều chỉnh), ngừng quỹ chỉ khi số dư = 0
   - **Đối soát cuối ca → quỹ**: danh sách ca POS đã khoá 14 ngày (tiền mặt dự kiến / thực đếm / chênh lệch) + "Nộp vào quỹ" (mỗi ca 1 lần, khoá dòng ca; quỹ phải cùng chi nhánh hoặc quỹ chung)
@@ -2073,7 +2073,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-3 — Rà soát cuối Giai đoạn 4 (2026-11-10)
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `88e21c9` · **Vị trí:** `PROGRESS.md`, `CLAUDE.md` (chỉ tài liệu — chưa sửa code)
+- **Hoàn thành:** 2026-11-10 · **Commit:** `555694c` · **Vị trí:** `PROGRESS.md`, `CLAUDE.md` (chỉ tài liệu — chưa sửa code)
 - **Bối cảnh:** bước B6 — GĐ 4 xong 9/9 (P4.0–P4.8); GĐ 5 chưa bắt đầu. Người dùng chọn rà soát trước P5.1.
 - **Cách làm:** production build BizOne `next start :3001` (+ realtime `:3002`, worker đang chạy bằng `tsx watch` trên cùng code); token Keycloak thật (Authorization Code + PKCE) cho `demo.seller`, `demo.manager` và nhân viên tạm `qa3.seller` tạo qua `staff.create`; script tRPC / REST / WebSocket; một subagent đọc toàn bộ router + service GĐ 4 tìm lỗi phân quyền / cô lập (chỉ đọc), các phát hiện mức cao / trung bình được kiểm lại bằng code hoặc chạy thật. P4.8 dùng kết quả nghiệm thu cùng ngày (code không đổi).
 
@@ -2084,7 +2084,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | `format:check` / `lint` / `typecheck` | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ |
   | `npm test` | ✅ 146/146 (14 file) | ✅ 58/58 (10 file) |
   | `build` / `build:jobs` | ✅ / ✅ | ✅ / ✅ |
-  | CI GitHub Actions | ✅ 10 lần chạy gần nhất xanh (tới `b2f0b0c`) | |
+  | CI GitHub Actions | ✅ 10 lần chạy gần nhất xanh (tới `e56962a`) | |
   | Prisma: migration / lệch schema | ✅ 7 migration, `migrate status` up to date, `migrate diff` rỗng | ✅ 5 migration, up to date, diff rỗng |
   | `npm audit --omit=dev` | ⚠️ 2 moderate (`exceljs → uuid`, như QA-2) | ✅ 0 |
   | `.env.example` đủ biến code dùng | ✅ | ✅ |
@@ -2118,7 +2118,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 #### QA-3 fix — sửa lỗi (2026-11-10)
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `69b4d85` · **Vị trí:** `source/bizone` — `lib/pos/access.ts`, `lib/client-ip.ts`, `lib/rate-limit.ts`, `server/ws/pos.ts`, `server/routers/{pos,staff,branch,reports}.ts`, `server/middleware/branchScope.ts`, `server/services/{cashSession,invoice,preorder,posPairing,payhubPayment,attendance,commission,notificationDelivery}.service.ts`, `app/api/pos/pair/route.ts`, `.env.example`, `tests/qa3.test.ts`
+- **Hoàn thành:** 2026-11-10 · **Commit:** `0258104` · **Vị trí:** `source/bizone` — `lib/pos/access.ts`, `lib/client-ip.ts`, `lib/rate-limit.ts`, `server/ws/pos.ts`, `server/routers/{pos,staff,branch,reports}.ts`, `server/middleware/branchScope.ts`, `server/services/{cashSession,invoice,preorder,posPairing,payhubPayment,attendance,commission,notificationDelivery}.service.ts`, `app/api/pos/pair/route.ts`, `.env.example`, `tests/qa3.test.ts`
 - **Đã làm** (người dùng chọn sửa #93–#97, #99; #98 để quyết định sau):
   - **#93 WebSocket POS** — `sessionAccess` (hàm thuần, `lib/pos/access.ts`): chi nhánh của ca phải nằm trong phạm vi P4.6 của người dùng (không → từ chối kết nối 403); người mở ca và quản lý (admin / manager) của chi nhánh đó được ghi, nhân viên khác chỉ xem (mọi lệnh ghi, kể cả `display:qr`, → `FORBIDDEN`). Kiểm lại ở mỗi lệnh ghi và mỗi 60 s (mất quyền / bị chuyển chi nhánh → đóng 4403 hoặc hạ xuống chỉ xem). `actorFor` của WS mang chi nhánh được phép
   - **#94 đọc theo id** — `pos.session`, `sessionSummary`, `storeInfo` (theo ca), `exchangeQuote`, `preorder`, `preorderQuote`, `payhubOpen`: tải bản ghi → `assertBranch(ctx.branch, branchId)`
@@ -2150,7 +2150,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P5.1 — MoMo Connector
 
-- **Trạng thái:** 🟡 (2026-11-10) — code + kiểm thử local xong; chờ credential / truy cập MoMo sandbox thật (#100) · **Commit:** `07ce9dd` · **Vị trí:** `source/payment-hub/services/connectors/momo/` (`index.ts`, `momo.util.ts`), `server/routes/momo-webhook.ts` + `app/api/ipn/momo/`, `server/routes/momo-redirect.ts` + `app/pay/momo/return/`, `server/jobs/syncPendingPayments.ts`, `server/services/payment.service.ts`, `services/connectors/{registry,types}.ts`, `services/routing/{routeMap,routeEngine}.ts`, `tests/momo.test.ts`
+- **Trạng thái:** 🟡 (2026-11-10) — code + kiểm thử local xong; chờ credential / truy cập MoMo sandbox thật (#100) · **Commit:** `210bbbd` · **Vị trí:** `source/payment-hub/services/connectors/momo/` (`index.ts`, `momo.util.ts`), `server/routes/momo-webhook.ts` + `app/api/ipn/momo/`, `server/routes/momo-redirect.ts` + `app/pay/momo/return/`, `server/jobs/syncPendingPayments.ts`, `server/services/payment.service.ts`, `services/connectors/{registry,types}.ts`, `services/routing/{routeMap,routeEngine}.ts`, `tests/momo.test.ts`
 - **Đã làm:**
   - **`MomoConnector`** (implement `PaymentConnector`, MoMo All-In-One v2):
     - `createTransaction` — `POST …/v2/gateway/api/create`, `requestType=captureWallet` (QR trên máy tính, mở app MoMo trên điện thoại), `autoCapture`, `orderExpireTime` = số phút còn lại của GD (làm tròn xuống ⇒ đơn MoMo không sống lâu hơn GD), `ipnUrl` = webhook URL của cấu hình đối tác (mặc định `{APP_URL}/api/ipn/momo`), `redirectUrl` = callback URL (`/pay/momo/return`); ký **HMAC-SHA256** trên `accessKey…requestType` (thứ tự alphabet); kiểm phản hồi lặp lại `orderId`/`requestId`; trả `payUrl` + `qrCodeUrl` + `deeplink`
@@ -2205,7 +2205,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P5.2 — ZaloPay Connector
 
-- **Trạng thái:** 🟡 (2026-11-10) — code + kiểm thử local xong; chờ credential ZaloPay sandbox (#104) · **Commit:** `741106a` · **Vị trí:** `source/payment-hub/services/connectors/zalopay/` (`index.ts`, `zalopay.util.ts`), `server/routes/zalopay-callback.ts` + `app/api/ipn/zalopay/`, `server/routes/zalopay-redirect.ts` + `app/pay/zalopay/return/`, `server/routes/wallet-redirect.ts` (dùng chung MoMo / ZaloPay), `services/connectors/{registry,types}.ts`, `services/routing/routeMap.ts`, `server/services/payment.service.ts`, `server/routes/transactions.ts`, `lib/partner-types.ts`, `components/ph/PartnerForm.tsx`, `prisma/seed.ts`, `tests/zalopay.test.ts`
+- **Trạng thái:** 🟡 (2026-11-10) — code + kiểm thử local xong; chờ credential ZaloPay sandbox (#104) · **Commit:** `deabd16` · **Vị trí:** `source/payment-hub/services/connectors/zalopay/` (`index.ts`, `zalopay.util.ts`), `server/routes/zalopay-callback.ts` + `app/api/ipn/zalopay/`, `server/routes/zalopay-redirect.ts` + `app/pay/zalopay/return/`, `server/routes/wallet-redirect.ts` (dùng chung MoMo / ZaloPay), `services/connectors/{registry,types}.ts`, `services/routing/routeMap.ts`, `server/services/payment.service.ts`, `server/routes/transactions.ts`, `lib/partner-types.ts`, `components/ph/PartnerForm.tsx`, `prisma/seed.ts`, `tests/zalopay.test.ts`
 - **Đã làm:**
   - **`ZalopayConnector`** (implement `PaymentConnector`, ZaloPay OpenAPI v2; App ID = `merchant_code`, Key1 = `api_key` ký yêu cầu, Key2 = `secret_key` kiểm callback / redirect — cả hai mã hoá AES-256-GCM):
     - `createTransaction` — `POST …/v2/create`, `mac = HMAC-SHA256(key1, app_id|app_trans_id|app_user|amount|app_time|embed_data|item)`; `embed_data` = `{ redirecturl, preferred_payment_method: ["zalopay_wallet"] }` (QR ví ZaloPay), `bank_code = ""`, `item = "[]"`, `callback_url` = webhook URL của cấu hình (mặc định `{APP_URL}/api/ipn/zalopay`), `expire_duration_seconds` = số giây còn lại của GD (≤ 30 ngày) ⇒ đơn ZaloPay không sống lâu hơn GD; trả `order_url` (payment_url) + `qr_code` (PartnerQR)
@@ -2259,7 +2259,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P5.3 — Refund Module — API & UI
 
-- **Hoàn thành:** 2026-11-10 · **Commit:** `3fd8665` · **Vị trí:** `source/payment-hub/` — `lib/refund.ts` (quy tắc thuần + DTO), `server/services/refund.service.ts`, `server/routes/refund.ts` + `app/api/v1/transactions/[id]/refund/`, `app/api/internal/transactions/[id]/{refund,refunds}/`, `app/api/internal/refunds/[id]/{check,resolve}/`, `server/jobs/syncPendingRefunds.ts` (+ `services/worker.ts`), `server/services/webhook.service.ts` (outbox hoàn tiền), `services/connectors/{types,registry}.ts` + `vnpay/`, `momo/`, `zalopay/` (phân loại kết quả mơ hồ), `components/ph/{RefundForm,RefundHistory,TransactionDetail}.tsx`, `components/ph/refund-api.ts`, `prisma/migrations/5_refund_flow`, `database/schema_paymenthub.sql`, `tests/refund.test.ts`, tài liệu API-Design §3.2 / §5.1 / §6.2 / §7.2 + OpenAPI
+- **Hoàn thành:** 2026-11-10 · **Commit:** `e0424b2` · **Vị trí:** `source/payment-hub/` — `lib/refund.ts` (quy tắc thuần + DTO), `server/services/refund.service.ts`, `server/routes/refund.ts` + `app/api/v1/transactions/[id]/refund/`, `app/api/internal/transactions/[id]/{refund,refunds}/`, `app/api/internal/refunds/[id]/{check,resolve}/`, `server/jobs/syncPendingRefunds.ts` (+ `services/worker.ts`), `server/services/webhook.service.ts` (outbox hoàn tiền), `services/connectors/{types,registry}.ts` + `vnpay/`, `momo/`, `zalopay/` (phân loại kết quả mơ hồ), `components/ph/{RefundForm,RefundHistory,TransactionDetail}.tsx`, `components/ph/refund-api.ts`, `prisma/migrations/5_refund_flow`, `database/schema_paymenthub.sql`, `tests/refund.test.ts`, tài liệu API-Design §3.2 / §5.1 / §6.2 / §7.2 + OpenAPI
 - **Đã làm:**
   - **Quy tắc** (`lib/refund.ts`, dùng chung service + UI + test): chỉ GD `Success` / `PartiallyRefunded`; đối tác có API hoàn tiền (VNPay, MoMo, ZaloPay — VietQR không) và GD có mã GD đối tác; trong `REFUND_WINDOW_DAYS` ngày (mặc định 30) sau `paid_at`; số tiền ≤ gốc − đã hoàn − **các yêu cầu đang chờ đối tác**; bỏ trống `amount` = hoàn toàn bộ số còn lại; `full` (VNPay `02`) chỉ khi hoàn cả số gốc một lần, còn lại `partial` (`03`); GD → `PartiallyRefunded` / `Refunded` theo tổng đã hoàn (state machine P3.1)
   - **`requestRefund`**: kiểm nhanh → dựng connector từ `partner_config_id` của GD → trong DB transaction khoá `SELECT … FOR UPDATE` dòng GD, kiểm lại và tạo `refunds` `Processing` (**giữ chỗ số tiền** — yêu cầu đồng thời không thể vượt số gốc), log `refund_requested` → gọi đối tác **ngoài** transaction → `applyRefundOutcome`: `Completed` (khoá dòng GD, `refunded_amount +=`, đổi trạng thái, log `refund_completed`, outbox webhook) / `Failed` (trả lại số tiền giữ, log `refund_failed`) / vẫn `Processing` (lưu `partner_refund_ref`, lý do). Mọi cập nhật chỉ áp khi refund còn `Processing` ⇒ request, worker, admin chạy đua không ghi đôi
@@ -2312,7 +2312,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P5.4 — Reconciliation Module — API & UI
 
-- **Hoàn thành:** 2026-11-11 · **Commit:** `0215457` · **Vị trí:** `source/payment-hub/` — `services/reconciliation/` (`engine.ts` so khớp thuần, `statement.ts` đọc sao kê, `queue.ts`), `server/services/reconciliation.service.ts`, `server/services/reconciliationExport.ts`, `server/jobs/dailyReconciliation.ts` (+ `services/worker.ts`), `server/routes/reconciliation.ts` + `app/api/internal/reconciliation/**`, `app/reconciliation/page.tsx`, `components/ph/{ReconciliationClient,ReconciliationTable,ReconciliationDetail}.tsx` + `recon-api.ts`, `services/connectors/{types,vnpay,momo,zalopay}` (`StatusResult.amount`), `server/services/dashboard.service.ts`, `prisma/migrations/6_reconciliation`, `database/schema_paymenthub.sql`, `next.config.ts`, `tests/reconciliation.test.ts`, API-Design §6.7 / §10
+- **Hoàn thành:** 2026-11-11 · **Commit:** `226cead` · **Vị trí:** `source/payment-hub/` — `services/reconciliation/` (`engine.ts` so khớp thuần, `statement.ts` đọc sao kê, `queue.ts`), `server/services/reconciliation.service.ts`, `server/services/reconciliationExport.ts`, `server/jobs/dailyReconciliation.ts` (+ `services/worker.ts`), `server/routes/reconciliation.ts` + `app/api/internal/reconciliation/**`, `app/reconciliation/page.tsx`, `components/ph/{ReconciliationClient,ReconciliationTable,ReconciliationDetail}.tsx` + `recon-api.ts`, `services/connectors/{types,vnpay,momo,zalopay}` (`StatusResult.amount`), `server/services/dashboard.service.ts`, `prisma/migrations/6_reconciliation`, `database/schema_paymenthub.sql`, `next.config.ts`, `tests/reconciliation.test.ts`, API-Design §6.7 / §10
 - **Đã làm:**
   - **Engine so khớp** (thuần, không DB): phía Hub = GD của 1 cấu hình đối tác thanh toán trong ngày (giờ VN, theo `paid_at`); khoá `partner_txn_id` rồi `txn_code` (`extractTxnCode` nhận `TXN-…`, nội dung CK `TXN…` không gạch, MoMo `_2`, ZaloPay `yymmdd_TXN…_n`). Kết quả: `Matched`, `Amount_Mismatch`, `Unmatched_PaymentHub` (đối tác không có / báo chưa trả), `Unmatched_Partner` (đối tác thu tiền mà Hub không ghi nhận: mã lạ, thanh toán trùng, GD Hub `Pending`/`Expired`/`Failed` — #19), `Unverified` (tra cứu lỗi — không tính chênh lệch). Thanh toán ngày khác được nêu tên trong sao kê → khớp kèm ghi chú, không thành lệch. Tổng hợp: số GD + tổng tiền mỗi bên, số khớp / từng loại lệch, tổng chênh lệch
   - **Nguồn `Api`** (`queryPartnerSide`): 1 `getStatus` / GD (song song `RECON_API_CONCURRENCY`, mặc định 8) cho GD đã trả trong ngày + GD tạo trong ngày Hub chưa ghi nhận trả; connector VNPay / MoMo / ZaloPay trả thêm `amount` để so số tiền. VietQR không có API → chỉ đối soát bằng file
@@ -2359,7 +2359,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P5.5 — Payment Hub Reports
 
-- **Hoàn thành:** 2026-11-11 · **Commit:** `4464c47` · **Vị trí:** `source/payment-hub/` — `lib/report.ts` (thuần), `server/services/report.service.ts`, `server/services/reportExport.ts`, `server/services/pdf.ts` (tách từ `reconciliationExport.ts`), `server/routes/reports.ts` + `app/api/internal/reports/**`, `app/reports/page.tsx`, `components/ph/{ReportsClient,TransactionReport,RevenueReport,ReconciliationReport,ReportControls,ReportBarChart}.tsx` + `report-api.ts`, biểu phí đối tác (`prisma/migrations/7_partner_fees`, `partner.service.ts`, `server/routes/partners.ts`, `PartnerForm.tsx`, `PartnerLogTable.tsx`, `lib/partner-types.ts`), `lib/dev-auth.ts` (`devTokenMerchantId`), `next.config.ts`, `tests/report.test.ts`, `database/schema_paymenthub.sql`, API-Design §6.9 / §10.1
+- **Hoàn thành:** 2026-11-11 · **Commit:** `d9930ff` · **Vị trí:** `source/payment-hub/` — `lib/report.ts` (thuần), `server/services/report.service.ts`, `server/services/reportExport.ts`, `server/services/pdf.ts` (tách từ `reconciliationExport.ts`), `server/routes/reports.ts` + `app/api/internal/reports/**`, `app/reports/page.tsx`, `components/ph/{ReportsClient,TransactionReport,RevenueReport,ReconciliationReport,ReportControls,ReportBarChart}.tsx` + `report-api.ts`, biểu phí đối tác (`prisma/migrations/7_partner_fees`, `partner.service.ts`, `server/routes/partners.ts`, `PartnerForm.tsx`, `PartnerLogTable.tsx`, `lib/partner-types.ts`), `lib/dev-auth.ts` (`devTokenMerchantId`), `next.config.ts`, `tests/report.test.ts`, `database/schema_paymenthub.sql`, API-Design §6.9 / §10.1
 - **Đã làm:**
   - **Biểu phí đối tác** (migration `7_partner_fees`): `partner_configs.fee_percent` (DECIMAL 6,4) + `fee_fixed` (₫) — nhập ở form đối tác ("Phí giao dịch (%)", "Phí cố định / GD"), kiểm 0–100 % / ≤ 4 số lẻ / số nguyên ≥ 0, ghi log thay đổi, không làm mất kết quả test kết nối. Phí ước tính mỗi GD thành công = `ROUND(amount × fee_percent / 100) + fee_fixed` (tính trong SQL). Index mới `idx_txn_paid (paid_at)`
   - **Báo cáo giao dịch** (SRS-PH-RPT-01): GD **tạo** trong khoảng ngày VN; lọc trạng thái (nhóm `paid` / `failed` / `pending` hoặc trạng thái cụ thể), đối tác (loại connector), phương thức, merchant; thông số tổng GD / thành công / thất bại-hết hạn / đang chờ / đã hoàn, tỷ lệ thành công, tổng tiền mọi GD + tiền thành công, phí GD; nhóm theo ngày / tuần (thứ Hai) / tháng (mặc định: ≤ 31 ngày → ngày, ≤ 120 → tuần, còn lại → tháng), đủ mọi kỳ kể cả kỳ trống
@@ -2404,7 +2404,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P5.6 — Dispute Module — API & UI
 
-- **Hoàn thành:** 2026-11-13 · **Commit:** `7bb1868` · **Vị trí:** `source/payment-hub/` — `lib/dispute.ts` (quy tắc thuần, kiểm tệp, DTO), `lib/dispute-mail.ts`, `lib/storage.ts` (MinIO/S3 SigV4 + local), `lib/mail.ts` (SMTP / log), `server/services/dispute.service.ts`, `server/routes/dispute.ts` + `app/api/internal/disputes/**`, `app/api/internal/transactions/[id]/disputes/`, `services/dispute/queue.ts` + `services/worker.ts`, `server/services/webhook.service.ts` (outbox `dispute.resolved`), `services/connectors/{types,registry}.ts` (hook tra soát tuỳ chọn), `components/ph/{DisputeForm,DisputeHistory,DisputesClient,DisputeDetailClient}.tsx` + `dispute-api.ts`, `app/disputes/**`, `components/ph/TransactionDetail.tsx` + `app/transactions/[id]/page.tsx`, `ReconciliationDetail.tsx` (link tra soát), `PartnerForm.tsx` + `partner.service.ts` + `server/routes/partners.ts` (email tra soát), `lib/dashboard.ts` + `dashboard.service.ts` (cảnh báo), `proxy.ts` (`x-user-email`), `prisma/migrations/8_dispute_flow`, `tests/dispute.test.ts`, `database/schema_paymenthub.sql`, API-Design §6.8 / §7 + OpenAPI
+- **Hoàn thành:** 2026-11-13 · **Commit:** `fd5f9e3` · **Vị trí:** `source/payment-hub/` — `lib/dispute.ts` (quy tắc thuần, kiểm tệp, DTO), `lib/dispute-mail.ts`, `lib/storage.ts` (MinIO/S3 SigV4 + local), `lib/mail.ts` (SMTP / log), `server/services/dispute.service.ts`, `server/routes/dispute.ts` + `app/api/internal/disputes/**`, `app/api/internal/transactions/[id]/disputes/`, `services/dispute/queue.ts` + `services/worker.ts`, `server/services/webhook.service.ts` (outbox `dispute.resolved`), `services/connectors/{types,registry}.ts` (hook tra soát tuỳ chọn), `components/ph/{DisputeForm,DisputeHistory,DisputesClient,DisputeDetailClient}.tsx` + `dispute-api.ts`, `app/disputes/**`, `components/ph/TransactionDetail.tsx` + `app/transactions/[id]/page.tsx`, `ReconciliationDetail.tsx` (link tra soát), `PartnerForm.tsx` + `partner.service.ts` + `server/routes/partners.ts` (email tra soát), `lib/dashboard.ts` + `dashboard.service.ts` (cảnh báo), `proxy.ts` (`x-user-email`), `prisma/migrations/8_dispute_flow`, `tests/dispute.test.ts`, `database/schema_paymenthub.sql`, API-Design §6.8 / §7 + OpenAPI
 - **Đã làm:**
   - **Migration `8_dispute_flow`**: `disputes` thêm kênh gửi (`submit_channel` Api / Email / Manual, `submitted_at`, `partner_ref`), người tạo / xử lý theo username token (`created_by_name`, `resolved_by_name` — user Keycloak không có trong `users`), `notify_email`, outbox `notify_webhook` / `webhook_sent_at`; bảng `dispute_logs` (dòng thời gian); `dispute_attachments.uploaded_by`; `partner_configs.dispute_email`
   - **Quy tắc** (`lib/dispute.ts`): tạo cho GD bất kỳ trừ `Created` (nút nổi bật khi `Failed` / `Expired` / `Pending` — SRS "khi trạng thái lỗi"; GD đã thanh toán vẫn tra soát được khi khách khiếu nại như ví dụ API-Design), nhiều yêu cầu / GD (tối đa 20, khoá dòng GD khi tạo); `Pending` (đang xử lý · chưa gửi) → `Processing` (chờ đối tác) → `Resolved` / `Rejected` (cuối, bắt buộc kết quả xử lý, không mở lại); mã `DSP-YYYYMMDD-XXXXXX` theo ngày VN
@@ -2451,7 +2451,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-4 — Rà soát cuối Giai đoạn 4 + 5 (2026-11-14)
 
-- **Hoàn thành:** 2026-11-14 · **Commit:** `c8f3f46` · **Vị trí:** `PROGRESS.md`, `documents/technical/API-Design-PaymentHub.md` (bảng mã lỗi), `source/payment-hub/.env.example` (chỉ tài liệu — chưa sửa code)
+- **Hoàn thành:** 2026-11-14 · **Commit:** `40cd2a4` · **Vị trí:** `PROGRESS.md`, `documents/technical/API-Design-PaymentHub.md` (bảng mã lỗi), `source/payment-hub/.env.example` (chỉ tài liệu — chưa sửa code)
 - **Bối cảnh:** bước B6 — GĐ 4 xong 9/9 (đã rà ở QA-3), GĐ 5 không còn task ⬜ (P5.1, P5.2 🟡 chờ credential sandbox). Mốc chuyển sang GĐ 6 + 7. Người dùng chọn rà soát trước P6.1.
 - **Cách làm:** build production 2 app; Payment Hub `next start :4010` + worker `dist/worker.mjs` trên **Redis DB 1 riêng** (không lẫn hàng đợi với tiến trình dev), MoMo giả cục bộ (ký HMAC-SHA256 như MoMo, chế độ mất IPN / IPN sai chữ ký / thất bại / báo lệch số tiền), SMTP giả, máy nhận webhook; BizOne `next start :3001` (Redis DB 2) trỏ tới Payment Hub test với API key + webhook tạm cho merchant `BIZONE`, `PAYHUB_QR_METHOD=momo_qr`; Docker compose Payment Hub; một subagent đọc toàn bộ code GĐ 5 (`69b4d85..HEAD`) tìm lỗi phân quyền / bảo mật / quy ước, mọi phát hiện được kiểm lại trong code. Trước khi chạy: Docker Desktop đang tắt (máy khởi động lại) → mở lại, khởi động lại 2 container `redis`, `minio` (không có restart policy; dữ liệu giữ nguyên).
 
@@ -2462,7 +2462,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | `format:check` / `lint` / `typecheck` | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ |
   | `npm test` | ✅ 157/157 (15 file) | ✅ 140/140 (16 file) |
   | `build` / `build:jobs` | ✅ / ✅ | ✅ / ✅ |
-  | CI GitHub Actions | ✅ 8 lần chạy gần nhất xanh (QA-3 → `0a914fb`, xem qua API công khai — máy không còn `gh`) | |
+  | CI GitHub Actions | ✅ 8 lần chạy gần nhất xanh (QA-3 → `280d7d4`, xem qua API công khai — máy không còn `gh`) | |
   | Prisma: migration / lệch schema | ✅ 7 migration, up to date, `migrate diff` rỗng | ✅ 9 migration, up to date, diff rỗng; **migrate + seed trên DB trống** (compose) chạy được |
   | `npm audit --omit=dev` | ⚠️ 2 moderate `exceljs → uuid` (như QA-3) | ⚠️ 2 moderate cùng nguồn (từ P5.4) |
   | `.env.example` đủ biến code dùng | ✅ | ⚠️ thiếu `VIETQR_CONFIG_NAME`, `STORAGE_DRIVER` (dòng riêng) → **đã bổ sung** |
@@ -2480,7 +2480,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | P5.6 | Tạo, đính kèm, gửi đối tác, kết quả, thông báo | ✅ tạo / ghi nhận gửi / đóng → webhook `dispute.resolved` chữ ký đúng (e2e đầy đủ 65/65 hôm trước, code không đổi) |
   | P3.x dùng chung | Dashboard, webhook, trang admin | ✅ dashboard hôm nay 200; 8 trang admin 200 không lỗi server, client render đúng dữ liệu (lỗi console duy nhất: WS `:4001` không chạy trong lượt test → UI tự poll) |
 
-- **Hồi quy GĐ 4 / luồng chéo:** BizOne không đổi code kể từ QA-3 fix (`69b4d85`) → không chạy lại toàn bộ script QA-3. **Lần đầu chạy được P4.5 "QR qua Payment Hub"** (QA-3 phải bỏ qua): `pos.payhubCreate` → GD Payment Hub merchant `BIZONE` `momo_qr` → tạo hoá đơn khi chưa trả → 409 "chưa xác nhận" → khách trả (MoMo giả → IPN) → webhook Payment Hub → BizOne `/api/webhooks/payhub` 200 → intent `success` → hoá đơn trả bằng intent tạo được → dùng lại intent cho hoá đơn khác → 409 "đã được dùng". (`pos.openSession` → 409 vì user dev đang có ca #6 mở — test dùng ca #6 rồi hoàn nguyên.)
+- **Hồi quy GĐ 4 / luồng chéo:** BizOne không đổi code kể từ QA-3 fix (`0258104`) → không chạy lại toàn bộ script QA-3. **Lần đầu chạy được P4.5 "QR qua Payment Hub"** (QA-3 phải bỏ qua): `pos.payhubCreate` → GD Payment Hub merchant `BIZONE` `momo_qr` → tạo hoá đơn khi chưa trả → 409 "chưa xác nhận" → khách trả (MoMo giả → IPN) → webhook Payment Hub → BizOne `/api/webhooks/payhub` 200 → intent `success` → hoá đơn trả bằng intent tạo được → dùng lại intent cho hoá đơn khác → 409 "đã được dùng". (`pos.openSession` → 409 vì user dev đang có ca #6 mở — test dùng ca #6 rồi hoàn nguyên.)
 
 - **Vận hành / Docker:** compose Payment Hub build lại image (có `nodemailer`), app + worker + realtime healthy; xuất PDF / Excel trong container chạy (font Roboto có trong standalone); thiếu MinIO → upload chứng từ 503 `STORAGE_ERROR` gọn gàng. ❌ `AUTH_DEV_BYPASS=true` lọt vào container qua `env_file: .env.local` (#128); image không tự migrate (#128). Seed trên DB trống chỉ bật connector MoMo / ZaloPay khi có biến môi trường (#127).
 
@@ -2496,7 +2496,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 #### QA-4 fix — sửa lỗi (2026-11-16)
 
-- **Hoàn thành:** 2026-11-16 · **Commit:** `c94fff7` · **Vị trí:** `source/payment-hub/` — `server/routes/refund.ts`, `server/services/refund.service.ts`, `components/ph/{RefundForm.tsx,refund-api.ts}`, `lib/client-ip.ts` (mới), `server/routes/{transactions,partners,pay-page,reports,reconciliation,wallet-redirect}.ts`, `services/reconciliation/statement.ts`, `server/services/dispute.service.ts`, `server/services/partner.service.ts` + `components/ph/PartnerLogTable.tsx`, `docker-compose.yml`, `Dockerfile`, `.env.example`, `tests/qa4.test.ts`; `source/bizone/docker-compose.yml`; API-Design §3.3 / §4 / §5.1, OpenAPI, `CLAUDE.md`
+- **Hoàn thành:** 2026-11-16 · **Commit:** `70ad7a3` · **Vị trí:** `source/payment-hub/` — `server/routes/refund.ts`, `server/services/refund.service.ts`, `components/ph/{RefundForm.tsx,refund-api.ts}`, `lib/client-ip.ts` (mới), `server/routes/{transactions,partners,pay-page,reports,reconciliation,wallet-redirect}.ts`, `services/reconciliation/statement.ts`, `server/services/dispute.service.ts`, `server/services/partner.service.ts` + `components/ph/PartnerLogTable.tsx`, `docker-compose.yml`, `Dockerfile`, `.env.example`, `tests/qa4.test.ts`; `source/bizone/docker-compose.yml`; API-Design §3.3 / §4 / §5.1, OpenAPI, `CLAUDE.md`
 - **Đã làm** (người dùng chọn sửa cả 6 mục; #123 theo hướng đề xuất — key bắt buộc):
   - **#123** — `POST /api/v1/transactions/{id}/refund` **bắt buộc `Idempotency-Key`** (thiếu → 400 `VALIDATION_ERROR`). `requestRefund` gói lỗi xảy ra sau khi đã giữ chỗ (ghi kết quả đối tác thất bại) thành `RefundReservedError` → route trả **202 `Processing`** và lưu câu trả lời vào key (gửi lại cùng key được replay, không tạo yêu cầu hoàn thứ 2); key chỉ nhả khi chưa giữ chỗ (`RefundError`, lỗi trước khi giữ chỗ) hoặc đối tác từ chối
   - **#124** — hoàn tiền admin nhận `Idempotency-Key` (form tạo 1 UUID mỗi lần mở; scope `refund-admin` theo user; bấm đúp / gửi lại → cùng một yêu cầu); nhánh `processing` của `applyRefundOutcome` cập nhật có điều kiện `status = Processing`; merchant thấy thông báo chung thay cho nguyên văn lỗi mạng của `NO_RESPONSE` (admin vẫn thấy chi tiết)
@@ -2529,7 +2529,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.1 — Omni Channel — Website
 
-- **Hoàn thành:** 2026-11-18 · **Commit:** `de63028` · **Vị trí:** `source/storefront/` (app mới), `source/bizone/` — `app/api/store/v1/[...path]`, `server/store/api.ts`, `server/services/omni/*`, `lib/omni/{website,secrets}.ts`, `lib/validators/store.ts`, `server/queue/omni.ts`, `server/routers/omni.ts`, `app/omni` + `components/omni/WebsiteChannel.tsx`, `prisma/migrations/7_omni_website`; sửa `order.service`, `invoice.service`, `pricing.service`, `payment/paymentHubClient`, `app/api/webhooks/payhub`, `OrderDetail`, `proxy.ts`, quyền `omni:manage`; `.github/workflows/ci.yml`
+- **Hoàn thành:** 2026-11-18 · **Commit:** `bd76c4a` · **Vị trí:** `source/storefront/` (app mới), `source/bizone/` — `app/api/store/v1/[...path]`, `server/store/api.ts`, `server/services/omni/*`, `lib/omni/{website,secrets}.ts`, `lib/validators/store.ts`, `server/queue/omni.ts`, `server/routers/omni.ts`, `app/omni` + `components/omni/WebsiteChannel.tsx`, `prisma/migrations/7_omni_website`; sửa `order.service`, `invoice.service`, `pricing.service`, `payment/paymentHubClient`, `app/api/webhooks/payhub`, `OrderDetail`, `proxy.ts`, quyền `omni:manage`; `.github/workflows/ci.yml`
 - **Đã làm:**
   - **Website `source/storefront`** (NextJS 16 riêng, port 3100, không DB — `[store].bizone.vn`): `/` danh mục + tìm kiếm + lọc danh mục (gồm danh mục con) + sắp xếp + phân trang, badge flash sale / hết hàng / "chỉ còn N"; `/products/[slug]` (slug `{id}-{tên không dấu}`) ảnh, giá, phân loại, tồn kho hiện tại; `/cart` (BizOne tính lại giá, khuyến mãi tự động, ưu đãi hạng, mã giảm giá, phí ship / miễn phí ship, báo thiếu hàng); `/checkout` (người nhận điền sẵn từ hồ sơ, COD / thanh toán online); `/checkout/result` (return URL Payment Hub); `/orders` (đơn của tôi / tra cứu mã đơn + SĐT), `/orders/[code]` (theo dõi trạng thái, lịch sử, thanh toán lại, huỷ, tự làm mới khi chờ thanh toán); `/register` (OTP SMS), `/login`, `/account` (hạng, điểm, lịch sử điểm). `lib/bizone-sync.ts` (client Store API, server-only), `lib/paymentHubClient.ts` (luồng thanh toán phía website), `lib/store.ts` (sub-domain → store key `STORE_KEYS`), cookie httpOnly cho phiên / giỏ / đơn khách vãng lai, server actions giữ giá trị đã nhập khi lỗi
   - **Store API BizOne** `/api/store/v1/*` (`X-Store-Key` = `bzs.{tenant}.{secret}`, chỉ lưu SHA-256; `X-Customer-Token`; `X-Client-IP`): `store`, `categories`, `products`, `products/{slug}`, `cart/quote`, `auth/register/start|verify`, `auth/login|logout`, `me`, `me/points`, `orders` (GET danh sách / POST đặt — `Idempotency-Key` bắt buộc), `orders/{code}` (+ `/pay`, `/cancel`); định dạng `{success,data}` / `{success:false,error}`, lỗi Zod đọc được, rate limit (1200/phút/kênh, auth 10/phút, tra đơn 30/phút, đặt đơn 20/10 phút theo IP khách)
@@ -2575,7 +2575,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.2 — Omni Channel — Shopee/Lazada Connector
 
-- **Trạng thái:** 🟡 code + kiểm thử với máy chủ giả xong (2026-11-18), chờ app Shopee / Lazada thật để nghiệm thu (#135) · **Commit:** `43b7806` · **Vị trí:** `source/bizone/` — `server/services/omni/{shopee,lazada,marketplace}/`, `server/services/omni/{marketplaceChannel,productSync,orderSync}.service.ts`, `server/queue/omniSync.ts`, `server/omni/marketplaceWebhook.ts`, `app/api/omni/oauth/[channel]/callback`, `app/api/webhooks/{shopee,lazada}`, `app/omni/{page,website/page,[channel]/page}.tsx`, `components/omni/{OmniOverview,ChannelCard,MarketplaceChannel,SyncHistory}.tsx`, `lib/omni/{marketplace,crypto}.ts`, `prisma/migrations/8_omni_marketplace`, `tests/marketplace.test.ts`; sửa `server/routers/omni.ts`, `websiteChannel.service` (log / `sync_failed` theo kênh), `order.service` (`completeOrderFrom`), `orderFulfillment.service` (PT hoá đơn `shopee` / `lazada`), `worker.ts`, `proxy.ts`, `auditLog.ts`, `WebsiteChannel.tsx`, `OrderDetail.tsx`, `reports/shared.tsx`, `.env.example`
+- **Trạng thái:** 🟡 code + kiểm thử với máy chủ giả xong (2026-11-18), chờ app Shopee / Lazada thật để nghiệm thu (#135) · **Commit:** `c800d50` · **Vị trí:** `source/bizone/` — `server/services/omni/{shopee,lazada,marketplace}/`, `server/services/omni/{marketplaceChannel,productSync,orderSync}.service.ts`, `server/queue/omniSync.ts`, `server/omni/marketplaceWebhook.ts`, `app/api/omni/oauth/[channel]/callback`, `app/api/webhooks/{shopee,lazada}`, `app/omni/{page,website/page,[channel]/page}.tsx`, `components/omni/{OmniOverview,ChannelCard,MarketplaceChannel,SyncHistory}.tsx`, `lib/omni/{marketplace,crypto}.ts`, `prisma/migrations/8_omni_marketplace`, `tests/marketplace.test.ts`; sửa `server/routers/omni.ts`, `websiteChannel.service` (log / `sync_failed` theo kênh), `order.service` (`completeOrderFrom`), `orderFulfillment.service` (PT hoá đơn `shopee` / `lazada`), `worker.ts`, `proxy.ts`, `auditLog.ts`, `WebsiteChannel.tsx`, `OrderDetail.tsx`, `reports/shared.tsx`, `.env.example`
 - **Đã làm:**
   - **Connector** theo hợp đồng chung `MarketplaceConnector` (`marketplace/types.ts` + `registry.ts`): **Shopee Open Platform v2** (ký public / shop / push HMAC-SHA256, `auth_partner` → `token/get`, `access_token/get`, `get_shop_info`, `get_category`, `media_space/upload_image`, `logistics/get_channel_list`, `add_item` + `init_tier_variation`, `update_price` / `update_stock`, `get_order_list` (cửa sổ ≤ 15 ngày, cursor) + `get_order_detail` (≤ 50 đơn), push code 3 / 4 / 2) và **Lazada Open Platform VN** (ký tham số sắp xếp + đường dẫn, HMAC-SHA256 HOA; `oauth/authorize` → `auth/token/create|refresh`, `category/tree/get`, `image/upload`, `product/create`, `product/price_quantity/update` (XML, ≤ 50 SKU), `orders/get` + `order/get` + `order/items/get` (1 dòng / đơn vị → gộp theo SKU), push `message_type` 0). Lỗi sàn → `MarketplaceError` (`auth` / `rate_limit` / `network` / `invalid` / `api`), HTTP 5xx / 429 / mất mạng = thử lại
   - **Kết nối OAuth** (`marketplaceChannel.service`): lưu cài đặt → `omni.connect` trả URL uỷ quyền với `state` một lần (Redis 10', mang tenant + user) → sàn đưa trình duyệt về `/api/omni/oauth/{code}/callback` (public) → đổi code lấy token, lưu **mã hoá AES-256-GCM** (`OMNI_TOKEN_KEY`), chặn 1 shop gắn 2 cửa hàng BizOne; token sắp hết hạn làm mới dưới khoá Redis (refresh token Shopee dùng 1 lần), sàn từ chối → làm mới + thử lại 1 lần → "Cần kết nối lại" + `sync_failed`; job làm mới token sắp hết hạn mỗi 15'; ngắt kết nối xoá token (giữ listing / đơn); push huỷ uỷ quyền của Shopee → "Cần kết nối lại"
@@ -2618,7 +2618,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.3 — Omni Channel — TikTok Shop + Facebook/Instagram
 
-- **Trạng thái:** 🟡 code + kiểm thử với máy chủ giả xong (2026-11-18), chờ app TikTok Shop / Meta thật để nghiệm thu (#139); Zalo OA Mini App chưa làm (chờ tài khoản Zalo OA, #85) · **Commit:** `b9624f1` · **Vị trí:** `source/bizone/` — `server/services/omni/{tiktok,facebook}/`, `app/api/webhooks/tiktok`, `prisma/migrations/9_omni_social`, `tests/social-channels.test.ts`; sửa `lib/omni/marketplace.ts`, `server/services/omni/{marketplace/types,marketplace/registry,marketplaceChannel.service,productSync.service,orderSync.service,storeOrder.service}.ts`, `server/routers/omni.ts`, `lib/validators/store.ts`, `components/omni/{OmniOverview,ChannelCard,MarketplaceChannel,SyncHistory}.tsx`, `components/orders/{shared.ts,OrderTable,OrderDetail}.tsx`, `components/reports/shared.tsx`, `.env.example`; `source/storefront/` — `proxy.ts` (mới), `lib/session.ts`, `lib/bizone-sync.ts`, `app/actions.ts`
+- **Trạng thái:** 🟡 code + kiểm thử với máy chủ giả xong (2026-11-18), chờ app TikTok Shop / Meta thật để nghiệm thu (#139); Zalo OA Mini App chưa làm (chờ tài khoản Zalo OA, #85) · **Commit:** `5603637` · **Vị trí:** `source/bizone/` — `server/services/omni/{tiktok,facebook}/`, `app/api/webhooks/tiktok`, `prisma/migrations/9_omni_social`, `tests/social-channels.test.ts`; sửa `lib/omni/marketplace.ts`, `server/services/omni/{marketplace/types,marketplace/registry,marketplaceChannel.service,productSync.service,orderSync.service,storeOrder.service}.ts`, `server/routers/omni.ts`, `lib/validators/store.ts`, `components/omni/{OmniOverview,ChannelCard,MarketplaceChannel,SyncHistory}.tsx`, `components/orders/{shared.ts,OrderTable,OrderDetail}.tsx`, `components/reports/shared.tsx`, `.env.example`; `source/storefront/` — `proxy.ts` (mới), `lib/session.ts`, `lib/bizone-sync.ts`, `app/actions.ts`
 - **Đã làm:**
   - **Hợp đồng connector mở rộng**: `MARKETPLACE_FEATURES` (có danh mục / nhận đơn / tải ảnh lên / link về website) cho từng nền tảng; `shop_ref` (TikTok `shop_cipher`, Meta business id) đi cùng shop id trong `ShopTokens` / `ShopContext`; `ListingInput` thêm `imageUrls`, `link`, `brand`; `exchangeCode(query, callbackUrl)`; ánh xạ trạng thái chung `mapMarketStatus`. Thông báo thiếu env lấy từ `PLATFORM_ENV`, mọi truy vấn "kênh sàn" dùng `MARKETPLACES` / `ORDER_MARKETPLACES` thay danh sách cứng
   - **TikTok Shop** (Partner API 202309, `server/services/omni/tiktok/`): ký `HMAC-SHA256(app_secret, app_secret + path + tham số sắp xếp + body + app_secret)` (bỏ `sign` / `access_token`, upload multipart không ký body), token header `x-tts-access-token`; OAuth: link authorize theo `service_id` + `state` → callback → `token/get` (auth host) → `authorization/202309/shops` lấy shop id + `shop_cipher`; làm mới `token/refresh`; danh mục `product/202309/categories`; đăng SP: tải ảnh `images/upload` → `products` (giá VND, tồn theo kho bán mặc định `logistics/202309/warehouses`, 1 tầng phân loại `sales_attributes`) — mọi listing lưu SKU id TikTok (kể cả SP không phân loại); giá / tồn `prices/update`, `inventory/update` theo SP; đơn `orders/search` (theo `update_time`, `page_token`) + `orders?ids=` (≤ 50), line item 1 dòng / đơn vị → gộp theo SKU, bỏ đơn vị đã huỷ; webhook `Authorization = HMAC-SHA256(app_secret, app_key + body)`, type 1–4 → lấy lại đơn, 6 → "Cần kết nối lại". Trạng thái: UNPAID → chờ, ON_HOLD / AWAITING_SHIPMENT → xác nhận, AWAITING_COLLECTION / PARTIALLY_SHIPPING → chuẩn bị, IN_TRANSIT → đang giao, DELIVERED → đã giao, COMPLETED → hoàn thành (hoá đơn `online`, PT `tiktok`), CANCELLED → huỷ + trả tồn. Mã đơn `TTS-{order_id}`. Phần đồng bộ (đăng SP, giá / tồn ≤ 30 s, nhập đơn, thử lại, token) dùng chung với P6.2
@@ -2661,7 +2661,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.4 — PWA Mobile App
 
-- **Trạng thái:** ✅ Hoàn thành (2026-11-18) · **Commit:** `9e8a0c4` · **Vị trí:** `source/bizone/` — `app/manifest.ts`, `app/mobile/` (layout, `dashboard`, `orders`, `orders/[id]`, `reports`, `notifications`), `components/mobile/` (`MobileShell`, `BottomNav`, `InstallPrompt`, `MobileDashboard`, `MobileOrders`, `MobileOrderDetail`, `MobileReports`, `MobileNotifications`, `shared.tsx`), `hooks/{usePushNotifications,useInstallPrompt,useOfflineQuery,useOnline}.ts`, `lib/pwa/{register,snapshot,install,links,periods}.ts`, `public/{sw.js,offline.html,icons/}`, `scripts/pwa-icons.mjs`, `tests/pwa.test.ts`; sửa `app/layout.tsx`, `next.config.ts`, `components/layout/{AppShell,Sidebar,TopBar,AppLayout}.tsx`, `components/notifications/NotificationPreferences.tsx`
+- **Trạng thái:** ✅ Hoàn thành (2026-11-18) · **Commit:** `5edb8be` · **Vị trí:** `source/bizone/` — `app/manifest.ts`, `app/mobile/` (layout, `dashboard`, `orders`, `orders/[id]`, `reports`, `notifications`), `components/mobile/` (`MobileShell`, `BottomNav`, `InstallPrompt`, `MobileDashboard`, `MobileOrders`, `MobileOrderDetail`, `MobileReports`, `MobileNotifications`, `shared.tsx`), `hooks/{usePushNotifications,useInstallPrompt,useOfflineQuery,useOnline}.ts`, `lib/pwa/{register,snapshot,install,links,periods}.ts`, `public/{sw.js,offline.html,icons/}`, `scripts/pwa-icons.mjs`, `tests/pwa.test.ts`; sửa `app/layout.tsx`, `next.config.ts`, `components/layout/{AppShell,Sidebar,TopBar,AppLayout}.tsx`, `components/notifications/NotificationPreferences.tsx`
 - **Đã làm:**
   - **Manifest** (`app/manifest.ts` → `/manifest.webmanifest`, Next tự gắn `<link>`): tên, `standalone`, `start_url` `/mobile/dashboard?source=pwa`, `scope` `/`, màu `#2563EB`, icon 192 / 512 / maskable 512, shortcut Đơn hàng / Báo cáo / Thông báo. Icon sinh từ 1 SVG bằng `sharp` (`node scripts/pwa-icons.mjs`), thêm `apple-touch-icon` 180 và badge đơn sắc 96 cho thông báo Android. Root layout: `viewport` (`themeColor`, `viewportFit: cover`), `appleWebApp`
   - **Service worker** (`public/sw.js`, mở rộng file push của P4.7): chỉ bật cache khi đăng ký `/sw.js?cache=1` (bản production — `lib/pwa/register.ts`; `next dev` đăng ký `/sw.js` chỉ có push để không cache chunk dev). Precache trang mất kết nối + icon + manifest; khi cài đặt tải sẵn 4 trang `/mobile/*` **và mọi chunk JS / CSS chúng tham chiếu** (đọc từ HTML); điều hướng: network-first, trang `/mobile/*` lưu theo đường dẫn (bỏ query), mất mạng → bản lưu, trang chưa lưu → `offline.html`; `/_next/static/*` cache-first (giới hạn 300 mục); `/api/*` không bao giờ cache. Header `/sw.js` `no-cache` + CSP (`next.config.ts`). Bấm thông báo: đang mở app `/mobile` hoặc điện thoại → mở màn hình mobile tương ứng (`/orders/12` → `/mobile/orders/12`, quy tắc chung với `lib/pwa/links.ts`, test so khớp 2 bản)
@@ -2704,7 +2704,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.5 — Performance Optimization
 
-- **Hoàn thành:** 2026-11-18 · **Commit:** `79f42ca` · **Vị trí:** `source/bizone/` — `lib/cache.ts` (mới), `lib/omni/marketplace-config.ts` (mới), `prisma/migrations/10_perf_indexes`, `scripts/database-indexing.sql`, `scripts/perf/{seed-perf.sql,bench.mjs}`, `scripts/perf/README.md`, `tests/perf.test.ts`; sửa `server/services/{report,dashboard,product,inventory,order,invoice}.service.ts`, `server/services/omni/{storeCatalog,marketplaceChannel}.service.ts`, `server/routers/{product,productSearch,omni}.ts`, `prisma/schema.prisma`, `components/pos/PosClient.tsx`, `components/marketing/CampaignForm.tsx`, `components/accounting/LedgerTable.tsx`, `lib/omni/marketplace.ts`, `lib/validators/accounting.ts`; `database/schema.sql`
+- **Hoàn thành:** 2026-11-18 · **Commit:** `653bf9b` · **Vị trí:** `source/bizone/` — `lib/cache.ts` (mới), `lib/omni/marketplace-config.ts` (mới), `prisma/migrations/10_perf_indexes`, `scripts/database-indexing.sql`, `scripts/perf/{seed-perf.sql,bench.mjs}`, `scripts/perf/README.md`, `tests/perf.test.ts`; sửa `server/services/{report,dashboard,product,inventory,order,invoice}.service.ts`, `server/services/omni/{storeCatalog,marketplaceChannel}.service.ts`, `server/routers/{product,productSearch,omni}.ts`, `prisma/schema.prisma`, `components/pos/PosClient.tsx`, `components/marketing/CampaignForm.tsx`, `components/accounting/LedgerTable.tsx`, `lib/omni/marketplace.ts`, `lib/validators/accounting.ts`; `database/schema.sql`
 - **Đã làm:**
   - **Bộ dữ liệu đo** (`scripts/perf/seed-perf.sql`, engine SEQUENCE, ~7 s): DB riêng `bizone_perf` (tenant `tenant_perf`) — 3 chi nhánh, 10 000 SP (2 000 SP × 3 biến thể), 42 000 dòng tồn, 50 000 khách, **200 000 hoá đơn / 500 000 dòng** trong 365 ngày (~550 HĐ/ngày), 30 000 đơn đa kênh, 100 000 audit log. **Script đo** `scripts/perf/bench.mjs`: gọi tRPC qua HTTP như trình duyệt, 23 endpoint chính, mỗi endpoint 40 lần với input xoay vòng (trang / từ khoá), 4 song song, in P50 / P95 / max (xoá khoá rate limit của tenant đo trước mỗi endpoint)
   - **`lib/cache.ts`** — cache Redis theo tenant cho mọi vùng (`dashboard` 20 s, `products` 5 phút, `salesHistory` 6 giờ, `storeCatalog` 15 s): khoá `cache:{tenant}:{ns}:v{ver}:{suffix}`, **xoá cả vùng = `INCR` phiên bản** (trước: `SCAN` cả keyspace mỗi lần bán hàng / sửa SP), lưu bằng superjson (Date giữ kiểu, Decimal thành chuỗi như tRPC), gộp các lần tính đồng thời cùng khoá trong process (single-flight), Redis lỗi → tính trực tiếp. Dashboard + tìm kiếm SP chuyển sang dùng nó
@@ -2752,7 +2752,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.7 — Đăng nhập Keycloak trên trình duyệt (BizOne + Payment Hub Admin)
 
-- **Hoàn thành:** 2026-11-18 · **Commit:** `ce8babd` · **Vị trí:** `source/bizone/` — `lib/auth-client.ts`, `lib/session-client.ts`, `components/auth/AuthProvider.tsx`, `app/auth/callback/page.tsx`, `app/api/auth/logout/route.ts`, `scripts/auth/login.mjs`, `tests/auth-client.test.ts` (mới); sửa `lib/auth.ts`, `lib/trpc.ts`, `proxy.ts`, `app/layout.tsx`, `components/layout/{AppLayout,AppShell,TopBar}.tsx`, `components/mobile/MobileShell.tsx`, 51 component trang + 59 page / layout (bỏ `getDevAuth()`); xoá `lib/dev-auth.ts`, `tests/dev-auth.test.ts`. `source/payment-hub/` — `lib/{auth-client,session-client,page-session}.ts`, `components/auth/AuthProvider.tsx`, `app/auth/callback/page.tsx`, `app/api/auth/logout/route.ts`, `scripts/auth/login.mjs`, `tests/auth-client.test.ts` (mới); sửa `lib/auth.ts`, `proxy.ts`, 10 page admin, `components/ph/*-api.ts` + 25 component; xoá `lib/dev-auth.ts`, `tests/dev-auth.test.ts`. `keycloak/realms/{bizone,payment-hub}-realm.json` (+ Keycloak đang chạy)
+- **Hoàn thành:** 2026-11-18 · **Commit:** `586a67d` · **Vị trí:** `source/bizone/` — `lib/auth-client.ts`, `lib/session-client.ts`, `components/auth/AuthProvider.tsx`, `app/auth/callback/page.tsx`, `app/api/auth/logout/route.ts`, `scripts/auth/login.mjs`, `tests/auth-client.test.ts` (mới); sửa `lib/auth.ts`, `lib/trpc.ts`, `proxy.ts`, `app/layout.tsx`, `components/layout/{AppLayout,AppShell,TopBar}.tsx`, `components/mobile/MobileShell.tsx`, 51 component trang + 59 page / layout (bỏ `getDevAuth()`); xoá `lib/dev-auth.ts`, `tests/dev-auth.test.ts`. `source/payment-hub/` — `lib/{auth-client,session-client,page-session}.ts`, `components/auth/AuthProvider.tsx`, `app/auth/callback/page.tsx`, `app/api/auth/logout/route.ts`, `scripts/auth/login.mjs`, `tests/auth-client.test.ts` (mới); sửa `lib/auth.ts`, `proxy.ts`, 10 page admin, `components/ph/*-api.ts` + 25 component; xoá `lib/dev-auth.ts`, `tests/dev-auth.test.ts`. `keycloak/realms/{bizone,payment-hub}-realm.json` (+ Keycloak đang chạy)
 - **Đã làm:**
   - **`lib/auth-client.ts`** (bản giống hệt ở 2 app, không phụ thuộc React): `OidcClient` — `login()` sinh `state` / `nonce` / PKCE verifier (S256, lưu `sessionStorage` 10 phút, dọn lần đăng nhập bỏ dở) rồi chuyển sang Keycloak; `completeLogin()` ở `/auth/callback` kiểm `state` dùng 1 lần + `nonce` của id token, đổi code lấy token, về đúng URL ban đầu (`safeReturnTo` chỉ nhận đường dẫn cùng origin — chống open redirect). Phiên (`access` / `refresh` / `id token`, hạn) trong `localStorage` dùng chung mọi tab + PWA; `getAccessToken()` làm mới khi còn < 30 s; **làm mới dưới Web Lock + đọc lại storage** (refresh token xoay vòng: tab chậm dùng token tab kia vừa lấy, không gửi lại refresh token đã tiêu); `startAutoRefresh()` làm mới trước hạn (1 phút, ¼ đời token ngắn) + khi tab thức dậy / có mạng lại; refresh bị Keycloak từ chối → xoá phiên → về trang đăng nhập; lỗi mạng giữ phiên (PWA offline). `logout()`: đặt cờ chặn refresh / login, xoá phiên, thu hồi token trên API + dọn bộ nhớ (mỗi bước ≤ 2 s), rồi end-session Keycloak (`id_token_hint`, quay về `/`).
   - **BizOne**: `AuthProvider` ở root layout; `RequireAuth` bọc `AppShell`, `MobileShell`, `/pos`, `/pos/session`, `/pos/display?session=` (màn hình khách ghép PIN vẫn public) — chưa đăng nhập → Keycloak, thiếu claim `tenant_id` → thông báo + nút đăng xuất. Client component lấy `auth = useApiAuth()` (đối tượng ổn định theo tenant, `authToken` đọc token mới nhất) thay cho prop từ page: 51 component trang đổi bằng script, page bỏ `getDevAuth()`; effect phụ thuộc `auth` thay `auth.authToken` (làm mới token không tải lại dữ liệu / không nối lại WebSocket POS). tRPC link: request của phiên lấy token tươi trước khi gửi, 401 → làm mới 1 lần rồi gửi lại. Thanh trên: avatar + **họ tên** (#15) + nút đăng xuất; app mobile có nút đăng xuất. Đăng xuất xoá snapshot `bizone:pwa:*` + Cache Storage (#142).
@@ -2793,7 +2793,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P6.6 — Security Hardening
 
-- **Hoàn thành:** 2026-11-20 · **Commit:** `b4f6fbc` · **Vị trí:** `source/bizone/` — `proxy.ts`, `lib/security/http.ts` + `rate-rules.ts`, `lib/upload.ts`, `lib/crypto.ts`, `lib/staff/privilege.ts`, `lib/notifications/push-endpoint.ts`, `app/api/uploads/products/route.ts`, `app/api/auth/backchannel-logout/route.ts`, `server/services/staffPrivilege.service.ts`, `productImport.service.ts`, `scripts/security/pentest.mjs`; `source/payment-hub/` — `proxy.ts`, `lib/security/*`, `server/middleware/apiAuth.ts`, `app/api/auth/backchannel-logout/`; `source/storefront/proxy.ts`, `lib/security/http.ts`; `keycloak/realms/*.json`, `docker-compose.keycloak.yml`, compose 2 app
+- **Hoàn thành:** 2026-11-20 · **Commit:** `f128dc6` · **Vị trí:** `source/bizone/` — `proxy.ts`, `lib/security/http.ts` + `rate-rules.ts`, `lib/upload.ts`, `lib/crypto.ts`, `lib/staff/privilege.ts`, `lib/notifications/push-endpoint.ts`, `app/api/uploads/products/route.ts`, `app/api/auth/backchannel-logout/route.ts`, `server/services/staffPrivilege.service.ts`, `productImport.service.ts`, `scripts/security/pentest.mjs`; `source/payment-hub/` — `proxy.ts`, `lib/security/*`, `server/middleware/apiAuth.ts`, `app/api/auth/backchannel-logout/`; `source/storefront/proxy.ts`, `lib/security/http.ts`; `keycloak/realms/*.json`, `docker-compose.keycloak.yml`, compose 2 app
 - **Đã làm:**
   - **Proxy 3 app** (chính sách thuần ở `lib/security/http.ts` — 1 file giống hệt ở BizOne / Payment Hub / storefront, test so hash): ép HTTPS `FORCE_HTTPS=true` (308 giữ đường dẫn + query, trừ `/api/health`; `X-Forwarded-Proto/Host` chỉ tin khi `TRUST_PROXY=true`), header kiểu Helmet (`X-Content-Type-Options`, `X-Frame-Options DENY`, `Referrer-Policy`, `Permissions-Policy` — BizOne mở `usb` / `bluetooth` cho máy in, `COOP same-origin`, `CORP same-site` — Payment Hub `/qr/*` `cross-origin`, `Origin-Agent-Cluster`, HSTS khi https), bỏ `X-Powered-By`. **CSP**: BizOne / Payment Hub `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (giữ PPR — quyết định người dùng), `connect-src` chỉ self + Keycloak + WS realtime (+ `CSP_CONNECT_SRC`), `frame-src` / `frame-ancestors` / `object-src 'none'`, `base-uri` / `form-action 'self'`, `upgrade-insecure-requests` khi https; storefront CSP **nonce mỗi request + `'strict-dynamic'`** (không `unsafe-inline` script; `form-action` thêm `PAYMENT_HUB_URL` cho thanh toán không JS).
   - **CORS whitelist + CSRF**: `CORS_ALLOWED_ORIGINS` (trống = cùng origin); preflight từ origin khác → 403; **POST/PUT/PATCH/DELETE có `Origin` khác → 403 trước cả xác thực** (trừ webhooks / IPN / back-channel — partner gọi server-to-server); origin được phép nhận `Access-Control-Allow-Origin` (không credentials — API dùng bearer).
@@ -2849,7 +2849,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-5 — Rà soát cuối Giai đoạn 6 (2026-11-20)
 
-- **Hoàn thành:** 2026-11-20 · **Commit:** `02a1a5b` · **Vị trí:** `PROGRESS.md`, `source/storefront/.env.example` (chỉ tài liệu — chưa sửa code)
+- **Hoàn thành:** 2026-11-20 · **Commit:** `af3d1fc` · **Vị trí:** `PROGRESS.md`, `source/storefront/.env.example` (chỉ tài liệu — chưa sửa code)
 - **Bối cảnh:** bước B6 — GĐ 6 không còn task ⬜ (P6.2, P6.3 🟡 chờ app sàn thật #135 / #139). Mốc trước GĐ 7 (P7.1). Người dùng chọn rà soát trước P7.1.
 - **Cách làm:** build production cả 3 app; Payment Hub `next start :4000` + realtime + worker trên **Redis DB 1**, BizOne `next start :3000` + POS / thông báo WS `:3002` + worker trên **Redis DB 2** (`TRUST_PROXY=true`), storefront `:3100` với kênh website tạm "QA5 Store" (tạo + xoay khoá qua tRPC), **MoMo giả** `:4900` (ký HMAC-SHA256 như MoMo), API key tạm của merchant `BIZONE` + webhook Payment Hub → BizOne; mua hàng thật qua trình duyệt tích hợp; script `qa5.mjs` (P6.1 / omni / PWA / auth), `pentest.mjs`, `bench.mjs`; một subagent đọc toàn bộ diff GĐ 6 (`68cdfd8..HEAD`) tìm lỗi phân quyền / tiền / tồn / cache / quy ước — 5 phát hiện mức trung bình được kiểm lại trong code. Snapshot `COUNT` / `MAX(id)` / `CHECKSUM TABLE` mọi bảng 2 DB trước khi chạy.
 
@@ -2860,7 +2860,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | `format:check` / `lint` / `typecheck` | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ |
   | `npm test` | ✅ 263/263 (23 file) | ✅ 161/161 (18 file) | ✅ 17/17 (3 file) |
   | `build` / `build:jobs` | ✅ / ✅ | ✅ / ✅ | ✅ / — |
-  | CI GitHub Actions | ✅ mọi commit GĐ 6 xanh (`c776ac2` → `76768e7`; `ce8babd` bị huỷ do commit kế tiếp đẩy ngay sau — `1bc6b77` cùng code xanh), xem qua API công khai (máy không có `gh`) | | |
+  | CI GitHub Actions | ✅ mọi commit GĐ 6 xanh (`e7d79cc` → `54a0fda`; `586a67d` bị huỷ do commit kế tiếp đẩy ngay sau — `ce16cbf` cùng code xanh), xem qua API công khai (máy không có `gh`) | | |
   | Prisma: migration / lệch schema | ✅ 11 migration up to date, `migrate diff` rỗng | ✅ 9 migration, diff rỗng | — (không DB) |
   | `npm audit --omit=dev` | ⚠️ 2 moderate `exceljs → uuid` (như QA-4) | ⚠️ 2 moderate cùng nguồn | ✅ 0 |
   | `.env.example` đủ biến code dùng | ✅ | ✅ | ⚠️ thiếu `CSP_FORM_ACTION`, `COOKIE_INSECURE` → **đã bổ sung** |
@@ -2891,7 +2891,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-5 fix — Sửa lỗi rà soát GĐ 6 (2026-11-20)
 
-- **Hoàn thành:** 2026-11-20 · **Commit:** `095aa72` · **Vị trí:** `source/bizone` (order / omni services, `lib/security/ssrf.ts`, OAuth callback, Store API, `useNotifications`, scripts perf / security), `source/storefront` (`lib/store.ts`, `lib/safe-next.ts`, `lib/paymentHubClient.ts`)
+- **Hoàn thành:** 2026-11-20 · **Commit:** `8ec662d` · **Vị trí:** `source/bizone` (order / omni services, `lib/security/ssrf.ts`, OAuth callback, Store API, `useNotifications`, scripts perf / security), `source/storefront` (`lib/store.ts`, `lib/safe-next.ts`, `lib/paymentHubClient.ts`)
 - **Lựa chọn của người dùng:** #156 = return URL theo host của request (`{slug}.{STORE_ROOT_DOMAIN}`, scheme / port của `STOREFRONT_URL`); phạm vi = toàn bộ #152–#165.
 - **Đã làm:**
   - **#152** `cancelOrderNow(id, reason, user, { onlyUnpaid })`: `UPDATE … WHERE status IN (…) AND payment_status = <đã đọc>` → thanh toán tới giữa lúc đọc và huỷ làm lệnh huỷ thất bại (409) thay vì huỷ âm thầm đơn đã trả; khách huỷ / job quá hạn truyền `onlyUnpaid`, job bỏ qua 409 (không log lỗi).
@@ -2933,7 +2933,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P7.1 — Connector Plugin Architecture
 
-- **Hoàn thành:** 2026-11-20 · **Commit:** `cfd3959` · **Vị trí:** `source/payment-hub/` — `services/connectors/` (`interface.ts`, `manifest.ts`, `package.ts`, `sandbox.ts` + `sandbox-host.mjs` / `sandbox-host-source.ts`, `loader.ts`, `plugin-connector.ts`, `registry.ts`), `services/routing/routes.ts`, `server/services/connector.service.ts`, `server/routes/connectors.ts` + `plugin-ipn.ts`, `app/api/internal/connectors/**`, `app/api/ipn/plugin/[code]`, `app/pay/plugin/[code]/return`, `app/connectors/`, `components/ph/Connector*.tsx` + `connector-api.ts`, `PHLayout` / `PHSidebar` / `PHHeader` / `mobile-nav.ts` (#27), `prisma/migrations/9_connector_plugins`, `scripts/connector-plugin.mjs`, `examples/connector-plugins/demopay/`, `tests/connector-plugin.test.ts`; `documents/handover/Connector-Plugin-Guide.md`
+- **Hoàn thành:** 2026-11-20 · **Commit:** `a4062f4` · **Vị trí:** `source/payment-hub/` — `services/connectors/` (`interface.ts`, `manifest.ts`, `package.ts`, `sandbox.ts` + `sandbox-host.mjs` / `sandbox-host-source.ts`, `loader.ts`, `plugin-connector.ts`, `registry.ts`), `services/routing/routes.ts`, `server/services/connector.service.ts`, `server/routes/connectors.ts` + `plugin-ipn.ts`, `app/api/internal/connectors/**`, `app/api/ipn/plugin/[code]`, `app/pay/plugin/[code]/return`, `app/connectors/`, `components/ph/Connector*.tsx` + `connector-api.ts`, `PHLayout` / `PHSidebar` / `PHHeader` / `mobile-nav.ts` (#27), `prisma/migrations/9_connector_plugins`, `scripts/connector-plugin.mjs`, `examples/connector-plugins/demopay/`, `tests/connector-plugin.test.ts`; `documents/handover/Connector-Plugin-Guide.md`
 - **Đã làm:**
   - **`IConnector`** (`interface.ts`): hợp đồng chuẩn SRS §3.3.2 (`createTransaction`, `processResult`, `verifySignature`, `refund`, `getStatus`, `getConfigSchema`, `healthCheck` + tuỳ chọn `queryRefund`, `generateQR`, `submitDispute`, `queryDispute`); `processResult` / `verifySignature` có thể trả Promise (plugin) → mọi chỗ gọi trong core `await`. VNPay / MoMo / ZaloPay `implements IConnector`. `CONNECTOR_API_VERSION = 1.0.0`.
   - **Gói plugin** = zip `manifest.json` + module ES `.mjs` tự chứa + `SIGNATURE.json`. `manifest.ts`: schema Zod (mã, `connectorType`, semver, `coreCompatibility` theo dải semver, phương thức thanh toán + hạn mức, schema form đối tác, khả năng hoàn tiền / tra cứu, câu trả lời HTTP của IPN theo kết quả, `network.allowedHosts`, changelog bắt buộc có bản hiện tại). `package.ts`: đọc zip (fflate) ≤ 5 MB / 100 tệp / giải nén ≤ 20 MB theo kích thước khai báo, đường dẫn an toàn, chữ ký **Ed25519** trên danh sách `đường-dẫn + sha256` mọi tệp, chỉ khoá trong `CONNECTOR_TRUSTED_KEYS` (quyết định người dùng: ký số + sandbox).
@@ -2980,7 +2980,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P7.2 — Audit Log — Payment Hub
 
-- **Hoàn thành:** 2026-11-20 · **Commit:** `d8b3f68` · **Vị trí:** `source/payment-hub/` — `services/audit/logger.ts` (+ `snapshots.ts`), `server/services/audit.service.ts`, `server/routes/audit.ts`, `app/api/internal/audit-logs/**`, `app/api/auth/session/`, `app/audit-log/page.tsx`, `components/ph/AuditLogClient.tsx` + `AuditTable.tsx` + `RawDataModal.tsx` + `audit-api.ts`, 28 route `app/api/internal/**` (bọc `withAudit`), `app/api/auth/logout` + `backchannel-logout`, `app/auth/callback`, `server/routes/transactions.ts`, `scripts/create-api-key.ts`, `services/worker.ts`, `prisma/migrations/10_audit_log`, `tests/audit.test.ts`
+- **Hoàn thành:** 2026-11-20 · **Commit:** `44f375a` · **Vị trí:** `source/payment-hub/` — `services/audit/logger.ts` (+ `snapshots.ts`), `server/services/audit.service.ts`, `server/routes/audit.ts`, `app/api/internal/audit-logs/**`, `app/api/auth/session/`, `app/audit-log/page.tsx`, `components/ph/AuditLogClient.tsx` + `AuditTable.tsx` + `RawDataModal.tsx` + `audit-api.ts`, 28 route `app/api/internal/**` (bọc `withAudit`), `app/api/auth/logout` + `backchannel-logout`, `app/auth/callback`, `server/routes/transactions.ts`, `scripts/create-api-key.ts`, `services/worker.ts`, `prisma/migrations/10_audit_log`, `tests/audit.test.ts`
 - **Đã làm:**
   - **Append-only ở DB** (migration `10_audit_log`): trigger `BEFORE UPDATE` từ chối mọi sửa và `BEFORE DELETE` từ chối xoá bản ghi < 90 ngày trên `audit_logs`, `transaction_logs`, `transaction_raw_data`, `partner_config_logs` — áp cho mọi client (app, script, console SQL), không chỉ API. `audit_logs` thêm `actor_id` (Keycloak sub), `result` (`success` / `failure` / `denied`), `http_method`, `request_path` + index người thực hiện / loại đối tượng theo thời gian.
   - **Logger** `services/audit/logger.ts` (event-driven): `recordAudit()` ghi rồi phát `auditEvents` "recorded"; không bao giờ làm hỏng nghiệp vụ (lỗi ghi → log console). `sanitize` che mọi khoá dạng secret / password / token / api key / signature / authorization ở mọi tầng, cắt chuỗi / mảng / tổng 16 KB, chuyển `Decimal` / Date / bigint. `withAudit(req, spec, handler)`: bọc route admin — ghi người thực hiện (header do proxy đặt), IP (`clientIp`, chỉ khi `TRUST_PROXY`), User-Agent, method + path, **dữ liệu cũ** (`before()` — `snapshots.ts`) và **mới** (body yêu cầu + `data` trả về), kết quả theo HTTP (2xx success, 403 denied, khác failure kèm thông điệp lỗi; 401 bỏ qua).
@@ -3017,7 +3017,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P7.3 — Notification System
 
-- **Hoàn thành:** 2026-11-21 · **Commit:** `350b43f` · **Vị trí:** `source/payment-hub/` — `services/notification/events.ts` + `sender.ts`, `server/jobs/notificationQueue.ts`, `server/services/notification.service.ts`, `server/routes/notification.ts`, `app/api/internal/notifications/**`, `app/notifications/page.tsx`, `components/ph/NotificationCenter.tsx` + `NotificationBell.tsx` + `notification-api.ts`, `PHHeader.tsx`, `lib/events.ts`, `server/ws/server.ts`, hook ở `payment.service`, `webhook/deliver.ts`, `reconciliation.service`, `refund.service`, `dispute.service`, `connector.service`, `routeEngine.ts`; `services/worker.ts`; `prisma/migrations/11_notification_center`; `tests/notification.test.ts`
+- **Hoàn thành:** 2026-11-21 · **Commit:** `edb1808` · **Vị trí:** `source/payment-hub/` — `services/notification/events.ts` + `sender.ts`, `server/jobs/notificationQueue.ts`, `server/services/notification.service.ts`, `server/routes/notification.ts`, `app/api/internal/notifications/**`, `app/notifications/page.tsx`, `components/ph/NotificationCenter.tsx` + `NotificationBell.tsx` + `notification-api.ts`, `PHHeader.tsx`, `lib/events.ts`, `server/ws/server.ts`, hook ở `payment.service`, `webhook/deliver.ts`, `reconciliation.service`, `refund.service`, `dispute.service`, `connector.service`, `routeEngine.ts`; `services/worker.ts`; `prisma/migrations/11_notification_center`; `tests/notification.test.ts`
 - **Đã làm:**
   - **DB** (`11_notification_center`): bảng `notifications` P1 (chưa dùng, gắn `users`) thay bằng bản cho user Keycloak — mỗi lần sự kiện 1 dòng (`event`, mức độ, `audience` all / admin, `merchant_id`, tiêu đề, nội dung, link, tham chiếu, `data`, `in_app`, `dedupe_key` unique, trạng thái email); `notification_reads` (đã đọc theo `sub` từng người); `notification_settings` (kênh, ngưỡng, khoảng thời gian, người nhận theo sự kiện).
   - **8 sự kiện** (`events.ts`, SRS §9.1 + mặc định): GD thành công / thất bại (mọi người dùng, theo merchant), GD đáng ngờ (≥ 10 GD thất bại cùng IP / 10'), webhook thất bại (đạt 5 lần gửi lỗi hoặc hết lượt thử), đối soát chênh lệch (≥ 1 GD lệch), hoàn tiền hoàn tất, kết nối đối tác lỗi (health check lỗi 3 lần liên tiếp hoặc circuit breaker mở), tra soát có kết quả. Cảnh báo vận hành chỉ `payhub-admin`.
@@ -3053,7 +3053,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P7.4 — Scale & Performance
 
-- **Hoàn thành:** 2026-11-21 · **Commit:** `a7525a7` · **Vị trí:** `source/payment-hub/` — `lib/redis.ts`, `services/queue/connection.ts` + `maintenance.ts` + `roles.ts`, `services/worker.ts`, `lib/txn-list-cache.ts`, `lib/events.ts`, `lib/archive.ts`, `server/services/archive.service.ts`, `server/jobs/archiveTransactions.ts`, `server/services/transaction.service.ts`, `server/routes/transactions.ts`, `server/middleware/apiAuth.ts`, `lib/rate-limit.ts`, `server/services/webhook.service.ts` (bộ quét outbox), `services/routing/routeEngine.ts`, `server/services/qr.service.ts`, `server/services/dashboard.service.ts`, `lib/prisma.ts` + `lib/db.ts`, `prisma/migrations/12_transaction_archive` + `13_transaction_indexes`, `scripts/partition-transactions.sql`, `scripts/load-test.ts`, `docker-compose.yml`, `tests/scale.test.ts`
+- **Hoàn thành:** 2026-11-21 · **Commit:** `4303856` · **Vị trí:** `source/payment-hub/` — `lib/redis.ts`, `services/queue/connection.ts` + `maintenance.ts` + `roles.ts`, `services/worker.ts`, `lib/txn-list-cache.ts`, `lib/events.ts`, `lib/archive.ts`, `server/services/archive.service.ts`, `server/jobs/archiveTransactions.ts`, `server/services/transaction.service.ts`, `server/routes/transactions.ts`, `server/middleware/apiAuth.ts`, `lib/rate-limit.ts`, `server/services/webhook.service.ts` (bộ quét outbox), `services/routing/routeEngine.ts`, `server/services/qr.service.ts`, `server/services/dashboard.service.ts`, `lib/prisma.ts` + `lib/db.ts`, `prisma/migrations/12_transaction_archive` + `13_transaction_indexes`, `scripts/partition-transactions.sql`, `scripts/load-test.ts`, `docker-compose.yml`, `tests/scale.test.ts`
 - **Đã làm:**
   - **Nhiều worker**: mỗi instance nhận các queue trong `WORKER_QUEUES` (webhook, recon, dispute, notification, maintenance — mặc định tất cả), song song theo `WORKER_CONCURRENCY_<QUEUE>` (webhook 20, trước là 10). Các việc định kỳ trước chạy bằng `setInterval` **trong mỗi process** (N worker → bộ quét outbox / hết hạn GD / dọn log chạy N lần) → nay là BullMQ job scheduler trên queue `payhub-maintenance` (outbox 30 s, expiry 60 s, health check, retention 02:15, archive 02:45 giờ VN): 1 job / nhịp cho cả hệ thống + khoá Redis theo việc (`withLock`) để lần chạy chậm không chồng nhịp sau. Compose: worker bỏ `container_name`, `deploy.replicas: ${WORKER_REPLICAS:-2}` (`--scale worker=N`).
   - **Bộ quét outbox webhook** xả tồn đọng: lô 500, 20 dispatch song song, tới 25 s / nhịp (trước: 200 dòng / nhịp tuần tự ≈ 400 webhook / phút khi Redis từng mất).
@@ -3095,7 +3095,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P7.5 — Disaster Recovery & Monitoring
 
-- **Hoàn thành:** 2026-11-21 · **Commit:** `1a3cf6f` · **Vị trí:** `source/payment-hub/` — `server/services/health.service.ts`, `server/routes/health.ts`, `app/api/v1/health/`, `app/api/health/` (+ `live/`), `lib/heartbeat.ts`, `lib/sentry.ts`, `instrumentation.ts`, `lib/sanitize.ts`, `lib/uptime.ts`, `services/monitor.ts`, `server/middleware/degrade.ts`, `lib/redis.ts`, `lib/events.ts`, `lib/storage.ts` (`probe`, `list`), `server/middleware/apiAuth.ts`, `server/routes/transactions.ts`, `app/api/v1/**/route.ts`, `services/routing/routeEngine.ts` + `server/services/connector.service.ts` (ngắt connector theo health), `services/queue/maintenance.ts`, `services/worker.ts`, `server/ws/server.ts`, `scripts/backup.sh` + `restore.sh` + `backup-verify.sh` + `backup-cron.sh` + `backup-lib.sh` + `backup-files.ts`, `prisma/migrations/14_backup_runs`, `Dockerfile` (target `ops`), `docker-compose.yml`, `tests/dr.test.ts`; `documents/handover/DR-Runbook-PaymentHub.md`
+- **Hoàn thành:** 2026-11-21 · **Commit:** `db542d9` · **Vị trí:** `source/payment-hub/` — `server/services/health.service.ts`, `server/routes/health.ts`, `app/api/v1/health/`, `app/api/health/` (+ `live/`), `lib/heartbeat.ts`, `lib/sentry.ts`, `instrumentation.ts`, `lib/sanitize.ts`, `lib/uptime.ts`, `services/monitor.ts`, `server/middleware/degrade.ts`, `lib/redis.ts`, `lib/events.ts`, `lib/storage.ts` (`probe`, `list`), `server/middleware/apiAuth.ts`, `server/routes/transactions.ts`, `app/api/v1/**/route.ts`, `services/routing/routeEngine.ts` + `server/services/connector.service.ts` (ngắt connector theo health), `services/queue/maintenance.ts`, `services/worker.ts`, `server/ws/server.ts`, `scripts/backup.sh` + `restore.sh` + `backup-verify.sh` + `backup-cron.sh` + `backup-lib.sh` + `backup-files.ts`, `prisma/migrations/14_backup_runs`, `Dockerfile` (target `ops`), `docker-compose.yml`, `tests/dr.test.ts`; `documents/handover/DR-Runbook-PaymentHub.md`
 - **Đã làm:**
   - **Health check** `GET /api/v1/health` (+ `/api/health` readiness cho Docker, `/api/health/live` liveness): 8 thành phần — database (**critical** duy nhất: lỗi → `down`, HTTP 503), redis, workers (heartbeat ZSET `payhub:{hb}:worker`, 10 s / lần, TTL 30 s + job định kỳ kẹt — maintenance processor ghi lần chạy xong), realtime (heartbeat), queues (tồn hàng đợi webhook > 5 000), storage (`StorageDriver.probe()`: HEAD bucket / ghi được thư mục), connectors (connector đang bật mà health `Unhealthy`), backup (tuổi backup thành công gần nhất trong `backup_runs`, `BACKUP_MONITOR=true`) → `degraded` (HTTP 200 — load balancer không rút mọi instance khi Redis / worker lỗi). Bản công khai chỉ trạng thái + độ trễ; chi tiết với `X-Health-Token` (`HEALTH_TOKEN`, so hằng thời gian) hoặc token `payhub-admin` / `payhub-viewer`. Kết quả cache 5 s / instance; probe phụ thuộc Redis chờ ping (Redis sập → trả ngay thay vì chờ timeout). Realtime `/health` 503 khi mất Redis; worker ghi tệp heartbeat → Docker healthcheck.
   - **Suy giảm có kiểm soát**: `getRedis()` (đường request) **lỗi nhanh** — `maxRetriesPerRequest: 1`, `commandTimeout` 2 s, offline queue tắt sau lần kết nối đầu (trước: `maxRetriesPerRequest: null` → mọi lệnh chờ Redis vô hạn; đo được tạo GD 20,9 s khi Redis sập). Rate limit API key mở khi Redis lỗi (proxy / brute force đã mở từ P6.6); `publishEvent` không ném lỗi; tạo GD khi Redis lỗi → bỏ idempotency cache (`Idempotency-Status: unavailable`, unique `merchant_txn_id` vẫn chặn trùng → 409); hoàn tiền → 503 (an toàn tiền). Mọi route `/api/v1/*` bọc `guarded()`: lỗi hạ tầng (`isInfraError`: Prisma P1001/P2024…, pool timeout, ECONNREFUSED, lỗi ioredis) → **503 `SERVICE_UNAVAILABLE` + `Retry-After: 30`** + Sentry. Health Monitor lỗi `CONNECTOR_HEALTH_TRIP_AFTER` (3) lần liên tiếp → giữ circuit mở cho các cấu hình đối tác Active của connector (định tuyến bỏ qua, đối tác khác vẫn chạy); lần khoẻ đầu → đóng (chỉ circuit do health mở) — SRS 3.3.9 "auto-deactivate" + NFR-20 auto-recovery (#168).
@@ -3137,8 +3137,8 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-6 — Rà soát cuối Giai đoạn 6 + 7 (2026-11-30)
 
-- **Hoàn thành:** 2026-11-30 · **Commit:** `be4c149` · **Vị trí:** `PROGRESS.md` (chỉ tài liệu — chưa sửa code)
-- **Bối cảnh:** bước B6 — GĐ 6 + 7 không còn task ⬜ (mốc chuyển cả cặp). Người dùng đồng ý chạy QA-6. GĐ 6 đã rà ở QA-5; từ `c286c19` tới nay `source/bizone` và `source/storefront` **không đổi dòng nào**, nên trọng tâm là Payment Hub P7.1–P7.5.
+- **Hoàn thành:** 2026-11-30 · **Commit:** `66642d8` · **Vị trí:** `PROGRESS.md` (chỉ tài liệu — chưa sửa code)
+- **Bối cảnh:** bước B6 — GĐ 6 + 7 không còn task ⬜ (mốc chuyển cả cặp). Người dùng đồng ý chạy QA-6. GĐ 6 đã rà ở QA-5; từ `1756256` tới nay `source/bizone` và `source/storefront` **không đổi dòng nào**, nên trọng tâm là Payment Hub P7.1–P7.5.
 - **Cách làm:** MariaDB 10.11 + Redis **tạm trong container** (`qa6-db` :3391, `qa6-redis` :6391), dữ liệu khôi phục từ `paymentdb` bằng `backup.sh` / `restore.sh` (không thêm dòng audit không xoá được vào DB dev); Payment Hub `next start` :4000 (+ :4012 khi đo tải), 2 worker, realtime, monitor; DemoPay giả, Sentry / PagerDuty / SMTP / webhook giả; token Keycloak thật admin + viewer; BizOne `next start` :3000 (Redis tạm). Hai subagent đọc code (P7.1–P7.3, P7.4–P7.5); các mục cao được tự kiểm lại / tái hiện.
 
 - **Chất lượng (tự động):**
@@ -3148,7 +3148,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | `format:check` / `lint` / `typecheck` | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ | ✅ / ✅ / ✅ |
   | `npm test` | ✅ 271/271 (24 file) | ✅ 229/229 (23 file) | ✅ 21/21 (3 file) |
   | `build` / `build:jobs` | ✅ / ✅ | ✅ (1 cảnh báo Turbopack, #201) / ✅ | ✅ / — |
-  | CI GitHub Actions | ✅ xanh ở mọi lượt chạy GĐ 7 (`9a0f487` … `d9d9e46`, đọc API công khai; mỗi lần push 2 commit CI chỉ chạy commit sau) | | |
+  | CI GitHub Actions | ✅ xanh ở mọi lượt chạy GĐ 7 (`6a62f71` … `5567d39`, đọc API công khai; mỗi lần push 2 commit CI chỉ chạy commit sau) | | |
   | Prisma: migration / lệch schema | ✅ 11, diff rỗng | ✅ 15, diff rỗng | — |
   | `npm audit --omit=dev` | ⚠️ 2 moderate `exceljs → uuid` (như QA-5) | ⚠️ như BizOne | ✅ 0 |
   | `.env.example` | ✅ | ⚠️ thiếu 5 biến phụ (#201) | ✅ |
@@ -3160,7 +3160,7 @@ Ngoài plan, theo yêu cầu người dùng.
   | P7.1 | ✅ tải gói → thêm đối tác → test → bật → GD tạo được sau **47 ms** không restart; IPN giả `97`, IPN thật → `Success`, lặp 5 lần song song vẫn 1 lần đổi trạng thái; tắt → 503, callback GD cũ vẫn áp; nâng cấp 1.1.0 ✅, hạ cấp 409; khoá lạ / chữ ký giả / viewer bị chặn. ⏭ gỡ connector không chạy lại (xem *Khác biệt*) |
   | P7.2 | ✅ tạo GD, sửa đối tác, bật connector có log; secret không lộ; `denied` được ghi; lọc + xuất CSV; viewer 403. DB từ chối `UPDATE` ở cả 4 bảng. ⏭ `DELETE` không chạy thật — kiểm 4 trigger `*_no_delete` có đủ, API audit chỉ có `GET` |
   | P7.3 | ✅ GD thất bại → WS **14 ms**; webhook lỗi 5 lần → thông báo + email tới ops; viewer không nhận cảnh báo admin (WS + API); cấu hình 403 với viewer |
-  | P7.4 | ✅ 500 đồng thời, 2 instance, 50 000 GD nền: **P95 910 ms, 0 lỗi** (lượt 2). ⚠️ Lượt 1 ngay sau khởi động: P95 720 ms nhưng 90 / 6 000 request (1,5 %) `ECONNRESET` / `EPIPE` (backlog macOS, #175). 10 000 webhook: **10 000 / 10 000, 0 trùng, 0 sai chữ ký** (36,6 s). Cache danh sách thấy GD mới ngay. ⏭ đối soát 10 000 GD, archive, Redis Cluster không chạy lại (code không đổi từ `a7525a7`, unit đạt) |
+  | P7.4 | ✅ 500 đồng thời, 2 instance, 50 000 GD nền: **P95 910 ms, 0 lỗi** (lượt 2). ⚠️ Lượt 1 ngay sau khởi động: P95 720 ms nhưng 90 / 6 000 request (1,5 %) `ECONNRESET` / `EPIPE` (backlog macOS, #175). 10 000 webhook: **10 000 / 10 000, 0 trùng, 0 sai chữ ký** (36,6 s). Cache danh sách thấy GD mới ngay. ⏭ đối soát 10 000 GD, archive, Redis Cluster không chạy lại (code không đổi từ `4303856`, unit đạt) |
   | P7.5 | ✅ health 8 thành phần; backup + restore test 7/7, bộ mã hoá + tệp 8/8, thiếu khoá → báo lỗi, từ chối DB có bảng, off-site, retention 30 ngày (bộ 31 ngày bị xoá, 29 ngày và thư mục lạ giữ); Redis tắt: tạo GD 28 ms, trùng 409, hoàn tiền 503 + `Retry-After`, `degraded` 200; DB tắt: 503, phục vụ lại ~1 s; PagerDuty đúng chuỗi trigger / resolve; Sentry không lộ secret. ❌ nhưng app khởi động lại khi Redis tắt chậm **22 s** (#189). ⚠️ uptime 99,9 % chỉ đo được khi vận hành (#178). ⏭ Docker compose không chạy lại |
 
 - **Tiêu chí GĐ 6** (code BizOne / storefront không đổi → chỉ kiểm điểm giao với Payment Hub): ✅ pentest nhóm headers / CSRF / SQLi / rate limit **48/48** (cả 2 app; nhóm XSS / upload không chạy vì tạo dữ liệu trong `bizonedb`); webhook Payment Hub → BizOne 200 (chữ ký khớp); tRPC không token 401, seller 403; manifest / `sw.js` / `offline.html` / `/mobile/*` 200; trang Payment Hub không phiên không lộ mã GD. Không chạy lại: mua hàng storefront, sàn giả, bench (đã đạt ở QA-5).
@@ -3184,7 +3184,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### QA-6 fix — Sửa lỗi rà soát GĐ 6 + 7 (2026-11-30)
 
-- **Hoàn thành:** 2026-11-30 · **Commit:** `09dfbf4` · **Vị trí:** `source/payment-hub` (payment / refund / webhook / connector / audit / health services, IPN routes, `services/queue`, `services/connectors`, `services/monitor.ts`, `lib/redis.ts`, `lib/uptime.ts`, `scripts/*.sh`, `docker-compose.yml`, `Dockerfile`, migration `15_refund_idempotency_outbox`, `tests/qa6.test.ts`)
+- **Hoàn thành:** 2026-11-30 · **Commit:** `d3748af` · **Vị trí:** `source/payment-hub` (payment / refund / webhook / connector / audit / health services, IPN routes, `services/queue`, `services/connectors`, `services/monitor.ts`, `lib/redis.ts`, `lib/uptime.ts`, `scripts/*.sh`, `docker-compose.yml`, `Dockerfile`, migration `15_refund_idempotency_outbox`, `tests/qa6.test.ts`)
 - **Phạm vi:** người dùng chọn #182–#198 (cao + trung bình); #199–#201 chưa làm, trừ vài mục nằm đúng chỗ sửa (đã ghi ở bảng).
 - **Đã làm:**
   - **#182** `initiatePayment` cập nhật có điều kiện (`status IN (Created, Pending)`) sau khi gọi PSP; GD đã kết thúc → bỏ link (`payment_url_discarded`), trang `/pay` hiện kết quả thật.
@@ -3223,7 +3223,7 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### P8.1 — Migration trên DB trống (H-01, #203; 2026-11-30)
 
-- **Trạng thái:** 🟡 code xong 2026-11-30 · **Commit:** `25ac409` (+ commit CI sau đó) · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `.github/workflows/ci.yml`, `documents/handover/{Installation-Guide,Known-Issues,Developer-Guide}.md`
+- **Trạng thái:** 🟡 code xong 2026-11-30 · **Commit:** `1dde734` (+ commit CI sau đó) · **Vị trí:** `source/{bizone,payment-hub}/prisma/migrations/` + `prisma/rename-migrations.sql` + `package.json` + `tests/migrations.test.ts`, `source/payment-hub/docker-compose.yml`, `.github/workflows/ci.yml`, `documents/handover/{Installation-Guide,Known-Issues,Developer-Guide}.md`
 - **Bối cảnh:** Prisma áp migration theo thứ tự chữ cái → DB trống lỗi ở `10_perf_indexes` (BizOne) / `15_refund_idempotency_outbox` (Payment Hub), service compose `migrate` cũng lỗi. Tìm thấy khi viết tài liệu bàn giao.
 - **Đã làm:**
   - Đổi tên 27 thư mục sang 4 chữ số (`0000_init` … `0010_perf_indexes` / `0015_refund_idempotency_outbox`), **không sửa nội dung** (git R100, checksum Prisma giữ nguyên). Mục lịch sử cũ trong file này giữ tên cũ.
@@ -3256,13 +3256,13 @@ Ngoài plan, theo yêu cầu người dùng.
 
 ### SEC-1 — Secret lộ trên GitHub (2026-12-01)
 
-- **Hoàn thành:** 2026-12-01 · **Commit:** `SEC1HASH` · **Vị trí:** `keycloak/realms/`, `docker-compose.keycloak.yml`, `.gitleaks.toml`, `.github/workflows/ci.yml`, tài liệu
+- **Hoàn thành:** 2026-12-01 · **Commit:** `9923562` · **Vị trí:** `keycloak/realms/`, `docker-compose.keycloak.yml`, `.gitleaks.toml`, `.github/workflows/ci.yml`, tài liệu
 - **Bối cảnh:** GitGuardian báo mật khẩu user dev trong `bizone-realm.json`; repo đang public. Rà thêm: `env.txt` chứa mật khẩu admin Keycloak, 5 client secret, mật khẩu DB / Redis / MinIO dev.
 - **Đã làm:**
   - Realm JSON dùng placeholder `${REALM_*}`; compose bắt buộc có biến (`:?`). `env.txt` bỏ khỏi git, giữ ở máy (gitignored). Giá trị trong tài liệu, script, fallback Redis trong code thay bằng tên biến / bỏ mật khẩu.
   - Xoay trên Keycloak local: admin, 5 user dev, 5 client secret (đặt mật khẩu ngẫu nhiên, không xoá user dev); cập nhật `.env.development`, `.env.local`, `env.txt`. `bizone-public` hạ session idle 30 ngày → 8 giờ (Keycloak từ chối cập nhật khi vượt mức realm).
   - CI job `secrets` (gitleaks 8.30.1, quét toàn bộ lịch sử). Rule mặc định **không** bắt được lỗi này nên thêm `keycloak-realm-credential`, `env-file`, `private-key-file`.
-  - Viết lại lịch sử git (`git filter-repo`): xoá `env.txt`, thay giá trị cũ. Mọi mã commit từ `5eefade` (mã cũ) đã đổi; mã trong tài liệu này đã cập nhật theo.
+  - Viết lại lịch sử git (`git filter-repo`): xoá `env.txt`, thay giá trị cũ. Mọi mã commit (153) đã đổi; mã trong `*.md` đã cập nhật theo.
 - **Kiểm thử:**
 
   | Tiêu chí | Kết quả |

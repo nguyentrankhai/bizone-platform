@@ -4,7 +4,7 @@
 |---|---|
 | **Phiên bản** | 1.0 — 30/11/2026 |
 | **Mã nguồn** | `git@github.com:nguyentrankhai/bizone-platform.git`, nhánh `main` |
-| **Mốc mã nguồn** | Commit chứa tài liệu này (mã ứng dụng như `a86a1ff`, gồm QA-6 fix `09dfbf4`) |
+| **Mốc mã nguồn** | Commit chứa tài liệu này (mã ứng dụng như `f64fae4`, gồm QA-6 fix `d3748af`) |
 
 ## 1. Danh mục tài liệu bàn giao
 

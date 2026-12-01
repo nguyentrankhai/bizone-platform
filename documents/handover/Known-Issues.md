@@ -26,7 +26,7 @@ Cột *Kiểm*: **Chạy** = đã tái hiện · **Code** = xác nhận bằng �
 
 ## 2. Lỗi QA-6 (Payment Hub)
 
-Rà soát 30/11/2026 tìm ra #182–#201 (gồm giao dịch đã trả bị về `Pending`, hoàn tiền 2 lần, mất webhook, restore xoá nhầm DB). **#182–#198 đã sửa** ở commit `09dfbf4`; theo `PROGRESS.md`, 260 test đạt và các lỗi tái hiện lại đều hết. **Không chạy production bằng commit cũ hơn `09dfbf4`.**
+Rà soát 30/11/2026 tìm ra #182–#201 (gồm giao dịch đã trả bị về `Pending`, hoàn tiền 2 lần, mất webhook, restore xoá nhầm DB). **#182–#198 đã sửa** ở commit `d3748af`; theo `PROGRESS.md`, 260 test đạt và các lỗi tái hiện lại đều hết. **Không chạy production bằng commit cũ hơn `d3748af`.**
 
 | # | Mức | Còn lại |
 |---|---|---|

@@ -285,7 +285,7 @@ P8      │                                                                     
 6. **Omni Channel (P6.2-P6.3)** cần staff module (P4.1) cho phân quyền
 7. **Payment Hub Connector plugin (P7.1)** cần P3.1-P3.6 hoàn thành
 8. **Đăng nhập Keycloak trên trình duyệt (P6.7)** — ưu tiên thấp, để sau các tính năng nghiệp vụ (quyết định 2026-11-07). Trong lúc chờ, dev/test chạy với `AUTH_DEV_BYPASS=true` (task **P4.0**, làm trước các task nghiệp vụ còn lại của GĐ 4). Phải xong P6.7 trước khi nghiệm thu P6.6 (Security Hardening) và trước khi triển khai thật
-9. **Giai đoạn 8 (Triển khai)** cần code GĐ 6+7 hoàn thành và QA-6 fix (`09dfbf4`). Các task 🟡 chỉ chờ credential (P3.3, P3.4, P3.5, P5.1, P5.2, P6.2, P6.3) **không** chặn GĐ 8
+9. **Giai đoạn 8 (Triển khai)** cần code GĐ 6+7 hoàn thành và QA-6 fix (`d3748af`). Các task 🟡 chỉ chờ credential (P3.3, P3.4, P3.5, P5.1, P5.2, P6.2, P6.3) **không** chặn GĐ 8
 10. **P8.1, P8.2, P8.5, P8.6, P8.8, P8.12** không phụ thuộc task nào — làm song song được. **P8.3** cần P8.1 + P8.2; **P8.4** cần P8.3; **P8.7** cần P8.2 + P8.3 + P8.5 + P8.6; **P8.9** cần P8.1; **P8.10** cần P8.9; **P8.11** cần P8.1 + P8.5
 11. **P8.13 (Staging)** cần P8.1–P8.3, P8.5–P8.10 và đầu vào D1, D3 của người dùng; **P8.14** cần P8.13; **P8.15** cần P8.12 + P8.13
 12. **P8.4, P8.11 không bắt buộc cho go-live một cửa hàng** (1 process realtime, 1 tenant) — bắt buộc trước khi chạy ≥ 2 process POS WebSocket / trước tenant thứ 2

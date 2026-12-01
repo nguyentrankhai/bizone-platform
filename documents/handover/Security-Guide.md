@@ -56,7 +56,7 @@ Lưu trong secret manager (Vault, KMS…). Không gửi qua email / chat, không
 | S-7 | Keycloak chưa bật MFA | Bật OTP bắt buộc cho `bizone-admin`, `payhub-admin`, admin Keycloak |
 | S-8 | Keycloak chưa lưu sự kiện đăng nhập (PROGRESS #173) | Realm settings → Events → bật Save events và Admin events |
 | S-9 | Sandbox plugin chặn mạng ở mức JavaScript (PROGRESS #166) | Chặn egress ở hạ tầng; chỉ tin khoá nhà phát hành đã thẩm định |
-| S-10 | Lỗi QA-6 #182–#198 đã sửa ở `09dfbf4` | Không triển khai bản cũ hơn ([Known-Issues.md](Known-Issues.md) §2) |
+| S-10 | Lỗi QA-6 #182–#198 đã sửa ở `d3748af` | Không triển khai bản cũ hơn ([Known-Issues.md](Known-Issues.md) §2) |
 | S-11 | `exceljs → uuid`: 2 cảnh báo mức trung bình của `npm audit` | Theo dõi bản vá |
 | S-12 | Quyền chi tiết trong vai trò tuỳ chỉnh mới kiểm ở mức phân hệ (PROGRESS #57) | Gán "Hủy hóa đơn" = mở toàn bộ quyền ghi POS; xét kỹ khi tạo vai trò |
 | S-13 | Chiến dịch SMS / Email chưa có đồng ý / từ chối nhận tin (PROGRESS #86) | Rà quy định chống tin nhắn rác và bảo vệ dữ liệu cá nhân trước khi dùng |
